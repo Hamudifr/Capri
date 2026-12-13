@@ -34,16 +34,18 @@ A JSON-compatible input can be converted with `prompt_spec_from_dict(payload)`.
 
 ## Implemented behavior
 
-- Immutable dataclasses for entities, relations, requirements, references, specs and diagnostics.
+- Frozen dataclasses with defensive normalization of nested collection inputs; entity attributes use read-only mappings.
 - Entity-owned attributes, avoiding accidental cross-subject attribute binding.
 - Stable requirement ordering by priority, category and ID.
-- Validation for duplicate identifiers, missing owners, dangling relations, missing coordinate frames, crop/visibility contradictions, empty requirements, invalid priorities and ambiguous multi-mode rendering.
+- Validation for duplicate IDs across all record types, empty identities/text, missing owners, dangling relations, missing/invalid coordinate frames, crop/visibility contradictions, invalid priorities/categories/visibility targets and ambiguous multi-mode rendering.
+- Strict input typing: text cannot masquerade as a sequence, string values are not coerced into booleans, and record collections reject the wrong record type.
+- Compiler profiles reject unknown or duplicate section names and defensively freeze their section order.
 - Strict compilation rejects errors; non-strict compilation retains diagnostics for inspection.
 - Explicit compiler profile labeling. Profiles currently control presentation order only; an evidence label is metadata, not proof of model compatibility.
 
 ## Evidence boundary
 
-The unit tests added with this feature are not considered passed until executed in a real test runner. GitHub Actions is the intended verification route. No image generation or visual comparison has been performed by this implementation.
+The focused test module now contains 24 test methods. The original 14-test implementation passed the repository quality workflow and CodeQL on commit `bfb6eec`; the additional 10 adversarial schema/immutability tests and hardening changes are on a later commit and require a fresh exact-head CI run. No image generation or visual comparison has been performed by this implementation.
 
 ## Known limitations and next work
 
