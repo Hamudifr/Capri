@@ -178,14 +178,18 @@ class PromptSpecValidationTests(unittest.TestCase):
             "entity: id=friend | name=Noah | hair=white\n"
             "relation: id=r1 | source=lead | kind=left_of | target=friend | frame=camera\n"
             "requirement: id=face | text=Preserve the reference face | priority=P0 | owner=lead | visible=face,eyes\n"
+            "reference: id=ref1 | role=identity | description=front portrait\n"
             "shot_size: full body\n"
             "include: feet, ground contact\n"
             "style: cel-shaded anime"
         )
         self.assertEqual(len(result.spec.entities), 2)
         self.assertEqual(result.spec.entities[0].attributes["hair"], "violet")
+        self.assertEqual(result.spec.entities[0].source_span, "line:1")
         self.assertEqual(result.spec.relations[0].frame, "camera")
+        self.assertEqual(result.spec.relations[0].source_span, "line:3")
         self.assertEqual(result.spec.requirements[0].source_span, "line:4")
+        self.assertEqual(result.spec.references[0].source_span, "line:5")
         self.assertEqual(result.spec.requirements[0].requires_visible, ("face", "eyes"))
         self.assertEqual(result.spec.shot_size, "full body")
         self.assertEqual(result.unresolved, ())
