@@ -120,5 +120,53 @@ class PromptSpecValidationTests(unittest.TestCase):
         self.assertEqual(tuple(item.id for item in spec.entities), ("a",))
 
 
+    def test_reference_ids_are_checked_for_duplicates(self):
+        spec = PromptSpec(references=(
+            Reference("ref", "identity"),
+            Reference("ref", "pose"),
+        ))
+        self.assertIn("duplicate_reference_id", {item.code for item in validate(spec)})
+
+    def test_requirement_visibility_input_is_immutable(self):
+        visible = ["face", "hands"]
+        requirement = Requirement("r", "show face and hands", requires_visible=visible)
+        visible.append("feet")
+        self.assertEqual(requirement.requires_visible, ("face", "hands"))
+
+    def test_string_is_not_accepted_as_a_sequence_field(self):
+        with self.assertRaises(TypeError):
+            PromptSpec(style_modes="cel shading")
+
+    def test_non_string_entity_attributes_are_rejected(self):
+        with self.assertRaises(TypeError):
+            Entity("e", "Mira", {"age": 20})
+
+    def test_dict_loader_rejects_string_boolean_coercion(self):
+        with self.assertRaises(TypeError):
+            prompt_spec_from_dict({"allow_hybrid_style": "false"})
+
+    def test_dict_loader_rejects_text_for_sequence_fields(self):
+        with self.assertRaises(ValueError):
+            prompt_spec_from_dict({"style_modes": "cel shading"})
+
+    def test_compiler_profile_rejects_unknown_sections(self):
+        with self.assertRaises(ValueError):
+            CompilerProfile(section_order=("identity", "made_up"))
+
+    def test_compiler_profile_normalizes_mutable_order(self):
+        order = ["identity", "composition"]
+        profile = CompilerProfile(section_order=order)
+        order.append("lighting")
+        self.assertEqual(profile.section_order, ("identity", "composition"))
+
+    def test_prompt_spec_rejects_wrong_record_types(self):
+        with self.assertRaises(TypeError):
+            PromptSpec(entities=("not-an-entity",))
+
+    def test_empty_requirement_identifier_is_reported(self):
+        issues = validate(PromptSpec(requirements=(Requirement("", "show face"),)))
+        self.assertIn("empty_requirement_id", {item.code for item in issues})
+
+
 if __name__ == "__main__":
     unittest.main()
