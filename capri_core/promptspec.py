@@ -18,12 +18,9 @@ _SECTIONS = frozenset({
 
 
 def _as_tuple(value: Any, field_name: str) -> tuple[Any, ...]:
-    if isinstance(value, (str, bytes)):
-        raise TypeError(f"{field_name} must be a sequence, not text.")
-    try:
-        return tuple(value)
-    except TypeError as exc:
-        raise TypeError(f"{field_name} must be an iterable.") from exc
+    if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
+        raise TypeError(f"{field_name} must be an ordered sequence, not text or an unordered iterable.")
+    return tuple(value)
 
 
 _DIRECTIONAL_RELATIONS = {
@@ -259,8 +256,10 @@ def validate(spec: PromptSpec) -> tuple[ValidationIssue, ...]:
                 proposed_repair="Attach the requirement to an existing entity or mark it scene-level.",
                 changes_intent=True,
             ))
-        excluded = set(spec.crop_excludes)
-        hidden = excluded.intersection(requirement.requires_visible)
+        excluded = {item.strip().casefold() for item in spec.crop_excludes}
+        hidden = excluded.intersection(
+            item.strip().casefold() for item in requirement.requires_visible
+        )
         if hidden:
             issues.append(ValidationIssue(
                 code="required_detail_outside_crop",
@@ -300,6 +299,12 @@ def validate(spec: PromptSpec) -> tuple[ValidationIssue, ...]:
                 code="invalid_coordinate_frame", severity="error",
                 message=f"Relation {relation.id} has an empty or invalid coordinate frame.",
                 affected_ids=(str(relation.id),),
+            ))
+        if relation.source == relation.target:
+            issues.append(ValidationIssue(
+                code="self_relation", severity="error",
+                message=f"Relation {relation.id} connects an entity to itself.",
+                affected_ids=(relation.id, relation.source),
             ))
         if relation.kind in _DIRECTIONAL_RELATIONS and not relation.frame:
             issues.append(ValidationIssue(
