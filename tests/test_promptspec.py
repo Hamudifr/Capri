@@ -111,6 +111,13 @@ class PromptSpecValidationTests(unittest.TestCase):
         profile = CompilerProfile(name="local-test", evidence_status="assumed")
         result = compile_prompt(PromptSpec(), profile)
         self.assertEqual(result.profile_name, "local-test")
+        self.assertEqual(result.profile_evidence_status, "assumed")
+
+    def test_spec_normalizes_mutable_input_collections(self):
+        entities = [Entity("a", "A")]
+        spec = PromptSpec(entities=entities)
+        entities.append(Entity("b", "B"))
+        self.assertEqual(tuple(item.id for item in spec.entities), ("a",))
 
 
 if __name__ == "__main__":
