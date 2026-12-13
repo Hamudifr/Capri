@@ -1,0 +1,81 @@
+name: Visual production runtime smoke
+
+on:
+  push:
+    branches:
+      - docs/plugin-eval-v3-visual-production-2026-12-13
+    paths:
+      - ".github/workflows/visual-production-runtime-smoke.yml"
+      - "tools/visual_production_runtime_smoke.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visual-production-runtime-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  blender-5-2-lts:
+    name: Blender 5.2.5 LTS headless rig and glTF round-trip
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      BLENDER_VERSION: "5.2.5"
+      OUTPUT_DIR: ${{ runner.temp }}/blender-runtime-smoke
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download official Blender release and verify SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://download.blender.org/release/Blender5.2"
+          archive="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          mkdir -p "$RUNNER_TEMP/blender-download" "$OUTPUT_DIR"
+          cd "$RUNNER_TEMP/blender-download"
+          curl --fail --location --retry 3 --retry-delay 2 "$base/$archive" -o "$archive"
+          curl --fail --location --retry 3 --retry-delay 2 "$base/blender-${BLENDER_VERSION}.sha256" -o "blender.sha256"
+          grep -F "$archive" blender.sha256 > archive.sha256
+          test "$(wc -l < archive.sha256)" -eq 1
+          sha256sum --check archive.sha256
+          test "$(stat -c '%s' "$archive")" -gt 300000000
+          tar -xf "$archive" -C "$RUNNER_TEMP"
+
+      - name: Verify Blender runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender="$RUNNER_TEMP/blender-${BLENDER_VERSION}-linux-x64/blender"
+          test -x "$blender"
+          "$blender" --version | tee "$OUTPUT_DIR/blender-version.txt"
+          ldd "$blender" | tee "$OUTPUT_DIR/blender-linked-libraries.txt"
+          if grep -q "not found" "$OUTPUT_DIR/blender-linked-libraries.txt"; then
+            echo "Blender has unresolved shared-library dependencies." >&2
+            exit 1
+          fi
+
+      - name: Run armature, animation, GLB and headless-render smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender="$RUNNER_TEMP/blender-${BLENDER_VERSION}-linux-x64/blender"
+          "$blender" --background --factory-startup --python tools/visual_production_runtime_smoke.py -- --output-dir "$OUTPUT_DIR" | tee "$OUTPUT_DIR/blender-smoke.log"
+          test -s "$OUTPUT_DIR/runtime-smoke-source.png"
+          test -s "$OUTPUT_DIR/runtime-smoke-roundtrip.png"
+          test -s "$OUTPUT_DIR/runtime-smoke-source.blend"
+          test -s "$OUTPUT_DIR/runtime-smoke-roundtrip.blend"
+          test -s "$OUTPUT_DIR/runtime-smoke.glb"
+          test -s "$OUTPUT_DIR/runtime-smoke.json"
+          cat "$OUTPUT_DIR/runtime-smoke.json"
+
+      - name: Upload smoke-test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-5.2.5-runtime-smoke
+          path: ${{ runner.temp }}/blender-runtime-smoke/
+          if-no-files-found: warn
+          retention-days: 7
