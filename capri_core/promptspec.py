@@ -622,3 +622,83 @@ def parse_brief(text: str) -> BriefParseResult:
         lighting=singletons.get("lighting"),
     )
     return BriefParseResult(spec=spec, unresolved=tuple(unresolved))
+
+
+_VISUAL_STATUSES = frozenset({"pass", "partial", "fail", "unobservable"})
+
+
+@dataclass(frozen=True)
+class VisualCheck:
+    """A human-observed result for one requirement; never an AI pixel claim."""
+    requirement_id: str
+    status: str
+    evidence: str
+    note: str = ""
+
+    def __post_init__(self) -> None:
+        if not all(isinstance(value, str) for value in (
+            self.requirement_id, self.status, self.evidence, self.note,
+        )):
+            raise TypeError("VisualCheck fields must be strings.")
+        if self.status not in _VISUAL_STATUSES:
+            raise ValueError(f"status must be one of {sorted(_VISUAL_STATUSES)}.")
+        if not self.requirement_id.strip() or not self.evidence.strip():
+            raise ValueError("VisualCheck requires a requirement ID and observable evidence or reason.")
+
+
+@dataclass(frozen=True)
+class VisualEvaluation:
+    checks: tuple[VisualCheck, ...]
+    missing_requirement_ids: tuple[str, ...]
+    unknown_requirement_ids: tuple[str, ...]
+    duplicate_requirement_ids: tuple[str, ...]
+    counts: Mapping[str, int]
+    p0_failures: tuple[str, ...]
+    complete: bool
+    all_pass: bool
+
+
+def evaluate_visual_checks(
+    spec: PromptSpec,
+    checks: Sequence[VisualCheck],
+) -> VisualEvaluation:
+    """Validate human-authored visual observations against the original brief.
+
+    This function does not receive or inspect pixels. It only audits whether
+    each requirement has one explicit human observation and summarizes it.
+    """
+    if not isinstance(spec, PromptSpec):
+        raise TypeError("spec must be a PromptSpec.")
+    normalized_checks = _as_tuple(checks, "checks")
+    if any(not isinstance(item, VisualCheck) for item in normalized_checks):
+        raise TypeError("checks must contain only VisualCheck records.")
+
+    requirement_ids = [item.id for item in spec.requirements]
+    expected = set(requirement_ids)
+    observed = [item.requirement_id for item in normalized_checks]
+    observed_set = set(observed)
+    duplicates = tuple(sorted(_duplicates(observed)))
+    missing = tuple(sorted(expected - observed_set))
+    unknown = tuple(sorted(observed_set - expected))
+    counts = {
+        status: sum(item.status == status for item in normalized_checks)
+        for status in sorted(_VISUAL_STATUSES)
+    }
+    priority_by_id = {item.id: item.priority for item in spec.requirements}
+    p0_failures = tuple(sorted(
+        item.requirement_id for item in normalized_checks
+        if priority_by_id.get(item.requirement_id) == "P0"
+        and item.status in {"partial", "fail", "unobservable"}
+    ))
+    complete = not missing and not unknown and not duplicates
+    all_pass = complete and all(item.status == "pass" for item in normalized_checks)
+    return VisualEvaluation(
+        checks=normalized_checks,
+        missing_requirement_ids=missing,
+        unknown_requirement_ids=unknown,
+        duplicate_requirement_ids=duplicates,
+        counts=MappingProxyType(counts),
+        p0_failures=p0_failures,
+        complete=complete,
+        all_pass=all_pass,
+    )
