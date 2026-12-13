@@ -255,8 +255,9 @@ def main():
 
     rig.hide_render = True
     metarig.hide_render = True
+    character_objects = {body.as_pointer(), left_eye.as_pointer(), right_eye.as_pointer()}
     for obj in bpy.data.objects:
-        if obj.type == "EMPTY":
+        if obj.as_pointer() not in character_objects:
             obj.hide_render = True
 
     bpy.ops.wm.save_as_mainfile(filepath=str(output_dir / "stylized-male-rigify-base.blend"))
