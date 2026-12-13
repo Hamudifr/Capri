@@ -6,6 +6,7 @@
 // coat with white inner; Sukuna gray robe + wide sleeves + black scarf),
 // jointed hands with fingers and feet. All geometry generated in code.
 import * as THREE from './vendor/three.module.js';
+import { createToonRimMaterial } from './shaders.js';
 
 export const GRADIENT_MAP = (() => {
   const data = new Uint8Array([70, 70, 70, 255, 120, 120, 120, 255, 170, 170, 170, 255, 205, 205, 205, 255, 235, 235, 235, 255, 255, 255, 255, 255]);
@@ -15,7 +16,7 @@ export const GRADIENT_MAP = (() => {
   return tex;
 })();
 
-const toon = (hex) => new THREE.MeshToonMaterial({ color: new THREE.Color(hex), gradientMap: GRADIENT_MAP });
+const toon = (hex, rimHex = '#6a8cff') => createToonRimMaterial(hex, rimHex, GRADIENT_MAP);
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const cyl = (rt, rb, h, seg = 12) => new THREE.CylinderGeometry(rt, rb, h, seg);
 const cone = (r, h, seg = 7) => new THREE.ConeGeometry(r, h, seg);
@@ -68,13 +69,14 @@ export function createRig(spec) {
   }
 
   const P = spec.palette;
-  const skin = toon(P.skin);
-  const hair = toon(P.hair);
-  const cloth = toon(P.cloth);
-  const cloth2 = toon(P.cloth2);
-  const dark = toon(P.dark);
-  const accent = toon(P.accent);
-  const mark = toon(P.marking);
+  const rim = spec.rim || '#6a8cff';
+  const skin = toon(P.skin, rim);
+  const hair = toon(P.hair, rim);
+  const cloth = toon(P.cloth, rim);
+  const cloth2 = toon(P.cloth2, rim);
+  const dark = toon(P.dark, rim);
+  const accent = toon(P.accent, rim);
+  const mark = toon(P.marking, rim);
 
   // --- torso: tapered, human-shaped ------------------------------------------
   addPart(hips, 'pelvis', cyl(dims.torsoW * 0.45, dims.torsoW * 0.42, 0.14, 14), cloth2, [0, -0.02, 0]);
@@ -212,6 +214,7 @@ export function buildGojo() {
     dims: GOJO_DIM,
     palette: { skin: '#e8c9b8', hair: '#e8e4dc', cloth: '#16161c', cloth2: '#1c1c24', dark: '#0d0d12', accent: '#1d4ed8', marking: '#0d0d12', iris: '#2f5fd0' },
     features: { collar: true, scarf: false, sleevedFore: false, robe: false },
+    rim: '#6a8cff',
     iris: '#2f5fd0',
     hairClumps: [
       // white spiky hair — forward-swept, classic Gojo silhouette
@@ -247,6 +250,7 @@ export function buildSukuna() {
     dims: SUKUNA_DIM,
     palette: { skin: '#e6c6b4', hair: '#e07a92', cloth: '#454a55', cloth2: '#3a3f48', dark: '#101015', accent: '#8a2030', marking: '#0c0c10', iris: '#8a1a2a' },
     features: { collar: false, scarf: true, sleevedFore: true, robe: true },
+    rim: '#ff5a7a',
     iris: '#8a1a2a',
     hairClumps: [
       // pink swept-back hair — two long side locks + swept top
@@ -316,14 +320,24 @@ export function collectGLBData(group) {
     const q = new THREE.Quaternion();
     const s = new THREE.Vector3();
     o.matrixWorld.decompose(p, q, s);
-    const key = o.material && o.material.color ? o.material.color.getHexString() : 'x';
+    // Resolve the base color: ShaderMaterial (custom toon+rim) stores it in
+    // the uColor uniform; standard materials expose .color directly.
+    let baseColor;
+    if (o.material && o.material.color) {
+      baseColor = o.material.color;
+    } else if (o.material && o.material.uniforms && o.material.uniforms.uColor && o.material.uniforms.uColor.value) {
+      baseColor = o.material.uniforms.uColor.value;
+    } else {
+      baseColor = new THREE.Color(0xffffff);
+    }
+    const key = baseColor.getHexString();
     let material = matIndex.get(key);
     if (material === undefined) {
       material = materials.length;
       matIndex.set(key, material);
       materials.push({
         name: 'mat-' + material,
-        baseColorFactor: [o.material.color.r, o.material.color.g, o.material.color.b, 1],
+        baseColorFactor: [baseColor.r, baseColor.g, baseColor.b, 1],
         metallicFactor: 0,
         roughnessFactor: 1,
       });

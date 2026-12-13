@@ -3,6 +3,7 @@
 import * as THREE from './vendor/three.module.js';
 import { buildGojo, buildSukuna, addBlindfold, GRADIENT_MAP } from './characters.js';
 import { createOutlineHull, disposeOutlineHull } from './outline.js';
+import { createGlowSprite } from './shaders.js';
 import { getPose, ACTIONS } from './poses.js';
 import { runGates } from './gates.js';
 
@@ -21,6 +22,21 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 const stageEl = $('scene');
 stageEl.replaceWith(renderer.domElement);
 renderer.domElement.id = 'scene';
+
+// --- adaptive quality tier (mobile performance research) ----------------
+// Detect device capability once at boot and pick a quality preset. Mobile
+// GPUs throttle; capping DPR and reducing effect load is the single biggest
+// mobile win. Desktop gets full quality.
+const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ||
+  (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+const QUALITY = isMobile ? 'mobile' : 'desktop';
+const dprCap = QUALITY === 'mobile' ? 1.5 : 2;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, dprCap));
+// mobile: disable antialias (costly on integrated GPUs), keep the look via rim
+if (QUALITY === 'mobile') {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, dprCap));
+}
+console.log('DOMAIN ZERO quality tier:', QUALITY, 'dpr', renderer.getPixelRatio());
 
 // --- lightweight orbit controls (pointer + wheel, no external dep) ---
 const orbit = { theta: Math.atan2(camera.position.x, camera.position.z), phi: 1.15, dist: 3.8, target: new THREE.Vector3(0, 1.0, 0) };
@@ -156,7 +172,33 @@ const state = {
 
 let clock = new THREE.Clock();
 let shake = 0; // camera shake magnitude, decays each frame
+let shakeDir = new THREE.Vector3(); // directional shake offset (hit-kick direction)
 let hitFreeze = 0; // hit-stop: freeze time on impact for punch weight
+// hit feedback: per-character flash + squash (research: hit flash, squash on impact)
+const hitFx = {
+  gojo: { flash: 0, squash: 0 },
+  sukuna: { flash: 0, squash: 0 },
+};
+function applyHitFx(dt) {
+  for (const key of ['gojo', 'sukuna']) {
+    const fx = hitFx[key];
+    if (fx.flash > 0) {
+      fx.flash = Math.max(0, fx.flash - dt * 4);
+      const ch = key === 'gojo' ? gojo : sukuna;
+      setCharacterFlash(ch, fx.flash);
+    }
+    if (fx.squash > 0) {
+      fx.squash = Math.max(0, fx.squash - dt * 5);
+      const ch = key === 'gojo' ? gojo : sukuna;
+      const sq = fx.squash;
+      ch.group.scale.set(1 + 0.06 * sq, 1 - 0.10 * sq, 1 + 0.06 * sq);
+    } else {
+      const ch = key === 'gojo' ? gojo : sukuna;
+      if (ch.group.scale.x !== 1) ch.group.scale.set(1, 1, 1);
+    }
+  }
+}
+
 let actionTime = 0;
 let activeVfx = [];
 
@@ -223,13 +265,29 @@ function updateCharacters(dt) {
 
 // --- VFX: simple fighting effects -----------------------------------------
 // impact burst: spawn at point, expand + fade
-function spawnImpact(x, y, z, color, power = 1) {
+function spawnImpact(x, y, z, color, power = 1, hitDir = null) {
   if (!state.showVfx) return;
   // hit-stop + camera shake on impacts — sells the weight (fighting-game research)
+  // asymmetric: heavier hits freeze longer; directional kick in the hit direction
   hitFreeze = Math.max(hitFreeze, 0.06 * power);
-  shake = Math.max(shake, 0.08 * power);
+  shake = Math.max(shake, 0.09 * power);
+  if (hitDir) {
+    shakeDir.set(hitDir.x, hitDir.y, hitDir.z).normalize().multiplyScalar(shake);
+  } else {
+    shakeDir.set(0, 0, 0);
+  }
+  // hit flash + squash on the target character (research: flash frame + squash on impact)
+  const target = hitTargetForImpact(x, z);
+  if (target) {
+    hitFx[target].flash = Math.min(1, 0.6 * power);
+    hitFx[target].squash = Math.min(1, 0.8 * power);
+  }
   const grp = new THREE.Group();
   grp.position.set(x, y, z);
+  // glow sprite — bloom-like halo (additive, mobile-cheap)
+  const glow = createGlowSprite(color, 0.4 * power);
+  grp.add(glow);
+
   // expanding ring
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(0.1, 0.18, 24),
@@ -257,7 +315,7 @@ function spawnImpact(x, y, z, color, power = 1) {
     parts.push(p);
   }
   scene.add(grp);
-  activeVfx.push({ kind: 'impact', grp, t: 0, dur: 0.45, ring, flash, parts });
+  activeVfx.push({ kind: 'impact', grp, t: 0, dur: 0.45, ring, flash, parts, glow });
 }
 
 // technique orb: Hollow Purple — glowing orb + inward rings
@@ -317,6 +375,9 @@ function updateVfx(dt) {
         p.material.opacity = 1 - u;
       });
       v.grp.position.y = 1.2 + (1 - u) * 0.4;
+      v.glow.material.opacity = (1 - u) * 0.9;
+      const gs = 1 + u * 1.5;
+      v.glow.scale.set(gs * 0.8, gs * 0.8, 1);
     } else if (v.kind === 'orb') {
       // animate: move forward from hand, expand, fade
       const wp = new THREE.Vector3();
@@ -351,13 +412,13 @@ function triggerVfxForAction(actionName) {
     const ch = state.character === 'gojo' ? gojo : sukuna;
     const wp = new THREE.Vector3();
     ch.joints.handR.getWorldPosition(wp);
-    spawnImpact(wp.x, 1.2, wp.z, 0x4a7cff, 1.2);
+    spawnImpact(wp.x, 1.2, wp.z, 0x4a7cff, 1.2, new THREE.Vector3(1, 0, 0));
     spawnShockwave(wp.x, wp.z, 0x4a7cff);
   } else if (actionName === 'kick') {
     const ch = state.character === 'gojo' ? gojo : sukuna;
     const wp = new THREE.Vector3();
     ch.joints.kneeR.getWorldPosition(wp);
-    spawnImpact(wp.x, wp.y + 0.3, wp.z, 0xff5a3c, 1.4);
+    spawnImpact(wp.x, wp.y + 0.3, wp.z, 0xff5a3c, 1.4, new THREE.Vector3(1, 0.2, 0));
     spawnShockwave(wp.x, wp.z, 0xff5a3c);
   } else if (actionName === 'special') {
     const ch = state.character === 'gojo' ? gojo : sukuna;
@@ -366,9 +427,48 @@ function triggerVfxForAction(actionName) {
     const ch = state.character === 'gojo' ? gojo : sukuna;
     const wp = new THREE.Vector3();
     ch.group.getWorldPosition(wp);
-    spawnImpact(wp.x + 0.3, 1.2, wp.z, 0xffcc33, 1.5);
+    spawnImpact(wp.x + 0.3, 1.2, wp.z, 0xffcc33, 1.5, new THREE.Vector3(-1, 0, 0));
     spawnShockwave(wp.x, wp.z, 0xffcc33);
   }
+}
+
+// setCharacterFlash: temporarily tint a character white during a hit flash.
+// Stores original materials on first use so they can be restored.
+const _origMats = { gojo: null, sukuna: null };
+function setCharacterFlash(ch, amount) {
+  const key = ch.meta.name;
+  if (amount <= 0) {
+    if (_origMats[key]) {
+      ch.group.traverse((o) => {
+        if (o.isMesh && o.userData._origMat !== undefined) {
+          o.material = o.userData._origMat;
+          o.userData._origMat = undefined;
+        }
+      });
+      _origMats[key] = null;
+    }
+    return;
+  }
+  if (!_origMats[key]) {
+    _origMats[key] = [];
+    ch.group.traverse((o) => {
+      if (o.isMesh && o.material) {
+        o.userData._origMat = o.material;
+        _origMats[key].push(o);
+      }
+    });
+  }
+  const white = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 * amount });
+  _origMats[key].forEach((o) => { o.material = white; });
+}
+
+// hitTargetForImpact: returns 'gojo' or 'sukuna' for the character nearest
+// the impact point (the one being hit), so flash + squash land on the target.
+function hitTargetForImpact(x, z) {
+  const dGojo = Math.hypot(x - gojo.group.position.x, z - gojo.group.position.z);
+  const dSukuna = Math.hypot(x - sukuna.group.position.x, z - sukuna.group.position.z);
+  if (dGojo < dSukuna) return 'gojo';
+  return 'sukuna';
 }
 
 // --- feature sync ----------------------------------------------------------
@@ -422,6 +522,7 @@ function onResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, dprCap));
 }
 window.addEventListener('resize', onResize);
 
@@ -482,6 +583,7 @@ function tick() {
   updateCharacters(dt);
   updateVfx(dt);
   updateAuras(dt, actionTime);
+  applyHitFx(dt);
   // trigger VFX at action start (once actions)
   if (state.action !== lastAction) {
     lastAction = state.action;
@@ -489,6 +591,15 @@ function tick() {
       // small delay so the motion is underway before the effect
       setTimeout(() => triggerVfxForAction(state.action), 120);
     }
+  }
+  // directional camera kick: offset by shakeDir, decay both
+  camera.position.x += shakeDir.x * dt * 6;
+  camera.position.y += shakeDir.y * dt * 6;
+  shake *= Math.pow(0.86, dt * 60);
+  if (shake < 0.001) { shake = 0; shakeDir.set(0, 0, 0); }
+  // fallback random decay if no direction set
+  if (shakeDir.lengthSq() === 0 && shake > 0) {
+    shakeDir.set((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake, 0);
   }
   renderer.render(scene, camera);
   requestAnimationFrame(tick);
