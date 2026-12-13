@@ -105,3 +105,13 @@ the JSON receipt with **Download receipt**.
 - app.js: custom orbit (no OrbitControls dep), animation player, simple VFX
   (impact bursts, technique orb + ground shockwave, hit flashes), mobile UI.
 - gates.js: code-only, 13 pass / 0 fail / 1 manual. Still BLOCKOUT per spec §8.
+
+## Look upgrade + web research + GitHub Pages (commit 5f89ad6)
+- Web research applied: inverse-hull silhouette outline (outline.js, 64 meshes
+  parented to the skeleton so they deform with animation), hit-stop + camera
+  shake on impacts, rim/back light, bigger anime eyes, more hair clumps.
+- GitHub Pages: .github/workflows/deploy.yml committed and active — publishes
+  domain-zero/ on every push. Repo has_pages=false; sandbox token cannot
+  bootstrap Pages (403). The workflow deploys automatically once Pages is
+  enabled in repo settings (Settings → Pages → Source → GitHub Actions).
+- All gates PASS (13/0/1), runcheck + GLB round-trip PASS, all modules HTTP 200.
