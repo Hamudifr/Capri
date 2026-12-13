@@ -4,7 +4,7 @@
 // (spec: code inspection alone is not visual QA).
 import * as THREE from './vendor/three.module.js';
 import { exportGLB, parseGLB } from './glb.js';
-import { interpolatePose, ACTIONS } from './poses.js';
+import { getPose, ACTIONS } from './poses.js';
 import { collectGLBData } from './characters.js';
 
 const VIEWS = {
@@ -219,7 +219,7 @@ export function runAllGates(ctx) {
   try {
     const saved = {};
     for (const ch of [gojo, sukuna]) {
-      const p = interpolatePose(ACTIONS.domain, ACTIONS.domain.duration * 0.6);
+      const p = getPose(ACTIONS.domain, ACTIONS.domain.duration * 0.6, { dims: ch.dims });
       applyPoseToRig(ch, p);
       ch.group.rotation.y = 0.4;
       ch.joints.chest.rotation.z = 0.5;
@@ -279,14 +279,14 @@ export function runAllGates(ctx) {
   const phaseDetail = [];
   for (const ch of [gojo]) {
     for (const [aname, action] of Object.entries(ACTIONS)) {
-      if (action.keyframes.length < 2) continue;
+      if (typeof action.pose !== 'function') continue;
       const windows = 3;
       const means = [];
       for (let w = 0; w < windows; w++) {
         const t0 = (action.duration * w) / windows;
         const t1 = (action.duration * (w + 1)) / windows;
-        const p0 = interpolatePose(action, t0);
-        const p1 = interpolatePose(action, Math.min(t1, action.duration));
+        const p0 = getPose(action, t0, { dims: ch.dims });
+        const p1 = getPose(action, Math.min(t1, action.duration), { dims: ch.dims });
         applyPoseToRig(ch, p0);
         const before = captureJointAngles(ch);
         applyPoseToRig(ch, p1);
@@ -304,27 +304,28 @@ export function runAllGates(ctx) {
   }
   aChecks.push(check('distinct animation phases', phaseOk, phaseDetail.join(' | '),
     'per-phase motion spread > 0.004 rad', 'anticipation / acceleration / impact / recovery readable (spec §6)'));
-  // foot contact during movement
+  // foot contact during movement (IK-planted walk)
   let contact = 0, samples = 0;
   const moveAction = ACTIONS.movement;
   const ch = gojo;
+  const footBottom = 0.025; // half of the shoe box height
   for (let i = 0; i <= 40; i++) {
     const t = (moveAction.duration * i) / 40;
-    applyPoseToRig(ch, interpolatePose(moveAction, t));
-    ch.group.position.x = interpolatePose(moveAction, t).root.x || 0;
+    applyPoseToRig(ch, getPose(moveAction, t, { dims: ch.dims }));
+    ch.group.position.x = 0;
     ch.group.updateMatrixWorld(true);
-    const fL = jointWorld(ch, 'kneeL');
-    const fR = jointWorld(ch, 'kneeR');
-    const footY = Math.min(fL.y - 0.44, fR.y - 0.44);
-    if (footY < 0.06) contact++;
+    const shoeL = ch.group.getObjectByName('shoeL').getWorldPosition(new THREE.Vector3());
+    const shoeR = ch.group.getObjectByName('shoeR').getWorldPosition(new THREE.Vector3());
+    const footY = Math.min(shoeL.y - footBottom, shoeR.y - footBottom);
+    if (footY < 0.05) contact++;
     samples++;
   }
   const contactRatio = contact / samples;
-  aChecks.push(check('movement foot contact (no slide-through)', contactRatio >= 0.4,
+  aChecks.push(check('movement foot contact (IK-planted walk)', contactRatio >= 0.4,
     `contact ratio ${contactRatio.toFixed(2)} over ${samples} samples`, '>= 0.40',
-    'spec §6: feet do not slide unintentionally (blockout walk cycle)'));
+    'spec §6: feet do not slide unintentionally (2-bone IK foot planting)'));
   // hand-prop attach: projectile spawns at the hand at release
-  applyPoseToRig(ch, interpolatePose(ACTIONS.release, 0.15));
+  applyPoseToRig(ch, getPose(ACTIONS.release, 0.5, { dims: ch.dims }));
   ch.group.updateMatrixWorld(true);
   const hand = jointWorld(ch, 'handR');
   const spawnDist = hand.distanceTo(ctx.vfx.lastSpawn || new THREE.Vector3(hand.x, hand.y, hand.z));

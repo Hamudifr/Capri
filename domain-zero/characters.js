@@ -48,8 +48,9 @@ export function createRig(spec) {
   addJoint('elbowR', joints.shoulderR, [0, -dims.upperArm, 0]);
   addJoint('handL', joints.elbowL, [0, -dims.foreArm, 0]);
   addJoint('handR', joints.elbowR, [0, -dims.foreArm, 0]);
-  addJoint('thighL', hips, [dims.hipW, -0.02, 0]);
-  addJoint('thighR', hips, [-dims.hipW, -0.02, 0]);
+  // thigh joints sit exactly at hip height — the IK leg root
+  addJoint('thighL', hips, [dims.hipW, 0, 0]);
+  addJoint('thighR', hips, [-dims.hipW, 0, 0]);
   addJoint('kneeL', joints.thighL, [0, -dims.thigh, 0]);
   addJoint('kneeR', joints.thighR, [0, -dims.thigh, 0]);
 
@@ -113,11 +114,15 @@ export function createRig(spec) {
     addPart(hd, `hand${side}`, box(0.05, 0.065, 0.03), skin, [0, -0.025, 0]);
   });
 
-  // --- legs ---
+  // --- legs: ankle group rotates with the shin so the foot never detaches
   [['L', joints.thighL, joints.kneeL, 1], ['R', joints.thighR, joints.kneeR, -1]].forEach(([side, th, kn, s]) => {
     addPart(th, `thigh${side}`, cyl(0.075, 0.06, dims.thigh), cloth, [0, -0.02, 0]);
-    addPart(kn, `shin${side}`, cyl(0.055, 0.045, dims.shin), cloth, [0, -0.02, 0]);
-    addPart(kn, `shoe${side}`, box(0.085, 0.05, 0.16), dark, [0, -dims.shin - 0.015, 0.045]);
+    addPart(kn, `shin${side}`, cyl(0.055, 0.045, dims.shin), cloth, [0, -dims.shin / 2, 0]);
+    const ankle = new THREE.Group();
+    ankle.name = `ankle${side}`;
+    ankle.position.set(0, -dims.shin, 0);
+    kn.add(ankle);
+    addPart(ankle, `shoe${side}`, box(0.085, 0.05, 0.15), dark, [0, -0.01, 0.03]);
   });
 
   // --- hair: base shell + designed clumps (spec §3: readable clumps, not random spikes) ---
@@ -132,11 +137,13 @@ export function createRig(spec) {
   });
 
   root.updateMatrixWorld(true);
-  return { group: root, joints, parts, meta: spec.meta };
+  return { group: root, joints, parts, dims: spec.dims, meta: spec.meta };
 }
 
+// hipY = thigh + shin + ankle height, so a straight leg puts the foot
+// exactly on the ground (the walk IK plants against the ankle point).
 const GOJO_DIM = {
-  hipY: 0.94, spineLen: 0.28, shoulderW: 0.185, upperArm: 0.28, foreArm: 0.26,
+  hipY: 0.92, spineLen: 0.28, shoulderW: 0.185, upperArm: 0.28, foreArm: 0.26,
   hipW: 0.095, thigh: 0.46, shin: 0.42, torsoW: 0.33, torsoD: 0.20,
   headW: 0.15, headH: 0.20, headD: 0.14,
 };

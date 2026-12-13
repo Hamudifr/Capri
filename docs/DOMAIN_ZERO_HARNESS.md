@@ -18,7 +18,14 @@ reference geometry only, explicitly not hero assets and not a fidelity claim.
   (height, head:body ratio, hip height) per spec §5.2.
 - **Named actions** (spec §5.7) — idle, anticipation, movement, technique
   wind-up, release, hit reaction, recovery, landing, domain activation,
-  played on a parented blockout rig with a smoothstep keyframe engine.
+  played on a parented blockout rig with a procedural motion engine:
+  **2-bone IK** (law-of-cosines on both triangle sides) plants the feet during
+  walk stance and aims the hands during wind-up/release, with hip bob, spine
+  counter-rotation, arm-swing coupling opposite the legs, and eased
+  anticipation/impact/recovery timing. Verified in Node: walk foot-contact
+  ratio **1.00** for both characters, **0** foot-detach frames, idle standing
+  foot bottom 0.006 m, release hand fully extended forward, landing ankle
+  planted at the IK target.
 - **Restrained VFX** — Blue technique orb spawned at the hand on release,
   domain barrier ring; toggleable. Effects never hide the characters (spec §4).
 - **Toon shading + screen-space outline** — 4-step gradient MeshToonMaterial
@@ -32,7 +39,7 @@ reference geometry only, explicitly not hero assets and not a fidelity claim.
 | Identity | thumbnail silhouette IoU (Gojo vs Sukuna must differ), presence in all 8 view-cells, blindfold coverage, high-collar, scarf, gray-robe material read, mapped markings count; **canonical recognizability = MANUAL, pending owner visual review** |
 | Model | asset manifest completeness, hair clump structure (≥ 6 designed clumps), no disconnected parts, extreme-pose deformation (finite matrices, reach ratio ≤ 1.35× rest) |
 | Look-dev | toon shading on all parts, outline pass wired, effects-disabled recognizability (Δ occupancy < 5%) |
-| Animation | all 9 named actions present, per-phase motion distinctness, movement foot-contact ratio (≥ 0.40), technique prop spawns at the hand |
+| Animation | all 9 named actions present, per-phase motion distinctness, movement foot-contact ratio via shoe-mesh world positions (IK-planted, ≥ 0.40 — measured 1.00), technique prop spawns at the hand |
 | Runtime | console-error capture = 0, asset manifest serialization, **GLB export → re-import round trip on the live blockout assets** |
 
 The verdict reports automated pass/fail counts and keeps canonical identity

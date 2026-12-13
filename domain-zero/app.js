@@ -5,7 +5,7 @@
 // network — everything local.
 import * as THREE from './vendor/three.module.js';
 import { buildGojo, buildSukuna, addBlindfold } from './characters.js';
-import { ACTIONS, interpolatePose } from './poses.js';
+import { ACTIONS, getPose } from './poses.js';
 import { runAllGates } from './gates.js';
 
 // ---------- console capture (runtime gate input) ----------
@@ -162,10 +162,13 @@ function setAction(name) {
   applyPose();
 }
 function applyPose() {
-  const p = interpolatePose(action, state.actionTime);
   for (const [group, ch] of [[gojo.group, gojo], [sukuna.group, sukuna]]) {
-    group.position.x = (showBoth ? (group === gojo.group ? -0.95 : 0.95) : 0) + (p.root.x || 0);
+    const p = getPose(action, state.actionTime, { dims: ch.dims });
+    const baseX = showBoth ? (group === gojo.group ? -0.95 : 0.95) : 0;
+    group.position.x = baseX + (p.root.x || 0);
     group.position.y = p.root.y || 0;
+    group.position.z = p.root.z || 0;
+    group.rotation.z = p.root.rotZ || 0;
     for (const [jname, rot] of Object.entries(p.joints)) {
       const j = ch.joints[jname];
       if (j) j.rotation.set(rot.x || 0, rot.y || 0, rot.z || 0);
@@ -216,7 +219,7 @@ function updateVfx(dt) {
   }
   // technique event triggers: release spawns Blue at the hand, domain spawns a ring
   if (state.vfxEnabled) {
-    if (state.action === 'release' && state.actionTime > 0.2 && !vfx.spawnedRelease) {
+    if (state.action === 'release' && state.actionTime > 0.32 && state.actionTime < 0.5 && !vfx.spawnedRelease) {
       vfx.spawnedRelease = true;
       const hand = gojo.joints.handR.getWorldPosition(new THREE.Vector3());
       vfx.lastSpawn.copy(hand);

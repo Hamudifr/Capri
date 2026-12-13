@@ -1,124 +1,315 @@
-// poses.js — named actions for the blockout rig (spec §5.7: idle,
-// anticipation, movement, technique wind-up, release, hit reaction,
-// recovery, landing, domain activation). Pure data + interpolation, no
-// THREE import, so gates and the app share one pose engine.
+// poses.js — named-action motion engine (spec §5.7).
+// Nine actions driven by a procedural generator with a 2-bone IK solver:
+// feet PLANT during walk stance (no sliding), hands AIM during technique
+// (wind-up / release), plus hip bob, spine counter-rotation and arm-swing
+// coupling. Pure data + math, no THREE import — gates and app share it.
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, u) => a + (b - a) * u;
+const smooth = (u) => u * u * (3 - 2 * u);
+const easeOut = (u) => 1 - Math.pow(1 - u, 3);
+const easeIn = (u) => Math.pow(u, 3);
+
+// segment(t, a, b) -> clamped 0..1 progress inside [a,b], else null
+function seg(t, a, b) { return (t >= a && t <= b) ? (t - a) / (b - a) : null; }
+
+// ---- 2-bone IK (sagittal z-y plane) ------------------------------------
+// solveLimb(z, y, L1, L2) — hand/foot target relative to the limb's root
+// joint. Returns { a: rootRotX, b: childRotX } where NEGATIVE a tilts the
+// limb forward (+z) and POSITIVE b bends the child backward (natural knee
+// / elbow). Clamped to reach; straight limb when the target is unreachable.
+function solveLimb(z, y, L1, L2) {
+  const d = Math.hypot(z, y);
+  if (d < 1e-6) return { a: 0, b: 0 };
+  let dc = Math.min(d, L1 + L2 - 0.001);
+  dc = Math.max(dc, Math.abs(L1 - L2) + 1e-6);
+  const cz = (z / d) * dc;
+  const cy = (y / d) * dc;
+  const delta = Math.atan2(cz, -cy); // target direction from vertical-down
+  const gamma = Math.acos(clamp((L1 * L1 + dc * dc - L2 * L2) / (2 * L1 * dc), -1, 1));
+  const eta = Math.acos(clamp((L2 * L2 + dc * dc - L1 * L1) / (2 * L2 * dc), -1, 1));
+  const alpha = delta + gamma;   // root tilt (knee/elbow forward of the line)
+  const phi = delta - eta;       // child tilt — law of cosines on the target side
+  return { a: -alpha, b: alpha - phi };
+}
+
+// ankle height above ground (foot mesh sits 0.04 below the shin end)
+const ANKLE_Y = 0.04;
+
+// ---- walk cycle foot targets (treadmill: feet travel, root stays) ------
+// y is world-space: ANKLE_Y on the ground during stance, lifted in swing.
+function footTargets(t, T) {
+  const phase = (t / T) % 1;
+  const stanceZ = (p) => lerp(-0.22, 0.22, p / 0.5);
+  const swing = (p) => {
+    const u = (p - 0.5) / 0.5;
+    return { z: lerp(0.22, -0.22, u), y: ANKLE_Y + 0.10 * Math.sin(Math.PI * u) };
+  };
+  const phR = (phase + 0.5) % 1;
+  const L = phase < 0.5 ? { z: stanceZ(phase), y: ANKLE_Y } : swing(phase);
+  const R = phR < 0.5 ? { z: stanceZ(phR), y: ANKLE_Y } : swing(phR);
+  return { L, R, phase };
+}
+
+// shoulder height above the rig origin (hip + spine + chest + shoulder off)
+function shoulderY(dims) { return dims.hipY + dims.spineLen + 0.12 + 0.09; }
 
 export const ACTIONS = {
   idle: {
     label: 'Idle',
     duration: 4,
-    keyframes: [
-      { t: 0, root: { y: 0 }, joints: {} },
-      { t: 2, root: { y: 0.015 }, joints: { chest: { x: 0.04 }, shoulderL: { x: -0.05 }, shoulderR: { x: -0.05 } } },
-      { t: 4, root: { y: 0 }, joints: {} },
-    ],
+    pose(t) {
+      const b = Math.sin(2 * Math.PI * t / 4);
+      const slow = Math.sin(2 * Math.PI * t / 8 + 0.7);
+      return {
+        root: { y: 0.012 * b, x: 0.008 * slow, rotZ: 0.01 * Math.sin(2 * Math.PI * t / 6 + 0.6) },
+        joints: {
+          chest: { x: 0.03 * b },
+          spine: { y: 0.012 * Math.sin(2 * Math.PI * t / 6 + 2) },
+          shoulderL: { x: -0.05 * b, z: 0.02 },
+          shoulderR: { x: -0.05 * b, z: -0.02 },
+          elbowL: { x: 0.12 + 0.04 * b },
+          elbowR: { x: 0.12 + 0.04 * b },
+          neck: { x: 0.02 * Math.sin(2 * Math.PI * t / 8), y: 0.04 * Math.sin(2 * Math.PI * t / 10 + 0.8) },
+          thighL: { x: 0 }, thighR: { x: 0 }, kneeL: { x: 0 }, kneeR: { x: 0 },
+        },
+      };
+    },
   },
+
   anticipation: {
     label: 'Anticipation',
     duration: 2.5,
-    keyframes: [
-      { t: 0, root: { x: 0 }, joints: {} },
-      { t: 1.2, root: { x: -0.10, y: 0.01 }, joints: { spine: { x: 0.30 }, chest: { x: 0.15 }, shoulderL: { x: -0.35 }, shoulderR: { x: -0.35 } } },
-      { t: 2.5, root: { x: -0.12 }, joints: { spine: { x: 0.38 }, chest: { x: 0.20 }, shoulderL: { x: -0.40 }, shoulderR: { x: -0.40 } } },
-    ],
+    pose(t) {
+      const u = clamp(t / 1.2, 0, 1);
+      const e = easeOut(u);
+      return {
+        root: { x: -0.12 * e, y: 0.01 * e },
+        joints: {
+          spine: { x: 0.35 * e, y: 0.06 * e },
+          chest: { x: 0.15 * e },
+          shoulderL: { x: 0.38 * e, z: 0.18 * e },
+          shoulderR: { x: 0.38 * e, z: -0.18 * e },
+          elbowL: { x: 0.62 * e },
+          elbowR: { x: 0.62 * e },
+          neck: { x: 0.12 * e, y: -0.1 * e },
+          thighL: { x: -0.05 * e },
+          thighR: { x: -0.05 * e },
+          kneeL: { x: 0.2 * e },
+          kneeR: { x: 0.2 * e },
+        },
+      };
+    },
   },
+
   movement: {
     label: 'Movement',
     duration: 3,
-    keyframes: [
-      { t: 0, root: { x: 0 }, joints: { thighL: { x: 0.35 }, thighR: { x: -0.35 }, kneeL: { x: 0.25 }, kneeR: { x: 0.05 }, shoulderL: { x: -0.35 }, shoulderR: { x: 0.35 }, elbowL: { x: 0.25 }, elbowR: { x: 0.15 } } },
-      { t: 0.75, root: { x: 0.30 }, joints: { thighL: { x: -0.35 }, thighR: { x: 0.35 }, kneeL: { x: 0.05 }, kneeR: { x: 0.35 }, shoulderL: { x: 0.35 }, shoulderR: { x: -0.35 }, elbowL: { x: 0.15 }, elbowR: { x: 0.25 } } },
-      { t: 1.5, root: { x: 0.60 }, joints: { thighL: { x: 0.35 }, thighR: { x: -0.35 }, kneeL: { x: 0.25 }, kneeR: { x: 0.05 }, shoulderL: { x: -0.35 }, shoulderR: { x: 0.35 }, elbowL: { x: 0.25 }, elbowR: { x: 0.15 } } },
-      { t: 2.25, root: { x: 0.90 }, joints: { thighL: { x: -0.35 }, thighR: { x: 0.35 }, kneeL: { x: 0.05 }, kneeR: { x: 0.35 }, shoulderL: { x: 0.35 }, shoulderR: { x: -0.35 }, elbowL: { x: 0.15 }, elbowR: { x: 0.25 } } },
-      { t: 3, root: { x: 1.20 }, joints: { thighL: { x: 0.35 }, thighR: { x: -0.35 }, kneeL: { x: 0.25 }, kneeR: { x: 0.05 }, shoulderL: { x: -0.35 }, shoulderR: { x: 0.35 }, elbowL: { x: 0.25 }, elbowR: { x: 0.15 } } },
-    ],
+    pose(t, ctx) {
+      const { dims } = ctx;
+      const T = 1.5;
+      const { L, R, phase } = footTargets(t, T);
+      const legL = solveLimb(L.z, L.y - dims.hipY, dims.thigh, dims.shin);
+      const legR = solveLimb(R.z, R.y - dims.hipY, dims.thigh, dims.shin);
+      const bob = -0.02 * Math.cos(2 * Math.PI * phase);
+      const armSwing = -0.45 * Math.cos(2 * Math.PI * phase); // opposite legs
+      return {
+        root: { y: bob },
+        joints: {
+          thighL: { x: legL.a },
+          kneeL: { x: legL.b },
+          thighR: { x: legR.a },
+          kneeR: { x: legR.b },
+          shoulderL: { x: armSwing },
+          shoulderR: { x: -armSwing },
+          elbowL: { x: 0.15 + 0.15 * Math.abs(Math.sin(2 * Math.PI * phase)) },
+          elbowR: { x: 0.15 + 0.15 * Math.abs(Math.sin(2 * Math.PI * phase)) },
+          spine: { y: -0.04 * Math.sin(2 * Math.PI * phase) },
+          chest: { y: 0.02 * Math.sin(2 * Math.PI * phase) },
+          neck: { x: 0.015 },
+        },
+      };
+    },
   },
+
   windup: {
     label: 'Technique wind-up',
     duration: 2,
-    keyframes: [
-      { t: 0, root: { x: 0 }, joints: {} },
-      { t: 1, root: { x: -0.08 }, joints: { spine: { x: 0.25 }, chest: { x: 0.1 }, shoulderR: { x: -1.1, z: 0.35 }, elbowR: { x: 0.9 }, thighL: { x: -0.08 }, thighR: { x: -0.08 } } },
-      { t: 2, root: { x: -0.08 }, joints: { spine: { x: 0.3 }, chest: { x: 0.12 }, shoulderR: { x: -1.2, z: 0.35 }, elbowR: { x: 1.0 }, thighL: { x: -0.08 }, thighR: { x: -0.08 } } },
-    ],
+    pose(t, ctx) {
+      const { dims } = ctx;
+      const u = clamp(t / 1.2, 0, 1);
+      const e = easeOut(u);
+      const sy = shoulderY(dims);
+      const arm = solveLimb(-0.28, 0.06, dims.upperArm, dims.foreArm); // cocked back-up
+      return {
+        root: { x: -0.1 * e, y: 0.008 * e },
+        joints: {
+          spine: { x: 0.4 * e, y: 0.1 * e },
+          chest: { x: 0.2 * e },
+          shoulderR: { x: arm.a * e, z: 0.1 * e },
+          elbowR: { x: arm.b * e },
+          shoulderL: { x: -0.25 * e, z: 0.2 * e },
+          elbowL: { x: 0.3 * e },
+          neck: { x: 0.1 * e, y: -0.15 * e },
+          thighL: { x: -0.06 * e },
+          thighR: { x: -0.06 * e },
+          kneeL: { x: 0.15 * e },
+          kneeR: { x: 0.15 * e },
+        },
+      };
+    },
   },
+
   release: {
     label: 'Release',
     duration: 1.2,
-    keyframes: [
-      { t: 0, root: { x: -0.08 }, joints: { spine: { x: 0.3 }, chest: { x: 0.12 }, shoulderR: { x: -1.2, z: 0.35 }, elbowR: { x: 1.0 } } },
-      { t: 0.45, root: { x: 0.02 }, joints: { spine: { x: 0.05 }, chest: { x: -0.1 }, shoulderR: { x: -1.7, z: 0.1 }, elbowR: { x: 0.35 } } },
-      { t: 1.2, root: { x: 0.04 }, joints: { spine: { x: 0.08 }, chest: { x: -0.02 }, shoulderR: { x: -0.2, z: 0.05 }, elbowR: { x: 0.1 } } },
-    ],
+    pose(t, ctx) {
+      const { dims } = ctx;
+      const thrustEnd = 0.4;
+      const u = t < thrustEnd ? easeIn(t / thrustEnd) : 1;
+      const fo = t > thrustEnd ? smooth((t - thrustEnd) / (1.2 - thrustEnd)) : 0;
+      const sy = shoulderY(dims);
+      const cock = solveLimb(-0.28, 0.06, dims.upperArm, dims.foreArm);
+      const thrust = solveLimb(0.62, -0.02, dims.upperArm, dims.foreArm); // full extension
+      const armA = lerp(cock.a, thrust.a, u);
+      const armB = lerp(cock.b, thrust.b, u);
+      return {
+        root: { x: lerp(-0.1, 0.06, u) + 0.02 * fo },
+        joints: {
+          spine: { x: lerp(0.4, 0.05, u) - 0.05 * fo },
+          chest: { x: lerp(0.2, -0.05, u) },
+          shoulderR: { x: lerp(armA, armA * 0.4, fo), z: 0.05 },
+          elbowR: { x: lerp(armB, armB * 0.35, fo) },
+          shoulderL: { x: lerp(-0.25, -0.15, u) },
+          elbowL: { x: lerp(0.3, 0.15, u) },
+          neck: { x: lerp(0.1, -0.05, u) },
+          thighL: { x: lerp(-0.06, 0.05, u) },
+          thighR: { x: lerp(-0.06, 0.05, u) },
+          kneeL: { x: lerp(0.15, 0.25, u) },
+          kneeR: { x: lerp(0.15, 0.25, u) },
+        },
+      };
+    },
   },
+
   hit: {
     label: 'Hit reaction',
     duration: 1.2,
-    keyframes: [
-      { t: 0, root: { x: 0 }, joints: {} },
-      { t: 0.3, root: { x: 0.05 }, joints: { spine: { x: -0.45 }, chest: { x: -0.25 }, neck: { x: -0.3 }, shoulderL: { x: 0.5, z: 0.4 }, shoulderR: { x: 0.5, z: -0.4 }, elbowL: { x: 0.6 }, elbowR: { x: 0.6 } } },
-      { t: 1.2, root: { x: 0.02 }, joints: { spine: { x: -0.12 }, chest: { x: -0.06 }, neck: { x: -0.08 }, shoulderL: { x: 0.15, z: 0.12 }, shoulderR: { x: 0.15, z: -0.12 }, elbowL: { x: 0.2 }, elbowR: { x: 0.2 } } },
-    ],
+    pose(t) {
+      const u = clamp(t / 0.25, 0, 1);
+      const e = easeOut(u);
+      const k = 1 - smooth((t - 0.25) / 0.95); // recover, keep 15% residual
+      const r = 0.15 + 0.85 * k;
+      return {
+        root: { x: -0.06 * e * r, y: -0.02 * e * r },
+        joints: {
+          spine: { x: 0.5 * e * r },
+          chest: { x: 0.25 * e * r },
+          neck: { x: 0.3 * e * r },
+          shoulderL: { x: 0.55 * e * r, z: 0.35 * e * r },
+          shoulderR: { x: 0.55 * e * r, z: -0.35 * e * r },
+          elbowL: { x: 0.7 * e * r },
+          elbowR: { x: 0.7 * e * r },
+          thighL: { x: -0.05 * e * r },
+          thighR: { x: -0.05 * e * r },
+          kneeL: { x: 0.6 * e * r },
+          kneeR: { x: 0.6 * e * r },
+        },
+      };
+    },
   },
+
   recovery: {
     label: 'Recovery',
     duration: 1.5,
-    keyframes: [
-      { t: 0, root: { x: 0.04 }, joints: { spine: { x: -0.12 }, chest: { x: -0.06 }, shoulderL: { x: 0.15 }, shoulderR: { x: 0.15 } } },
-      { t: 1.5, root: { x: 0 }, joints: {} },
-    ],
+    pose(t) {
+      const u = clamp(t / 1.5, 0, 1);
+      const e = easeOut(u);
+      const overshoot = u < 0.7 ? 0 : Math.sin(((u - 0.7) / 0.3) * Math.PI) * 0.5;
+      return {
+        root: { x: 0.03 * (1 - e) + 0.01 * overshoot },
+        joints: {
+          spine: { x: 0.18 * (1 - e) + 0.05 * overshoot },
+          chest: { x: 0.08 * (1 - e) },
+          shoulderL: { x: 0.12 * (1 - e) },
+          shoulderR: { x: 0.12 * (1 - e) },
+          elbowL: { x: 0.2 * (1 - e) },
+          elbowR: { x: 0.2 * (1 - e) },
+          neck: { x: 0.08 * (1 - e) },
+          kneeL: { x: 0.25 * (1 - e) },
+          kneeR: { x: 0.25 * (1 - e) },
+        },
+      };
+    },
   },
+
   landing: {
     label: 'Landing',
     duration: 1.4,
-    keyframes: [
-      { t: 0, root: { y: 0.18 }, joints: { spine: { x: 0.1 }, kneeL: { x: 0.2 }, kneeR: { x: 0.2 } } },
-      { t: 0.7, root: { y: -0.10 }, joints: { spine: { x: 0.25 }, chest: { x: 0.15 }, kneeL: { x: 1.0 }, kneeR: { x: 1.0 } } },
-      { t: 1.4, root: { y: 0 }, joints: { spine: { x: 0.08 }, chest: { x: 0.04 }, kneeL: { x: 0.35 }, kneeR: { x: 0.35 } } },
-    ],
+    pose(t, ctx) {
+      const { dims } = ctx;
+      const t1 = 0.55;
+      const u = clamp(t / t1, 0, 1);
+      const e = easeOut(u);
+      const s = smooth((t - t1) / (1.4 - t1));
+      const k = 1 - s;
+      // airborne tuck -> grounded IK absorb: ankle stays planted at ANKLE_Y
+      const rootDrop = lerp(0.18, -0.16, e);
+      const hipY = dims.hipY + rootDrop;
+      const g = clamp(1 - rootDrop / 0.18, 0, 1); // 0 airborne, 1 grounded
+      const leg = solveLimb(0, ANKLE_Y - hipY, dims.thigh, dims.shin);
+      const kneeBend = lerp(0.6, leg.b, g);
+      return {
+        root: { y: lerp(0.18, -0.16, e) + 0.02 * Math.sin(Math.PI * s) * k },
+        joints: {
+          thighL: { x: leg.a * g },
+          thighR: { x: leg.a * g },
+          kneeL: { x: kneeBend * (0.25 + 0.75 * (1 - s)) + 0.12 * s },
+          kneeR: { x: kneeBend * (0.25 + 0.75 * (1 - s)) + 0.12 * s },
+          spine: { x: lerp(0.05, 0.3, e) * k + 0.08 },
+          chest: { x: lerp(0.02, 0.15, e) * k },
+          shoulderL: { x: lerp(-0.1, -0.5, e) * k - 0.1 },
+          shoulderR: { x: lerp(-0.1, -0.5, e) * k - 0.1 },
+          elbowL: { x: lerp(0.1, 0.5, e) * k + 0.15 },
+          elbowR: { x: lerp(0.1, 0.5, e) * k + 0.15 },
+          neck: { x: lerp(0.0, 0.12, e) * k },
+        },
+      };
+    },
   },
+
   domain: {
     label: 'Domain activation',
     duration: 3,
-    keyframes: [
-      { t: 0, root: { x: 0 }, joints: {} },
-      { t: 1, root: { y: 0.01 }, joints: { spine: { x: 0.12, y: 0.2 }, chest: { y: 0.1 }, shoulderL: { x: -0.3, z: 1.35 }, shoulderR: { x: -0.3, z: -1.35 }, elbowL: { x: 0.3 }, elbowR: { x: 0.3 }, thighL: { z: 0.28 }, thighR: { z: -0.28 }, kneeL: { x: 0.15 }, kneeR: { x: 0.15 } } },
-      { t: 2.5, root: { y: 0.01 }, joints: { spine: { x: 0.12, y: 0.25 }, chest: { y: 0.1 }, shoulderL: { x: -0.3, z: 1.35 }, shoulderR: { x: -0.3, z: -1.35 }, elbowL: { x: 0.3 }, elbowR: { x: 0.3 }, thighL: { z: 0.28 }, thighR: { z: -0.28 }, kneeL: { x: 0.15 }, kneeR: { x: 0.15 } } },
-      { t: 3, root: { x: 0 }, joints: {} },
-    ],
+    pose(t) {
+      const u = clamp(t / 1.0, 0, 1);
+      const e = easeOut(u);
+      const s = smooth((t - 2.0) / 1.0);
+      const k = 1 - s;
+      const pulse = 0.015 * Math.sin(2 * Math.PI * t / 1.2);
+      return {
+        root: { y: (0.02 + pulse) * e * k },
+        joints: {
+          spine: { x: 0.12 * e * k, y: 0.25 * e * k },
+          chest: { y: 0.12 * e * k },
+          shoulderL: { x: -0.25 * e * k, z: 1.4 * e * k },
+          shoulderR: { x: -0.25 * e * k, z: -1.4 * e * k },
+          elbowL: { x: 0.25 * e * k },
+          elbowR: { x: 0.25 * e * k },
+          neck: { x: -0.08 * e * k },
+          thighL: { z: 0.3 * e * k },
+          thighR: { z: -0.3 * e * k },
+          kneeL: { x: 0.18 * e * k },
+          kneeR: { x: 0.18 * e * k },
+        },
+      };
+    },
   },
 };
 
-// interpolatePose(action, t) -> { root:{x,y,z}, joints:{name:{x,y,z}} }
-// with smoothstep between keyframes.
-export function interpolatePose(action, t) {
-  const kfs = action.keyframes;
-  let k0 = kfs[0];
-  let k1 = kfs[kfs.length - 1];
-  for (let i = 0; i < kfs.length - 1; i++) {
-    if (t >= kfs[i].t && t <= kfs[i + 1].t) { k0 = kfs[i]; k1 = kfs[i + 1]; break; }
-  }
-  const span = k1.t - k0.t;
-  const u = span > 0 ? (t - k0.t) / span : 0;
-  const s = u * u * (3 - 2 * u); // smoothstep
-  const root = {};
-  const joints = {};
-  const merge = (target, a, b) => {
-    for (const k of Object.keys(b)) {
-      const av = a[k] || 0;
-      const bv = b[k] || 0;
-      target[k] = av + (bv - av) * s;
-    }
-  };
-  merge(root, k0.root || {}, k1.root || {});
-  for (const name of new Set([...Object.keys(k0.joints || {}), ...Object.keys(k1.joints || {})])) {
-    const a = (k0.joints || {})[name] || {};
-    const b = (k1.joints || {})[name] || {};
-    const out = {};
-    for (const axis of ['x', 'y', 'z']) {
-      if (axis in a || axis in b) out[axis] = (a[axis] || 0) + ((b[axis] || 0) - (a[axis] || 0)) * s;
-    }
-    joints[name] = out;
-  }
-  return { root, joints };
+// getPose(action, t, ctx) — wraps t into the action's duration.
+export function getPose(action, t, ctx = {}) {
+  const dur = action.duration;
+  const tt = ((t % dur) + dur) % dur;
+  return action.pose(tt, ctx);
 }
