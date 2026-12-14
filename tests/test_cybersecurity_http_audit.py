@@ -1,21 +1,27 @@
 from __future__ import annotations
 
 import http.client
+import json
 import threading
 import unittest
 from unittest.mock import patch
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from labs.cybersecurity.http_header_audit import AuditError, audit_url, evaluate_headers, validate_local_url
+from labs.cybersecurity.http_header_audit import (
+    AuditError, audit_url, evaluate_headers, validate_local_url,
+    _format_text, _redact_header_value,
+)
 
 
 class _Handler(BaseHTTPRequestHandler):
     redirect_to = None
     response_code = 200
     request_methods = []
+    request_paths = []
 
     def do_HEAD(self):
         type(self).request_methods.append("HEAD")
+        type(self).request_paths.append(self.path)
         if self.path == "/redirect":
             self.send_response(302)
             self.send_header("Location", self.redirect_to or "http://example.com/")
@@ -27,6 +33,8 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         self.send_header("Set-Cookie", "session=DO_NOT_LEAK_SESSION_123; HttpOnly; SameSite=Lax")
         self.send_header("Set-Cookie", "csrf=DO_NOT_LEAK_CSRF_456; Secure; HttpOnly; SameSite=None")
+        if self.path.startswith("/report-metadata"):
+            self.send_header("Location", "/next?LOCATION_QUERY_SENTINEL=redirect-secret")
         self.end_headers()
 
     def do_GET(self):
@@ -161,6 +169,47 @@ class LocalHttpAuditTests(unittest.TestCase):
         self.assertNotIn("cookie_1_httponly", codes)
         self.assertNotIn("cookie_2_httponly", codes)
         self.assertNotIn("cookie_2_samesite_secure", codes)
+
+    def test_report_redacts_url_queries_and_location_headers(self):
+        _Handler.request_paths = []
+        requested = (
+            self.base
+            + "/report-metadata?REQUEST_QUERY_SENTINEL=request-secret%2Fvalue"
+        )
+        report = audit_url(requested)
+
+        # The real request still receives the caller's original query string.
+        self.assertEqual(
+            _Handler.request_paths,
+            ["/report-metadata?REQUEST_QUERY_SENTINEL=request-secret%2Fvalue"],
+        )
+        self.assertEqual(report.requested_url, self.base + "/report-metadata")
+        self.assertEqual(report.final_url, self.base + "/report-metadata")
+
+        location_values = [
+            value for name, value in report.headers if name.lower() == "location"
+        ]
+        self.assertEqual(location_values, ["/next?[REDACTED]"])
+
+        serialized = json.dumps(report.to_dict())
+        text_output = _format_text(report)
+        for output in (serialized, text_output):
+            self.assertNotIn("REQUEST_QUERY_SENTINEL", output)
+            self.assertNotIn("request-secret", output)
+            self.assertNotIn("LOCATION_QUERY_SENTINEL", output)
+            self.assertNotIn("redirect-secret", output)
+
+        # Absolute and relative URL references are sanitized consistently.
+        self.assertEqual(
+            _redact_header_value(
+                "Location", "https://user:pass@localhost/callback?code=secret"
+            ),
+            "https://localhost/callback?[REDACTED]",
+        )
+        self.assertEqual(
+            _redact_header_value("Content-Location", "../next?token=secret"),
+            "../next?[REDACTED]",
+        )
 
     def test_timeout_is_bounded(self):
         with self.assertRaises(AuditError):

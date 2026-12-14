@@ -16,7 +16,7 @@ import urllib.error
 import urllib.request
 from dataclasses import asdict, dataclass
 from typing import Iterable
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 
 ALLOWED_HOSTS = {"localhost", "127.0.0.1", "::1"}
 MAX_REDIRECTS = 3
@@ -177,17 +177,36 @@ def evaluate_headers(headers, scheme: str) -> tuple[Finding, ...]:
 
 
 
+def _redact_url_query(url: str) -> str:
+    """Remove URL query values, fragments, and user information from reports."""
+    try:
+        parts = urlsplit(url)
+        if not parts.query and not parts.fragment and "@" not in parts.netloc:
+            return url
+        # Drop user information as well as query/fragment data. Keep only the
+        # host, path, and a neutral marker that a query was present.
+        host = parts.netloc.rsplit("@", 1)[-1]
+        query = "[REDACTED]" if parts.query else ""
+        return urlunsplit((parts.scheme, host, parts.path, query, ""))
+    except ValueError:
+        # Report output must fail closed if a Location value is malformed.
+        return "[REDACTED URL]"
+
+
 def _redact_header_value(name: str, value: str) -> str:
-    """Remove cookie values before headers enter a report or serialized output."""
-    if name.lower() != "set-cookie":
-        return value
-    cookie_pair, separator, attributes = value.partition(";")
-    cookie_name, equals, _cookie_value = cookie_pair.strip().partition("=")
-    if equals and cookie_name:
-        redacted = f"{cookie_name}=[REDACTED]"
-    else:
-        redacted = "[REDACTED]"
-    return redacted + (f";{attributes}" if separator else "")
+    """Remove secrets from cookie and URL-bearing headers before reporting."""
+    normalized_name = name.lower()
+    if normalized_name == "set-cookie":
+        cookie_pair, separator, attributes = value.partition(";")
+        cookie_name, equals, _cookie_value = cookie_pair.strip().partition("=")
+        if equals and cookie_name:
+            redacted = f"{cookie_name}=[REDACTED]"
+        else:
+            redacted = "[REDACTED]"
+        return redacted + (f";{attributes}" if separator else "")
+    if normalized_name in {"location", "content-location"}:
+        return _redact_url_query(value.strip())
+    return value
 
 
 def audit_url(url: str, timeout: float = DEFAULT_TIMEOUT) -> AuditReport:
@@ -223,7 +242,13 @@ def audit_url(url: str, timeout: float = DEFAULT_TIMEOUT) -> AuditReport:
     finally:
         response.close()
 
-    return AuditReport(url, final_url, status, raw_headers, findings)
+    return AuditReport(
+        _redact_url_query(url),
+        _redact_url_query(final_url),
+        status,
+        raw_headers,
+        findings,
+    )
 
 
 def _format_text(report: AuditReport) -> str:
