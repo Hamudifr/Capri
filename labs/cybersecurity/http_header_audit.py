@@ -176,6 +176,20 @@ def evaluate_headers(headers, scheme: str) -> tuple[Finding, ...]:
     return tuple(findings)
 
 
+
+def _redact_header_value(name: str, value: str) -> str:
+    """Remove cookie values before headers enter a report or serialized output."""
+    if name.lower() != "set-cookie":
+        return value
+    cookie_pair, separator, attributes = value.partition(";")
+    cookie_name, equals, _cookie_value = cookie_pair.strip().partition("=")
+    if equals and cookie_name:
+        redacted = f"{cookie_name}=[REDACTED]"
+    else:
+        redacted = "[REDACTED]"
+    return redacted + (f";{attributes}" if separator else "")
+
+
 def audit_url(url: str, timeout: float = DEFAULT_TIMEOUT) -> AuditReport:
     """Issue one bounded HEAD request and return observed headers plus findings."""
     validate_local_url(url)
@@ -200,7 +214,10 @@ def audit_url(url: str, timeout: float = DEFAULT_TIMEOUT) -> AuditReport:
         status = int(response.status)
         final_url = response.geturl()
         validate_local_url(final_url)
-        raw_headers = tuple((str(k), str(v)) for k, v in response.headers.items())
+        raw_headers = tuple(
+            (str(k), _redact_header_value(str(k), str(v)))
+            for k, v in response.headers.items()
+        )
         scheme = urlsplit(final_url).scheme.lower()
         findings = evaluate_headers(response.headers, scheme)
     finally:
