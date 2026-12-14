@@ -69,6 +69,11 @@ def validate_local_url(url: str) -> str:
         raise AuditError("Target must use localhost, 127.0.0.1, or [::1]")
     if parts.username is not None or parts.password is not None:
         raise AuditError("URLs containing user information are not allowed")
+    # urlsplit().port is None both when no port is supplied and when the
+    # authority ends with an empty port delimiter (for example localhost:).
+    # Reject the latter explicitly instead of silently using the scheme default.
+    if parts.netloc.endswith(":"):
+        raise AuditError("URL must not contain an empty port")
     if parts.fragment:
         raise AuditError("URL fragments are not accepted")
     if port is not None and not 1 <= port <= 65535:

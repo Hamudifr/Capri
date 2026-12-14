@@ -66,6 +66,7 @@ class LocalHttpAuditTests(unittest.TestCase):
         for url in (
             "https://example.com/", "file:///etc/passwd", "http://127.0.0.2/",
             "http://user:pass@localhost/", "http://localhost:0/", "http://localhost:99999/",
+            "http://localhost:/", "http://[::1]:/",
             "http://localhost/#fragment", "http://localhost.evil.test/",
             "http://127.0.0.1:8080/\r\nX-Test: injected",
         ):
@@ -86,6 +87,14 @@ class LocalHttpAuditTests(unittest.TestCase):
 
     def test_redirect_to_non_loopback_is_blocked(self):
         _Handler.redirect_to = "http://example.com/should-not-be-requested"
+        try:
+            with self.assertRaises(AuditError):
+                audit_url(self.base + "/redirect")
+        finally:
+            _Handler.redirect_to = None
+
+    def test_redirect_to_loopback_with_empty_port_is_blocked(self):
+        _Handler.redirect_to = "http://localhost:/should-not-be-requested"
         try:
             with self.assertRaises(AuditError):
                 audit_url(self.base + "/redirect")
