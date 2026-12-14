@@ -123,9 +123,12 @@ class WorkerDispatcher:
             return False
 
     def _now(self) -> int:
-        value = self._clock()
+        try:
+            value = self._clock()
+        except Exception:
+            raise DispatchReconciliationRequired("host monotonic clock is unavailable") from None
         if type(value) is not int or value < 0:
-            raise DispatchExecutionError("host monotonic clock returned an invalid value")
+            raise DispatchReconciliationRequired("host monotonic clock returned an invalid value")
         return value
 
     def dispatch(self, plan: DispatchPlan) -> DispatchResult:
@@ -139,6 +142,7 @@ class WorkerDispatcher:
         receipts: list[DispatchReceipt] = []
         previous: DispatchReceipt | None = None
         dispatch_started = False
+        reservation_verified = False
         started_ns: int | None = None
 
         def elapsed() -> int:
@@ -167,6 +171,10 @@ class WorkerDispatcher:
                     raise DispatchReconciliationRequired(
                         "dispatch receipt persistence failed after dispatch may have started"
                     ) from None
+                if reservation_verified and not release_before_dispatch():
+                    raise DispatchReconciliationRequired(
+                        "receipt persistence failed and the committed worker reservation could not be released"
+                    ) from None
                 raise DispatchAuditError(
                     "dispatch receipt persistence failed; no worker request was sent"
                 ) from None
@@ -174,18 +182,30 @@ class WorkerDispatcher:
             receipts.append(receipt)
             return receipt
 
+        def release_before_dispatch() -> bool:
+            nonlocal reservation_verified
+            if not reservation_verified:
+                return True
+            released = self._decision(self._release_reservation, plan)
+            if released:
+                reservation_verified = False
+                return True
+            return False
+
         def reject(code: str, message: str, *, release: bool = False) -> None:
-            if release:
-                released = self._decision(self._release_reservation, plan)
-                if not released:
-                    emit(DispatchState.RECONCILIATION_REQUIRED, "reservation_release_failed")
-                    raise DispatchReconciliationRequired(
-                        "committed worker reservation could not be released"
-                    )
+            if (release or reservation_verified) and not release_before_dispatch():
+                emit(DispatchState.RECONCILIATION_REQUIRED, "reservation_release_failed")
+                raise DispatchReconciliationRequired(
+                    "committed worker reservation could not be released"
+                )
             emit(DispatchState.FAILED, code)
             raise DispatchRejected(message)
 
         emit(DispatchState.PLANNED)
+
+        if not self._decision(self._verify_reservation, plan):
+            reject("reservation_unavailable", "committed worker reservation is unavailable")
+        reservation_verified = True
 
         if not self._decision(self._authorize, plan):
             reject("policy_denied", "host policy denied the dispatch")
@@ -196,7 +216,7 @@ class WorkerDispatcher:
         emit(DispatchState.BUDGET_RESERVED)
 
         if not self._decision(self._verify_reservation, plan):
-            reject("reservation_unavailable", "committed worker reservation is unavailable")
+            reject("reservation_unavailable", "committed worker reservation changed after budget reservation", release=True)
         emit(DispatchState.WORKER_RESERVED)
         emit(DispatchState.RESERVATION_COMMITTED)
 
@@ -293,6 +313,7 @@ class WorkerDispatcher:
             raise DispatchReconciliationRequired(
                 "worker response was validated but committed capacity could not be released"
             )
+        reservation_verified = False
 
         emit(DispatchState.COMPLETED, elapsed_ns=final_elapsed)
         return DispatchResult(response, tuple(receipts))

@@ -205,6 +205,56 @@ class WorkerDispatcherTests(unittest.TestCase):
         self.assertEqual(self.receipts[-1].state, DispatchState.RECONCILIATION_REQUIRED)
         self.assertEqual(self.calls["release"], 0)
 
+    def test_invalid_clock_after_response_requires_reconciliation(self):
+        values = iter((1_000_000_000, 1_100_000_000, "invalid"))
+        dispatcher = self.make_dispatcher(monotonic_ns=lambda: next(values))
+        with self.assertRaises(DispatchReconciliationRequired):
+            dispatcher.dispatch(self.plan)
+        self.assertEqual(self.receipts[-1].state, DispatchState.RECONCILIATION_REQUIRED)
+        self.assertEqual(self.calls["release"], 0)
+
+    def test_policy_denial_releases_the_committed_reservation(self):
+        with self.assertRaises(DispatchRejected):
+            self.make_dispatcher(authorize=lambda plan: False).dispatch(self.plan)
+        self.assertEqual(self.calls["release"], 1)
+        self.assertEqual(self.transport.calls, 0)
+
+    def test_budget_denial_releases_the_committed_reservation(self):
+        with self.assertRaises(DispatchRejected):
+            self.make_dispatcher(reserve_budget=lambda plan: False).dispatch(self.plan)
+        self.assertEqual(self.calls["release"], 1)
+        self.assertEqual(self.transport.calls, 0)
+
+    def test_reservation_change_after_budget_stops_and_releases(self):
+        checks = iter((True, False))
+        dispatcher = self.make_dispatcher(
+            verify_reservation=lambda plan: next(checks),
+        )
+        with self.assertRaises(DispatchRejected):
+            dispatcher.dispatch(self.plan)
+        self.assertEqual(self.receipts[-1].state, DispatchState.FAILED)
+        self.assertEqual(self.calls["release"], 1)
+        self.assertEqual(self.transport.calls, 0)
+
+    def test_receipt_failure_before_dispatch_releases_verified_reservation(self):
+        def fail(plan, receipt):
+            if receipt.state is DispatchState.POLICY_CHECKED:
+                raise OSError("private audit detail")
+            self.receipts.append(receipt)
+        with self.assertRaises(DispatchAuditError):
+            self.make_dispatcher(record_receipt=fail).dispatch(self.plan)
+        self.assertEqual(self.calls["release"], 1)
+        self.assertEqual(self.transport.calls, 0)
+
+    def test_release_failure_after_policy_denial_requires_reconciliation(self):
+        with self.assertRaises(DispatchReconciliationRequired):
+            self.make_dispatcher(
+                authorize=lambda plan: False,
+                release_reservation=lambda plan: False,
+            ).dispatch(self.plan)
+        self.assertEqual(self.receipts[-1].state, DispatchState.RECONCILIATION_REQUIRED)
+        self.assertEqual(self.transport.calls, 0)
+
     def test_worker_reported_failure_is_a_valid_completed_exchange(self):
         self.transport.response = WorkerResponse(
             self.request.request_id, "worker-1", "failed", 1,

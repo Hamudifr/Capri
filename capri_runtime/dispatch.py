@@ -46,9 +46,18 @@ _TERMINAL = frozenset({
     DispatchState.RECONCILIATION_REQUIRED,
 })
 _NEXT = {
-    DispatchState.PLANNED: frozenset({DispatchState.POLICY_CHECKED, DispatchState.FAILED}),
-    DispatchState.POLICY_CHECKED: frozenset({DispatchState.BUDGET_RESERVED, DispatchState.FAILED}),
-    DispatchState.BUDGET_RESERVED: frozenset({DispatchState.WORKER_RESERVED, DispatchState.FAILED}),
+    DispatchState.PLANNED: frozenset({
+        DispatchState.POLICY_CHECKED, DispatchState.FAILED,
+        DispatchState.RECONCILIATION_REQUIRED,
+    }),
+    DispatchState.POLICY_CHECKED: frozenset({
+        DispatchState.BUDGET_RESERVED, DispatchState.FAILED,
+        DispatchState.RECONCILIATION_REQUIRED,
+    }),
+    DispatchState.BUDGET_RESERVED: frozenset({
+        DispatchState.WORKER_RESERVED, DispatchState.FAILED,
+        DispatchState.RECONCILIATION_REQUIRED,
+    }),
     DispatchState.WORKER_RESERVED: frozenset({DispatchState.RESERVATION_COMMITTED, DispatchState.FAILED}),
     DispatchState.RESERVATION_COMMITTED: frozenset({
         DispatchState.DISPATCH_STARTED, DispatchState.FAILED,
