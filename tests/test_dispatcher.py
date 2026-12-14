@@ -5,7 +5,7 @@ import hashlib
 import unittest
 
 from capri_runtime.dispatch import (
-    DispatchPlan, DispatchState, canonical_request_digest,
+    DispatchContractError, DispatchPlan, DispatchState, canonical_request_digest,
 )
 from capri_runtime.dispatcher import (
     DispatchAuditError, DispatchQuarantined, DispatchReconciliationRequired,
@@ -254,6 +254,32 @@ class WorkerDispatcherTests(unittest.TestCase):
             ).dispatch(self.plan)
         self.assertEqual(self.receipts[-1].state, DispatchState.RECONCILIATION_REQUIRED)
         self.assertEqual(self.transport.calls, 0)
+
+    def test_dispatch_plan_rejects_unsupported_protocol_version(self):
+        from dataclasses import replace
+        with self.assertRaises(DispatchContractError):
+            replace(self.plan, protocol_version=2)
+
+    def test_transport_identity_is_rechecked_after_dispatch_receipt(self):
+        def mutate_identity(plan, receipt):
+            self.receipts.append(receipt)
+            if receipt.state is DispatchState.DISPATCH_STARTED:
+                self.transport.authenticated_worker_id = "worker-forged"
+        with self.assertRaises(DispatchRejected):
+            self.make_dispatcher(record_receipt=mutate_identity).dispatch(self.plan)
+        self.assertEqual(self.transport.calls, 0)
+        self.assertEqual(self.calls["release"], 1)
+        self.assertEqual(self.receipts[-1].state, DispatchState.FAILED)
+
+    def test_slow_response_receipt_persistence_cannot_extend_deadline(self):
+        def slow_sink(plan, receipt):
+            self.receipts.append(receipt)
+            if receipt.state is DispatchState.RESPONSE_VALIDATED:
+                self.clock.value += 101_000_000
+        with self.assertRaises(DispatchReconciliationRequired):
+            self.make_dispatcher(record_receipt=slow_sink).dispatch(self.plan)
+        self.assertEqual(self.receipts[-1].state, DispatchState.RECONCILIATION_REQUIRED)
+        self.assertEqual(self.calls["release"], 0)
 
     def test_worker_reported_failure_is_a_valid_completed_exchange(self):
         self.transport.response = WorkerResponse(

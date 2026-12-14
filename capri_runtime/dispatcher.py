@@ -239,6 +239,18 @@ class WorkerDispatcher:
         # The receipt must be durable before the transport is allowed to send.
         emit(DispatchState.DISPATCH_STARTED)
         dispatch_started = True
+        # Receipt sinks are host callbacks too; re-check the authenticated peer
+        # after they run and immediately before the transport can send bytes.
+        try:
+            final_worker_id = self._transport.authenticated_worker_id
+        except Exception:
+            final_worker_id = None
+        if type(final_worker_id) is not str or final_worker_id != plan.worker_id:
+            reject(
+                "worker_identity_changed",
+                "transport identity changed before request transmission",
+                release=True,
+            )
         try:
             started_ns = self._now()
         except Exception:
@@ -308,6 +320,27 @@ class WorkerDispatcher:
 
         emit(DispatchState.RESPONSE_VALIDATED, elapsed_ns=final_elapsed)
 
+        # Receipt persistence is part of the acceptance boundary. A slow audit
+        # sink must not allow a response to be accepted after its host deadline.
+        try:
+            accepted_elapsed = elapsed()
+        except Exception:
+            emit(
+                DispatchState.RECONCILIATION_REQUIRED, "clock_invalid",
+                elapsed_ns=final_elapsed,
+            )
+            raise DispatchReconciliationRequired(
+                "host timing became unreliable before response acceptance"
+            ) from None
+        if accepted_elapsed > plan.request.deadline_ms * 1_000_000:
+            emit(
+                DispatchState.RECONCILIATION_REQUIRED, "deadline_exceeded",
+                elapsed_ns=accepted_elapsed,
+            )
+            raise DispatchReconciliationRequired(
+                "receipt persistence exceeded the host response deadline"
+            )
+
         if not self._decision(self._release_reservation, plan):
             emit(DispatchState.RECONCILIATION_REQUIRED, "reservation_release_failed", final_elapsed)
             raise DispatchReconciliationRequired(
@@ -315,7 +348,7 @@ class WorkerDispatcher:
             )
         reservation_verified = False
 
-        emit(DispatchState.COMPLETED, elapsed_ns=final_elapsed)
+        emit(DispatchState.COMPLETED, elapsed_ns=accepted_elapsed)
         return DispatchResult(response, tuple(receipts))
 
 

@@ -13,7 +13,9 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
-from .worker_protocol import MAX_MESSAGE_BYTES, WorkerProtocolError, WorkerRequest
+from .worker_protocol import (
+    MAX_MESSAGE_BYTES, PROTOCOL_VERSION, WorkerProtocolError, WorkerRequest,
+)
 
 _IDENTIFIER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 _PRINCIPAL_MAX = 256
@@ -117,8 +119,8 @@ class DispatchPlan:
             raise DispatchContractError("reservation_id_digest must be a lowercase SHA-256 digest")
         if type(self.descriptor_revision) is not int or self.descriptor_revision < 1:
             raise DispatchContractError("descriptor_revision must be positive")
-        if type(self.protocol_version) is not int or not 1 <= self.protocol_version <= 255:
-            raise DispatchContractError("protocol_version is invalid")
+        if type(self.protocol_version) is not int or self.protocol_version != PROTOCOL_VERSION:
+            raise DispatchContractError("protocol_version is unsupported by the current worker protocol")
         if type(self.capability) is not str or not re.fullmatch(r"[a-z][a-z0-9_.:-]{0,127}", self.capability):
             raise DispatchContractError("capability is invalid")
         if type(self.request) is not WorkerRequest:
