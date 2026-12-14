@@ -93,6 +93,20 @@ class LocalHttpAuditTests(unittest.TestCase):
         active["Strict-Transport-Security"] = "max-age=0"
         self.assertIn("hsts", {item.code for item in evaluate_headers(active, "https")})
 
+    def test_samesite_none_requires_secure_without_matching_cookie_value_text(self):
+        missing_secure = {item.code for item in evaluate_headers(
+            {"Set-Cookie": "session=abc; HttpOnly; SameSite=None"}, "https"
+        )}
+        self.assertIn("cookie_1_samesite_secure", missing_secure)
+        safe_cookie = {item.code for item in evaluate_headers(
+            {"Set-Cookie": "session=abc; HttpOnly; SameSite=None; Secure"}, "https"
+        )}
+        self.assertNotIn("cookie_1_samesite_secure", safe_cookie)
+        misleading_value = {item.code for item in evaluate_headers(
+            {"Set-Cookie": "session=samesite=none; HttpOnly; SameSite=Lax"}, "https"
+        )}
+        self.assertNotIn("cookie_1_samesite_secure", misleading_value)
+
     def test_timeout_is_bounded(self):
         with self.assertRaises(AuditError):
             audit_url(self.base + "/", timeout=11)
