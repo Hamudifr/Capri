@@ -1409,6 +1409,18 @@ class SQLiteTaskStore:
                 raise TaskValidationError(
                     "task store contains an invalid worker registry snapshot"
                 ) from None
+        if connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='dispatch_journal_heads'"
+        ).fetchone() is not None or connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='dispatch_journal_events'"
+        ).fetchone() is not None:
+            try:
+                from .dispatch_journal import validate_dispatch_journal_snapshot
+                validate_dispatch_journal_snapshot(connection)
+            except Exception:
+                raise TaskValidationError(
+                    "task store contains an invalid dispatch journal snapshot"
+                ) from None
 
     def backup_to(self, destination_path: str) -> str:
         """Create a private, consistent task-state snapshot without overwriting."""

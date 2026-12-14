@@ -83,3 +83,12 @@ The dispatcher records the planned and preflight lifecycle receipts before sendi
 The receipt callback must be backed by durable append-only storage in a real host. The unit-test list sink is only a deterministic harness. The coordinator does not launch processes, provide IPC, cancel a running process, sandbox workers, settle external side effects, or automatically complete a task. Worker execution remains opt-in and must stay disabled until durable receipts, host integration, process lifecycle, crash recovery and platform-specific controls are implemented and verified.
 
 The coordinator re-checks the transport's authenticated peer after receipt callbacks and immediately before sending. It also measures the host deadline again after the response-validation receipt is persisted, so a slow audit sink cannot silently extend the response-acceptance window. The dispatch plan currently accepts only the protocol version implemented by the request/response codec; a descriptor advertising a future version is not sufficient to make that version usable.
+
+
+## Durable dispatch receipt journal
+
+SQLiteDispatchJournal provides an authenticated, append-only receipt sink for WorkerDispatcher. It stores only task/worker metadata, request and reservation digests, lifecycle state, timing, bounded error codes and signed event metadata; it never stores request bodies or raw reservation tokens. Events are HMAC-authenticated, hash-chained per dispatch plan, transactionally appended, owner-bound to the task store, and protected by SQLite immutability triggers. Exact receipt retries are idempotent; conflicting or out-of-order receipts fail closed.
+
+The journal shares the private SQLiteTaskStore database so its tables are included in the existing online backup. Task-store backup validation checks the dispatch journal schema, owner bindings, event digest chain and lifecycle transitions. SQLiteDispatchJournal.integrity_check additionally verifies each event HMAC with the host-provided key provider. Its authenticate_dispatcher callback is a security boundary and must derive the principal from trusted host context, never echo a caller-supplied plan field.
+
+This still does not wire dispatch into CapriHostRuntime, provide a production worker process adapter, or enable worker execution. The journal is a durable sink that a host may inject into WorkerDispatcher; real dispatch remains disabled until host policy/budget/reservation integration and crash reconciliation are complete.

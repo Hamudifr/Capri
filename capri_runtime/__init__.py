@@ -23,6 +23,9 @@ from .dispatcher import (
     DispatchReconciliationRequired, DispatchRejected, DispatchResult,
     WorkerDispatcher,
 )
+from .dispatch_journal import (
+    DispatchJournalError, SQLiteDispatchJournal, validate_dispatch_journal_snapshot,
+)
 from .worker_registry import (
     InMemoryWorkerRegistry, WorkerConflictError, WorkerDescriptor,
     WorkerHealth, WorkerNotFoundError, WorkerRegistryError, WorkerReservation, WorkerSnapshot,
@@ -175,6 +178,8 @@ __all__ = [
     "DispatchAuditError", "DispatchExecutionError", "DispatchQuarantined",
     "DispatchReconciliationRequired", "DispatchRejected", "DispatchResult",
     "WorkerDispatcher",
+    "DispatchJournalError", "SQLiteDispatchJournal",
+    "validate_dispatch_journal_snapshot",
     "advance_receipt", "canonical_request_digest", "dispatch_plan_digest",
     "validate_dispatch_plan",
     "WorkerProtocolError",
