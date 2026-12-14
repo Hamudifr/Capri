@@ -145,6 +145,7 @@ from .strategy_store import (
 from .tasks import (
     SQLiteTaskStore,
     TaskClaim,
+    TaskExecutionContext,
     TaskConflictError,
     TaskEngine,
     TaskError,
@@ -310,6 +311,7 @@ __all__ = [
     "StrategyVersionRecord",
     "SQLiteTaskStore",
     "TaskClaim",
+    "TaskExecutionContext",
     "TaskConflictError",
     "TaskEngine",
     "TaskError",

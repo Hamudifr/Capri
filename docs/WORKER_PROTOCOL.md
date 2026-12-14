@@ -92,3 +92,8 @@ SQLiteDispatchJournal provides an authenticated, append-only receipt sink for Wo
 The journal shares the private SQLiteTaskStore database so its tables are included in the existing online backup. Task-store backup validation checks the dispatch journal schema, owner bindings, event digest chain and lifecycle transitions. SQLiteDispatchJournal.integrity_check additionally verifies each event HMAC with the host-provided key provider. Its authenticate_dispatcher callback is a security boundary and must derive the principal from trusted host context, never echo a caller-supplied plan field.
 
 This still does not wire dispatch into CapriHostRuntime, provide a production worker process adapter, or enable worker execution. The journal is a durable sink that a host may inject into WorkerDispatcher; real dispatch remains disabled until host policy/budget/reservation integration and crash reconciliation are complete.
+
+
+## Trusted task execution context
+
+Principal-owned host handlers may use the optional principal_context_handlers mapping. Such handlers receive a TaskExecutionContext containing an immutable TaskClaim snapshot, alongside the normal input dictionary. The context is a value object, not an authorization token. Before any nested dispatch or side effect, the host must revalidate the claim and lease through SQLiteTaskStore. Context-handler names are disjoint from principal_handlers; neither handler class falls back to legacy unowned handlers. This seam exists so host-owned operations such as worker dispatch can be bound to the exact active task claim without exposing lease internals to model-generated tool calls.
