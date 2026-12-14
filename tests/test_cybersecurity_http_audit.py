@@ -10,8 +10,10 @@ from labs.cybersecurity.http_header_audit import AuditError, audit_url, evaluate
 class _Handler(BaseHTTPRequestHandler):
     redirect_to = None
     response_code = 200
+    request_methods = []
 
     def do_HEAD(self):
+        type(self).request_methods.append("HEAD")
         if self.path == "/redirect":
             self.send_response(302)
             self.send_header("Location", self.redirect_to or "http://example.com/")
@@ -22,6 +24,11 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         self.send_header("Set-Cookie", "session=abc; HttpOnly; SameSite=Lax")
+        self.end_headers()
+
+    def do_GET(self):
+        type(self).request_methods.append("GET")
+        self.send_response(500)
         self.end_headers()
 
     def log_message(self, format, *args):
@@ -47,15 +54,18 @@ class LocalHttpAuditTests(unittest.TestCase):
             self.assertEqual(validate_local_url(url), url)
         for url in (
             "https://example.com/", "file:///etc/passwd", "http://127.0.0.2/",
-            "http://user:pass@localhost/", "http://localhost:99999/",
+            "http://user:pass@localhost/", "http://localhost:0/", "http://localhost:99999/",
             "http://localhost/#fragment", "http://localhost.evil.test/",
+            "http://127.0.0.1:8080/\r\nX-Test: injected",
         ):
             with self.subTest(url=url), self.assertRaises(AuditError):
                 validate_local_url(url)
 
     def test_reads_headers_without_downloading_body_and_reports_findings(self):
+        _Handler.request_methods = []
         report = audit_url(self.base + "/")
         self.assertEqual(report.status_code, 200)
+        self.assertEqual(_Handler.request_methods, ["HEAD"])
         codes = {finding.code for finding in report.findings}
         self.assertNotIn("content_type_nosniff", codes)
         self.assertNotIn("content_security_policy", codes)
@@ -92,6 +102,17 @@ class LocalHttpAuditTests(unittest.TestCase):
         self.assertNotIn("hsts", {item.code for item in evaluate_headers(active, "https")})
         active["Strict-Transport-Security"] = "max-age=0"
         self.assertIn("hsts", {item.code for item in evaluate_headers(active, "https")})
+
+    def test_recognizes_a_strong_header_profile(self):
+        headers = {
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'",
+            "Referrer-Policy": "no-referrer",
+            "Permissions-Policy": "camera=(), microphone=()",
+            "Strict-Transport-Security": "max-age=31536000",
+        }
+        findings = evaluate_headers(headers, "https")
+        self.assertFalse(any(item.severity == "WARN" for item in findings))
 
     def test_samesite_none_requires_secure_without_matching_cookie_value_text(self):
         missing_secure = {item.code for item in evaluate_headers(
