@@ -1,0 +1,102 @@
+from __future__ import annotations
+
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from labs.cybersecurity.http_header_audit import AuditError, audit_url, evaluate_headers, validate_local_url
+
+
+class _Handler(BaseHTTPRequestHandler):
+    redirect_to = None
+    response_code = 200
+
+    def do_HEAD(self):
+        if self.path == "/redirect":
+            self.send_response(302)
+            self.send_header("Location", self.redirect_to or "http://example.com/")
+            self.end_headers()
+            return
+        self.send_response(self.response_code)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        self.send_header("Set-Cookie", "session=abc; HttpOnly; SameSite=Lax")
+        self.end_headers()
+
+    def log_message(self, format, *args):
+        pass
+
+
+class LocalHttpAuditTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.base = f"http://127.0.0.1:{cls.server.server_port}"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join(timeout=2)
+
+    def test_accepts_only_explicit_loopback_hosts(self):
+        for url in ("http://localhost:8000/", "http://127.0.0.1/", "http://[::1]:8000/"):
+            self.assertEqual(validate_local_url(url), url)
+        for url in (
+            "https://example.com/", "file:///etc/passwd", "http://127.0.0.2/",
+            "http://user:pass@localhost/", "http://localhost:99999/",
+            "http://localhost/#fragment", "http://localhost.evil.test/",
+        ):
+            with self.subTest(url=url), self.assertRaises(AuditError):
+                validate_local_url(url)
+
+    def test_reads_headers_without_downloading_body_and_reports_findings(self):
+        report = audit_url(self.base + "/")
+        self.assertEqual(report.status_code, 200)
+        codes = {finding.code for finding in report.findings}
+        self.assertNotIn("content_type_nosniff", codes)
+        self.assertNotIn("content_security_policy", codes)
+        self.assertNotIn("cookie_1_httponly", codes)
+        self.assertNotIn("cookie_1_secure", codes)  # Secure is not required on HTTP.
+        self.assertNotIn("hsts", codes)  # HSTS is only evaluated on HTTPS.
+
+    def test_redirect_to_non_loopback_is_blocked(self):
+        _Handler.redirect_to = "http://example.com/should-not-be-requested"
+        try:
+            with self.assertRaises(AuditError):
+                audit_url(self.base + "/redirect")
+        finally:
+            _Handler.redirect_to = None
+
+    def test_http_error_status_still_returns_headers(self):
+        _Handler.response_code = 404
+        try:
+            report = audit_url(self.base + "/missing")
+            self.assertEqual(report.status_code, 404)
+        finally:
+            _Handler.response_code = 200
+
+    def test_hsts_is_only_required_for_https_and_disabled_hsts_is_flagged(self):
+        http_findings = {item.code for item in evaluate_headers({}, "http")}
+        https_findings = {item.code for item in evaluate_headers({}, "https")}
+        self.assertNotIn("hsts", http_findings)
+        self.assertIn("hsts", https_findings)
+        active = {
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'",
+            "Strict-Transport-Security": "max-age=31536000",
+        }
+        self.assertNotIn("hsts", {item.code for item in evaluate_headers(active, "https")})
+        active["Strict-Transport-Security"] = "max-age=0"
+        self.assertIn("hsts", {item.code for item in evaluate_headers(active, "https")})
+
+    def test_timeout_is_bounded(self):
+        with self.assertRaises(AuditError):
+            audit_url(self.base + "/", timeout=11)
+
+
+if __name__ == "__main__":
+    unittest.main()
