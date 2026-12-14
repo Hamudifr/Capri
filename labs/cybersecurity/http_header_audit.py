@@ -55,6 +55,8 @@ def validate_local_url(url: str) -> str:
     """Return URL unchanged or reject anything not explicitly loopback."""
     if not isinstance(url, str) or not url or len(url) > 2048:
         raise AuditError("URL must be a non-empty string of at most 2048 characters")
+    if any(ord(char) < 0x20 or ord(char) == 0x7F for char in url):
+        raise AuditError("URL must not contain ASCII control characters")
     try:
         parts = urlsplit(url)
         port = parts.port
