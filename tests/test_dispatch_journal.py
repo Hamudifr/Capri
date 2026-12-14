@@ -170,6 +170,40 @@ class SQLiteDispatchJournalTests(unittest.TestCase):
                 connection.close()
         self.assertEqual(self.journal.integrity_check(), "dispatch journal signature verification failed")
 
+    def test_tampered_prior_signature_blocks_followup_receipt(self):
+        self.append(DispatchState.PLANNED)
+        with self.tasks._lock:
+            connection = self.tasks._connect()
+            try:
+                connection.execute("DROP TRIGGER dispatch_journal_events_immutable_update")
+                connection.execute(
+                    "UPDATE dispatch_journal_events SET signature=? WHERE plan_digest=?",
+                    ("0" * 64, self.plan_digest),
+                )
+                connection.execute("""
+                    CREATE TRIGGER dispatch_journal_events_immutable_update
+                    BEFORE UPDATE ON dispatch_journal_events
+                    BEGIN SELECT RAISE(ABORT, 'dispatch journal events are append-only'); END
+                """)
+            finally:
+                connection.close()
+        receipt = advance_receipt(
+            self.previous, DispatchState.POLICY_CHECKED,
+            plan_digest=self.plan_digest, elapsed_ns=0,
+        )
+        with self.assertRaises(DispatchJournalError):
+            self.journal.record_receipt(self.plan, receipt)
+        with self.tasks._lock:
+            connection = self.tasks._connect()
+            try:
+                count = connection.execute(
+                    "SELECT COUNT(*) FROM dispatch_journal_events WHERE plan_digest=?",
+                    (self.plan_digest,),
+                ).fetchone()[0]
+            finally:
+                connection.close()
+        self.assertEqual(count, 1)
+
     def test_task_store_backup_validates_dispatch_journal(self):
         self.append(DispatchState.PLANNED)
         destination = f"{self.directory.name}/tasks-backup.sqlite3"

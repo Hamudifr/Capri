@@ -564,6 +564,14 @@ class SQLiteDispatchJournal:
                 if owner is None or owner["principal_id"] != plan.principal_id:
                     raise DispatchJournalError("dispatch task is not owned by the authenticated principal")
                 validate_dispatch_journal_snapshot(connection)
+                existing_events = connection.execute(
+                    "SELECT * FROM dispatch_journal_events ORDER BY plan_digest,sequence"
+                ).fetchall()
+                for existing_event in existing_events:
+                    if self._verify_event_row(existing_event) is None:
+                        raise DispatchJournalError(
+                            "an existing dispatch event failed HMAC verification"
+                        )
 
                 head = connection.execute(
                     "SELECT * FROM dispatch_journal_heads WHERE plan_digest=?",
