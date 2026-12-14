@@ -26,8 +26,8 @@ class SkillValidationTests(unittest.TestCase):
     def test_repository_skill_packages_pass_validation(self):
         report = validate_skill_tree(ROOT)
         self.assertEqual(report["status"], "pass", report)
-        self.assertEqual(report["summary"]["skills"], 2)
-        self.assertEqual(report["summary"]["valid"], 2)
+        self.assertEqual(report["summary"]["skills"], 3)
+        self.assertEqual(report["summary"]["valid"], 3)
 
     def test_accepts_spec_optional_metadata_and_valid_relative_references(self):
         with tempfile.TemporaryDirectory() as directory:
