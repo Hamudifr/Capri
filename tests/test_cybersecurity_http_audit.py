@@ -183,8 +183,12 @@ class LocalHttpAuditTests(unittest.TestCase):
             _Handler.request_paths,
             ["/report-metadata?REQUEST_QUERY_SENTINEL=request-secret%2Fvalue"],
         )
-        self.assertEqual(report.requested_url, self.base + "/report-metadata")
-        self.assertEqual(report.final_url, self.base + "/report-metadata")
+        self.assertEqual(
+            report.requested_url, self.base + "/report-metadata?[REDACTED]"
+        )
+        self.assertEqual(
+            report.final_url, self.base + "/report-metadata?[REDACTED]"
+        )
 
         location_values = [
             value for name, value in report.headers if name.lower() == "location"
