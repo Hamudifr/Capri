@@ -8,6 +8,7 @@ and the request uses HEAD so no response body is downloaded.
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import ssl
 import sys
@@ -192,7 +193,7 @@ def audit_url(url: str, timeout: float = DEFAULT_TIMEOUT) -> AuditReport:
     except urllib.error.HTTPError as exc:
         # HTTP error statuses still carry useful response headers.
         response = exc
-    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+    except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError, ValueError) as exc:
         raise AuditError(f"Request failed: {exc}") from exc
 
     try:
