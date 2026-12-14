@@ -18,6 +18,7 @@ from .dispatch import (
     validate_dispatch_plan,
 )
 from .tasks import SQLiteTaskStore
+from .worker_protocol import PROTOCOL_VERSION
 
 _ZERO_HASH = "0" * 64
 _SCHEMA = "capri.worker-dispatch.v1"
@@ -98,7 +99,7 @@ def _validate_metadata(
         raise DispatchJournalError("dispatch descriptor revision is invalid")
     if type(capability) is not str or _CAPABILITY.fullmatch(capability) is None:
         raise DispatchJournalError("dispatch capability is invalid")
-    if type(protocol_version) is not int or protocol_version != 1:
+    if type(protocol_version) is not int or protocol_version != PROTOCOL_VERSION:
         raise DispatchJournalError("dispatch protocol version is unsupported")
     for value, label in (
         (reservation_id_digest, "reservation digest"),
@@ -450,7 +451,7 @@ class SQLiteDispatchJournal:
                 if present and present != expected:
                     raise DispatchJournalError("dispatch journal schema is partially initialized")
                 if not present:
-                    connection.executescript("""
+                    connection.execute("""
                         CREATE TABLE dispatch_journal_heads (
                             plan_digest TEXT PRIMARY KEY,
                             principal_id TEXT NOT NULL,
@@ -464,7 +465,9 @@ class SQLiteDispatchJournal:
                             last_sequence INTEGER NOT NULL CHECK(last_sequence >= 0),
                             head_sha256 TEXT NOT NULL,
                             created_at TEXT NOT NULL
-                        );
+                        )
+                    """)
+                    connection.execute("""
                         CREATE TABLE dispatch_journal_events (
                             plan_digest TEXT NOT NULL REFERENCES dispatch_journal_heads(plan_digest) ON DELETE RESTRICT,
                             sequence INTEGER NOT NULL CHECK(sequence >= 1),
@@ -487,29 +490,41 @@ class SQLiteDispatchJournal:
                             signature TEXT NOT NULL,
                             payload_json TEXT NOT NULL,
                             PRIMARY KEY(plan_digest, sequence)
-                        );
+                        )
+                    """)
+                    connection.execute("""
                         CREATE INDEX dispatch_journal_owner_idx
-                            ON dispatch_journal_events(principal_id, task_id, created_at);
+                        ON dispatch_journal_events(principal_id, task_id, created_at)
+                    """)
+                    connection.execute("""
                         CREATE TRIGGER dispatch_journal_events_immutable_update
-                            BEFORE UPDATE ON dispatch_journal_events
-                            BEGIN SELECT RAISE(ABORT, 'dispatch journal events are append-only'); END;
+                        BEFORE UPDATE ON dispatch_journal_events
+                        BEGIN SELECT RAISE(ABORT, 'dispatch journal events are append-only'); END
+                    """)
+                    connection.execute("""
                         CREATE TRIGGER dispatch_journal_events_immutable_delete
-                            BEFORE DELETE ON dispatch_journal_events
-                            BEGIN SELECT RAISE(ABORT, 'dispatch journal events are append-only'); END;
+                        BEFORE DELETE ON dispatch_journal_events
+                        BEGIN SELECT RAISE(ABORT, 'dispatch journal events are append-only'); END
+                    """)
+                    connection.execute("""
                         CREATE TRIGGER dispatch_journal_heads_immutable_delete
-                            BEFORE DELETE ON dispatch_journal_heads
-                            BEGIN SELECT RAISE(ABORT, 'dispatch journal heads cannot be deleted'); END;
+                        BEFORE DELETE ON dispatch_journal_heads
+                        BEGIN SELECT RAISE(ABORT, 'dispatch journal heads cannot be deleted'); END
+                    """)
+                    connection.execute("""
                         CREATE TRIGGER dispatch_journal_heads_immutable_metadata
-                            BEFORE UPDATE OF plan_digest, principal_id, task_id, worker_id,
-                                descriptor_revision, capability, protocol_version,
-                                reservation_id_digest, request_digest, created_at
-                            ON dispatch_journal_heads
-                            BEGIN SELECT RAISE(ABORT, 'dispatch journal head metadata is immutable'); END;
+                        BEFORE UPDATE OF plan_digest, principal_id, task_id, worker_id,
+                            descriptor_revision, capability, protocol_version,
+                            reservation_id_digest, request_digest, created_at
+                        ON dispatch_journal_heads
+                        BEGIN SELECT RAISE(ABORT, 'dispatch journal head metadata is immutable'); END
+                    """)
+                    connection.execute("""
                         CREATE TRIGGER dispatch_journal_heads_monotonic_update
-                            BEFORE UPDATE ON dispatch_journal_heads
-                            WHEN NEW.last_sequence != OLD.last_sequence + 1
-                                OR NEW.head_sha256 = OLD.head_sha256
-                            BEGIN SELECT RAISE(ABORT, 'dispatch journal head must advance by one event'); END;
+                        BEFORE UPDATE ON dispatch_journal_heads
+                        WHEN NEW.last_sequence != OLD.last_sequence + 1
+                            OR NEW.head_sha256 = OLD.head_sha256
+                        BEGIN SELECT RAISE(ABORT, 'dispatch journal head must advance by one event'); END
                     """)
                 validate_dispatch_journal_snapshot(connection)
                 connection.execute("COMMIT")
@@ -517,8 +532,6 @@ class SQLiteDispatchJournal:
                 try:
                     connection.execute("ROLLBACK")
                 except sqlite3.Error:
-                    pass
-                if isinstance(_, Exception):
                     pass
                 raise
             finally:
@@ -550,6 +563,7 @@ class SQLiteDispatchJournal:
                 ).fetchone()
                 if owner is None or owner["principal_id"] != plan.principal_id:
                     raise DispatchJournalError("dispatch task is not owned by the authenticated principal")
+                validate_dispatch_journal_snapshot(connection)
 
                 head = connection.execute(
                     "SELECT * FROM dispatch_journal_heads WHERE plan_digest=?",
@@ -708,6 +722,7 @@ class SQLiteDispatchJournal:
                 ).fetchone()
                 if owner is None or owner["principal_id"] != plan.principal_id:
                     raise DispatchJournalError("dispatch task is not owned by the authenticated principal")
+                validate_dispatch_journal_snapshot(connection)
                 rows = connection.execute(
                     "SELECT * FROM dispatch_journal_events WHERE plan_digest=? ORDER BY sequence",
                     (metadata["plan_digest"],),

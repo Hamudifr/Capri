@@ -10,6 +10,7 @@ from pathlib import Path
 
 from capri_runtime.dispatch import (
     DispatchPlan, DispatchState, advance_receipt, canonical_request_digest,
+    dispatch_plan_digest,
 )
 from capri_runtime.dispatch_journal import (
     DispatchJournalError, SQLiteDispatchJournal,
@@ -44,12 +45,7 @@ class SQLiteDispatchJournalTests(unittest.TestCase):
             {"dispatch-v1": b"d" * 32}, active_key_id="dispatch-v1",
         )
         self.journal = self.make_journal()
-        self.plan_digest = hashlib.sha256(
-            self.request.to_json().encode("utf-8")
-        ).hexdigest()
-        self.plan_digest = __import__(
-            "capri_runtime.dispatch", fromlist=["dispatch_plan_digest"]
-        ).dispatch_plan_digest(self.plan)
+        self.plan_digest = dispatch_plan_digest(self.plan)
         self.previous = None
 
     def tearDown(self):
@@ -131,9 +127,7 @@ class SQLiteDispatchJournalTests(unittest.TestCase):
         journal = self.make_journal(authenticator=lambda plan: "bob")
         receipt = advance_receipt(
             None, DispatchState.PLANNED,
-            plan_digest=__import__(
-                "capri_runtime.dispatch", fromlist=["dispatch_plan_digest"]
-            ).dispatch_plan_digest(other),
+            plan_digest=dispatch_plan_digest(other),
             elapsed_ns=0,
         )
         with self.assertRaises(DispatchJournalError):
