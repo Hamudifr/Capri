@@ -25,7 +25,8 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
-        self.send_header("Set-Cookie", "session=abc; HttpOnly; SameSite=Lax")
+        self.send_header("Set-Cookie", "session=DO_NOT_LEAK_SESSION_123; HttpOnly; SameSite=Lax")
+        self.send_header("Set-Cookie", "csrf=DO_NOT_LEAK_CSRF_456; Secure; HttpOnly; SameSite=None")
         self.end_headers()
 
     def do_GET(self):
@@ -139,6 +140,27 @@ class LocalHttpAuditTests(unittest.TestCase):
             build.return_value.open.side_effect = http.client.BadStatusLine("not HTTP")
             with self.assertRaises(AuditError):
                 audit_url(self.base + "/")
+
+
+    def test_report_redacts_multiple_cookie_values_but_preserves_attributes(self):
+        report = audit_url(self.base + "/")
+        serialized = str(report.to_dict())
+        self.assertNotIn("DO_NOT_LEAK_SESSION_123", serialized)
+        self.assertNotIn("DO_NOT_LEAK_CSRF_456", serialized)
+        cookie_headers = [
+            value for name, value in report.headers if name.lower() == "set-cookie"
+        ]
+        self.assertEqual(len(cookie_headers), 2)
+        self.assertIn("session=[REDACTED]", cookie_headers[0])
+        self.assertIn("HttpOnly", cookie_headers[0])
+        self.assertIn("SameSite=Lax", cookie_headers[0])
+        self.assertIn("csrf=[REDACTED]", cookie_headers[1])
+        self.assertIn("Secure", cookie_headers[1])
+        self.assertIn("SameSite=None", cookie_headers[1])
+        codes = {finding.code for finding in report.findings}
+        self.assertNotIn("cookie_1_httponly", codes)
+        self.assertNotIn("cookie_2_httponly", codes)
+        self.assertNotIn("cookie_2_samesite_secure", codes)
 
     def test_timeout_is_bounded(self):
         with self.assertRaises(AuditError):
