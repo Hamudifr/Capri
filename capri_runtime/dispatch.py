@@ -50,7 +50,10 @@ _NEXT = {
     DispatchState.POLICY_CHECKED: frozenset({DispatchState.BUDGET_RESERVED, DispatchState.FAILED}),
     DispatchState.BUDGET_RESERVED: frozenset({DispatchState.WORKER_RESERVED, DispatchState.FAILED}),
     DispatchState.WORKER_RESERVED: frozenset({DispatchState.RESERVATION_COMMITTED, DispatchState.FAILED}),
-    DispatchState.RESERVATION_COMMITTED: frozenset({DispatchState.DISPATCH_STARTED, DispatchState.FAILED}),
+    DispatchState.RESERVATION_COMMITTED: frozenset({
+        DispatchState.DISPATCH_STARTED, DispatchState.FAILED,
+        DispatchState.RECONCILIATION_REQUIRED,
+    }),
     DispatchState.DISPATCH_STARTED: frozenset({
         DispatchState.RESPONSE_RECEIVED, DispatchState.TIMED_OUT,
         DispatchState.CANCELLED, DispatchState.FAILED,
@@ -62,6 +65,7 @@ _NEXT = {
     }),
     DispatchState.RESPONSE_VALIDATED: frozenset({
         DispatchState.COMPLETED, DispatchState.FAILED,
+        DispatchState.RECONCILIATION_REQUIRED,
     }),
 }
 

@@ -72,3 +72,12 @@ The transport adapter is responsible for bounded framing and enforcing its suppl
 The deterministic in-process fake used by tests is only a protocol harness. It executes its handler synchronously and detects an overrun after the handler returns. It cannot interrupt work, prove hard cancellation, provide OS isolation, or establish safety for untrusted code. Production process adapters remain out of scope until the host supervisor can enforce process identity, filesystem/network/resource restrictions, cancellation and kill/reap behavior.
 
 No dispatcher or production worker execution is implied by the interface alone.
+
+
+## Host dispatcher core
+
+The host-owned WorkerDispatcher coordinates one already-approved DispatchPlan over an injected WorkerTransport. It requires host callbacks for policy authorization, conservative budget reservation, committed-reservation verification, a final pre-dispatch recheck, reservation release, and receipt persistence. There are no permissive defaults.
+
+The dispatcher records the planned and preflight lifecycle receipts before sending any bytes. If receipt persistence fails before dispatch, the request is not sent. Once dispatch may have started, a timeout, transport failure, late response, or receipt failure requires explicit reconciliation; the dispatcher never retries. Invalid or mismatched responses are quarantined. A valid response completes the transport exchange only: the host must still validate the worker output and decide what it means for the task.
+
+The receipt callback must be backed by durable append-only storage in a real host. The unit-test list sink is only a deterministic harness. The coordinator does not launch processes, provide IPC, cancel a running process, sandbox workers, settle external side effects, or automatically complete a task. Worker execution remains opt-in and must stay disabled until durable receipts, host integration, process lifecycle, crash recovery and platform-specific controls are implemented and verified.

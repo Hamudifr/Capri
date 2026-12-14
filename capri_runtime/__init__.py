@@ -18,6 +18,11 @@ from .worker_protocol import (
 from .worker_transport import (
     WorkerTransport, WorkerTransportError, WorkerTransportTimeout,
 )
+from .dispatcher import (
+    DispatchAuditError, DispatchExecutionError, DispatchQuarantined,
+    DispatchReconciliationRequired, DispatchRejected, DispatchResult,
+    WorkerDispatcher,
+)
 from .worker_registry import (
     InMemoryWorkerRegistry, WorkerConflictError, WorkerDescriptor,
     WorkerHealth, WorkerNotFoundError, WorkerRegistryError, WorkerReservation, WorkerSnapshot,
@@ -167,6 +172,9 @@ __all__ = [
     "DomainEventValidationError",
     "project_domain_events",
     "DispatchContractError", "DispatchPlan", "DispatchReceipt", "DispatchState",
+    "DispatchAuditError", "DispatchExecutionError", "DispatchQuarantined",
+    "DispatchReconciliationRequired", "DispatchRejected", "DispatchResult",
+    "WorkerDispatcher",
     "advance_receipt", "canonical_request_digest", "dispatch_plan_digest",
     "validate_dispatch_plan",
     "WorkerProtocolError",
