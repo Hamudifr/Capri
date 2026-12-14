@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import http.client
 import threading
 import unittest
+from unittest.mock import patch
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from labs.cybersecurity.http_header_audit import AuditError, audit_url, evaluate_headers, validate_local_url
@@ -127,6 +129,16 @@ class LocalHttpAuditTests(unittest.TestCase):
             {"Set-Cookie": "session=samesite=none; HttpOnly; SameSite=Lax"}, "https"
         )}
         self.assertNotIn("cookie_1_samesite_secure", misleading_value)
+
+    def test_request_parser_errors_are_reported_as_audit_errors(self):
+        with patch("labs.cybersecurity.http_header_audit._build_opener") as build:
+            build.return_value.open.side_effect = ValueError("malformed request")
+            with self.assertRaises(AuditError):
+                audit_url(self.base + "/")
+        with patch("labs.cybersecurity.http_header_audit._build_opener") as build:
+            build.return_value.open.side_effect = http.client.BadStatusLine("not HTTP")
+            with self.assertRaises(AuditError):
+                audit_url(self.base + "/")
 
     def test_timeout_is_bounded(self):
         with self.assertRaises(AuditError):
