@@ -156,12 +156,28 @@ class _LoopbackHTTPSHandler(urllib.request.HTTPSHandler):
 
 
 class _LoopbackRedirectHandler(urllib.request.HTTPRedirectHandler):
-    """Allow redirects only when each new URL independently passes scope."""
+    """Allow at most MAX_REDIRECTS total redirects, all within loopback."""
 
     max_redirections = MAX_REDIRECTS
     max_repeats = MAX_REDIRECTS
 
+    def __init__(self):
+        self._redirect_count = 0
+        super().__init__()
+
     def redirect_request(self, req, fp, code, msg, headers, newurl):
+        # urllib's max_repeats is per destination URL, not a total chain cap.
+        # A two-node loop can therefore exceed the intended request budget.
+        # Enforce the total before accepting any redirect, including repeats.
+        self._redirect_count += 1
+        if self._redirect_count > MAX_REDIRECTS:
+            raise urllib.error.HTTPError(
+                newurl,
+                code,
+                f"Redirect limit exceeded ({MAX_REDIRECTS})",
+                headers,
+                fp,
+            )
         try:
             validate_local_url(newurl)
         except AuditError as exc:
