@@ -8,7 +8,10 @@ environment supports it. The coordinator still measures the end-to-end deadline
 with the host monotonic clock.
 
 This interface does not itself authenticate, launch, isolate, cancel or execute
-workers. In-process fakes are test fixtures, not production isolation.
+workers. In-process fakes are test fixtures, not production isolation. The
+optional SubprocessWorkerTransport adapter launches host-pinned trusted programs
+on POSIX systems with bounded pipes and process-group termination; it is not an
+OS sandbox and must never be treated as safe for untrusted worker code.
 """
 from __future__ import annotations
 

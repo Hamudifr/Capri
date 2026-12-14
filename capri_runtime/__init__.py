@@ -18,6 +18,7 @@ from .worker_protocol import (
 from .worker_transport import (
     WorkerTransport, WorkerTransportError, WorkerTransportTimeout,
 )
+from .worker_process import SubprocessWorkerTransport, WorkerProcessSpec
 from .dispatcher import (
     DispatchAuditError, DispatchExecutionError, DispatchQuarantined,
     DispatchReconciliationRequired, DispatchRejected, DispatchResult,
@@ -187,6 +188,8 @@ __all__ = [
     "WorkerTransport",
     "WorkerTransportError",
     "WorkerTransportTimeout",
+    "WorkerProcessSpec",
+    "SubprocessWorkerTransport",
     "WorkerRequest",
     "WorkerResponse",
     "InMemoryWorkerRegistry",

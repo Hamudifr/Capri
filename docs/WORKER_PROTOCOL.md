@@ -99,3 +99,10 @@ CapriHostRuntime now accepts this journal only when it shares the exact SQLiteTa
 ## Trusted task execution context
 
 Principal-owned host handlers may use the optional principal_context_handlers mapping. Such handlers receive a TaskExecutionContext containing an isolated TaskClaim snapshot, alongside the normal input dictionary. The context is a frozen wrapper around the claim with a detached JSON input copy; the nested dictionary itself is mutable. It is not an authorization token. Before any nested dispatch or side effect, the host must revalidate the claim and lease through SQLiteTaskStore. Context-handler names are disjoint from principal_handlers; neither handler class falls back to legacy unowned handlers. This seam exists so host-owned operations such as worker dispatch can be bound to the exact active task claim without exposing lease internals to model-generated tool calls.
+
+
+## Trusted POSIX subprocess transport
+
+SubprocessWorkerTransport is an optional WorkerTransport implementation for host-approved local programs. WorkerProcessSpec pins the absolute executable and file-valued arguments by SHA-256, fixes argv and working directory, and supplies an explicit environment allowlist. The parent environment is not inherited. Launch uses shell=False, stdin/stdout pipes, stderr redirection, close_fds and a fresh POSIX session. The adapter streams output with a hard response-byte cap and kills the process group on timeout or output overflow, then reaps the parent process.
+
+This is process supervision, not a security sandbox. The worker runs with the host user's filesystem and network permissions and can consume unbounded CPU or memory before its wall-clock deadline. A trusted program can also deliberately detach descendants or modify its own files. Use only host-approved code; do not run model-generated or otherwise untrusted programs. The adapter currently requires POSIX process groups and has no Windows implementation. Its identity is assigned by the host from the pinned launch specification, not read from worker response JSON.
