@@ -279,7 +279,7 @@ class SkillValidationTests(unittest.TestCase):
         report = json.loads(output.getvalue())
         self.assertEqual(exit_code, 0)
         self.assertEqual(report["tool"], "capri-skill-validator")
-        self.assertEqual(report["summary"]["valid"], 2)
+        self.assertEqual(report["summary"]["valid"], 3)
 
     def test_cli_returns_nonzero_for_invalid_skill_tree(self):
         with tempfile.TemporaryDirectory() as directory:
