@@ -110,14 +110,18 @@ def _header_values(headers, name: str) -> list[str]:
 def _cookie_findings(set_cookie_values: Iterable[str], scheme: str) -> list[Finding]:
     findings: list[Finding] = []
     for index, cookie in enumerate(set_cookie_values, start=1):
-        attributes = {part.strip().split("=", 1)[0].lower() for part in cookie.split(";")[1:]}
+        attributes = {}
+        for part in cookie.split(";")[1:]:
+            key, separator, value = part.strip().partition("=")
+            if key:
+                attributes[key.lower()] = value.strip() if separator else None
         if scheme == "https" and "secure" not in attributes:
             findings.append(Finding("WARN", f"cookie_{index}_secure", f"Set-Cookie #{index} lacks Secure on HTTPS"))
         if "httponly" not in attributes:
             findings.append(Finding("WARN", f"cookie_{index}_httponly", f"Set-Cookie #{index} lacks HttpOnly; verify whether JavaScript access is required"))
         if "samesite" not in attributes:
             findings.append(Finding("WARN", f"cookie_{index}_samesite", f"Set-Cookie #{index} does not declare SameSite"))
-        elif "samesite=none" in cookie.lower() and "secure" not in attributes:
+        elif str(attributes["samesite"]).lower() == "none" and "secure" not in attributes:
             findings.append(Finding("WARN", f"cookie_{index}_samesite_secure", f"Set-Cookie #{index} uses SameSite=None without Secure"))
     return findings
 
