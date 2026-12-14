@@ -696,8 +696,6 @@ class SQLiteDispatchJournal:
                     connection.execute("ROLLBACK")
                 except sqlite3.Error:
                     pass
-                if isinstance(_, Exception):
-                    pass
                 raise
             finally:
                 connection.close()
