@@ -11,6 +11,8 @@ from capri_runtime import (
     HmacApprovalKeyRing,
     SQLiteDispatchJournal,
     TaskExecutionContext,
+    SubprocessWorkerTransport,
+    WorkerProcessSpec,
     HostStrategyEvidenceAuthority,
     SQLiteExecutionEvidenceJournal,
     SQLiteStrategyEvidenceManifestStore,
@@ -45,7 +47,7 @@ from capri_runtime.tools import AuditSink
 from capri_runtime.tasks import TaskNotFoundError, TaskValidationError
 from capri_runtime.goals import GoalNotFoundError, GoalPlanProposal, GoalValidationError, SQLiteGoalStore
 from capri_runtime.budgets import BudgetExceededError, BudgetPolicy, SQLiteBudgetStore
-from capri_runtime.worker_protocol import WorkerRequest, WorkerResponse
+from capri_runtime.worker_protocol import WorkerRequest
 
 
 class RecordingAdapter:
@@ -151,7 +153,7 @@ class CapriHostRuntimeTests(unittest.TestCase):
         options.update(extra)
         return self.make_host(**options)
 
-    def test_context_task_dispatch_uses_host_reservation_budget_and_durable_journal(self):
+    def test_context_task_dispatch_uses_pinned_subprocess_budget_and_durable_journal(self):
         registry = InMemoryWorkerRegistry()
         identities = {"worker-token": "worker-1"}
         policy = lambda *args: {"worker-1"}
@@ -171,18 +173,30 @@ class CapriHostRuntimeTests(unittest.TestCase):
         host_holder = {}
         observed = {}
 
-        class FakeTransport:
-            authenticated_worker_id = "worker-1"
-
-            def exchange(self, request_bytes, *, timeout_ms):
-                request_data = json.loads(request_bytes.decode("utf-8"))
-                response = WorkerResponse(
-                    request_data["request_id"], "worker-1", "succeeded", 2,
-                    {"value": 120},
-                )
-                return response.to_json().encode("utf-8")
-
-        transport = FakeTransport()
+        worker_script = Path(self.temp.name) / "host_dispatch_worker.py"
+        worker_script.write_text(
+            "import json,sys\\n"
+            "request=json.loads(sys.stdin.buffer.read().decode('utf-8'))\\n"
+            "response={'protocol_version':1,'message_type':'response',"
+            "'request_id':request['request_id'],'worker_id':'worker-1',"
+            "'status':'succeeded','duration_ms':2,'output':{'value':120},'error':None}\\n"
+            "sys.stdout.write(json.dumps(response,separators=(',',':'),sort_keys=True))\\n",
+            encoding="utf-8",
+        )
+        executable = Path(sys.executable).resolve()
+        worker_script = worker_script.resolve()
+        pinned_files = (
+            (str(executable), hashlib.sha256(executable.read_bytes()).hexdigest()),
+            (str(worker_script), hashlib.sha256(worker_script.read_bytes()).hexdigest()),
+        )
+        transport = SubprocessWorkerTransport(
+            WorkerProcessSpec(
+                worker_id="worker-1",
+                argv=(str(executable), "-I", str(worker_script)),
+                cwd=str(Path(self.temp.name).resolve()),
+                pinned_files=pinned_files,
+            )
+        )
 
         def dispatch_handler(input_value, execution_context):
             host = host_holder["host"]
