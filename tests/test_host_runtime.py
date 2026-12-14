@@ -9,6 +9,8 @@ from dataclasses import replace
 from capri_core.strategy import StrategyObservation
 from capri_runtime import (
     HmacApprovalKeyRing,
+    SQLiteDispatchJournal,
+    TaskExecutionContext,
     HostStrategyEvidenceAuthority,
     SQLiteExecutionEvidenceJournal,
     SQLiteStrategyEvidenceManifestStore,
@@ -43,6 +45,7 @@ from capri_runtime.tools import AuditSink
 from capri_runtime.tasks import TaskNotFoundError, TaskValidationError
 from capri_runtime.goals import GoalNotFoundError, GoalPlanProposal, GoalValidationError, SQLiteGoalStore
 from capri_runtime.budgets import BudgetExceededError, BudgetPolicy, SQLiteBudgetStore
+from capri_runtime.worker_protocol import WorkerRequest, WorkerResponse
 
 
 class RecordingAdapter:
@@ -127,7 +130,7 @@ class CapriHostRuntimeTests(unittest.TestCase):
 
     def make_worker_host(
         self, registry, identities, policy, audit_sink=None, load_resolver=None,
-        supervisor_lock=None,
+        supervisor_lock=None, **extra,
     ):
         known_ids = frozenset(identities.values())
         options = {
@@ -145,7 +148,111 @@ class CapriHostRuntimeTests(unittest.TestCase):
             options["worker_supervisor_lock"] = supervisor_lock
         if audit_sink is not None:
             options["worker_lifecycle_audit_sink"] = audit_sink
+        options.update(extra)
         return self.make_host(**options)
+
+    def test_context_task_dispatch_uses_host_reservation_budget_and_durable_journal(self):
+        registry = InMemoryWorkerRegistry()
+        identities = {"worker-token": "worker-1"}
+        policy = lambda *args: {"worker-1"}
+        budget_store = SQLiteBudgetStore(
+            os.path.join(self.temp.name, "dispatch-budgets.sqlite3")
+        )
+        keyring = HmacApprovalKeyRing(
+            {"dispatch-v1": b"d" * 32}, active_key_id="dispatch-v1",
+        )
+        journal = SQLiteDispatchJournal(
+            self.task_store,
+            keyring,
+            authenticate_dispatcher=lambda context: (
+                context.principal_id if context.principal_id == "alice" else None
+            ),
+        )
+        host_holder = {}
+        observed = {}
+
+        class FakeTransport:
+            authenticated_worker_id = "worker-1"
+
+            def exchange(self, request_bytes, timeout):
+                request_data = json.loads(request_bytes.decode("utf-8"))
+                response = WorkerResponse(
+                    request_data["request_id"], "worker-1", "succeeded", 2,
+                    {"value": 120},
+                )
+                return response.to_json().encode("utf-8")
+
+        transport = FakeTransport()
+
+        def dispatch_handler(input_value, execution_context):
+            host = host_holder["host"]
+            pending = host.reserve_worker_candidate(
+                "alice-token", execution_context.claim.task_id,
+                input_value["capability"], 1,
+            )
+            self.assertIsNotNone(pending)
+            committed = host.commit_worker_reservation(
+                "alice-token", "monitor-token", pending,
+            )
+            request = WorkerRequest(
+                input_value["request_id"],
+                input_value["capability"],
+                input_value["input"],
+                input_value["deadline_ms"],
+            )
+            result = host.dispatch_worker(
+                "alice-token", "monitor-token", execution_context,
+                committed, request, transport,
+            )
+            observed["reservation"] = committed
+            observed["request"] = request
+            observed["result"] = result
+            return {
+                "worker_id": result.response.worker_id,
+                "status": result.response.status,
+                "output": result.response.output,
+            }
+
+        engine = TaskEngine(
+            self.task_store, {}, "executor-1",
+            principal_context_handlers={"worker.dispatch": dispatch_handler},
+            budget_store=budget_store,
+        )
+        task_worker = TaskWorker(engine)
+        host = self.make_worker_host(
+            registry, identities, policy,
+            task_worker=task_worker,
+            budget_store=budget_store,
+            dispatch_journal=journal,
+        )
+        host_holder["host"] = host
+        host.register_worker(
+            "worker-token",
+            WorkerDescriptor(
+                "worker-1", (1,), ("math.factorial",),
+                priority=5, max_concurrency=2, enabled=True, revision=1,
+            ),
+        )
+        host.heartbeat_worker("monitor-token", "worker-1")
+        task = host.create_task(
+            "alice-token",
+            [{
+                "tool": "worker.dispatch",
+                "input": {
+                    "capability": "math.factorial",
+                    "request_id": "host-dispatch-1",
+                    "input": {"value": 5},
+                    "deadline_ms": 1000,
+                },
+            }],
+        )
+        result = task_worker.run_once()
+        self.assertEqual(result.state, "succeeded")
+        self.assertEqual(result.result[-1]["output"], {"value": 120})
+        self.assertEqual(journal.integrity_check(), "ok")
+        self.assertEqual(host.storage_health()["dispatch_journal"], "healthy")
+        self.assertIsNone(host.get_worker_reservation_for_task("alice-token", task.task_id))
+        self.assertEqual(len(observed["result"].receipts), 9)
 
     @unittest.skipUnless(os.name == "posix", "POSIX flock is required")
     def test_worker_supervisor_lock_serializes_gateway_across_runtime_instances(self):
