@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Callable
 
 from .dispatch import (
     DispatchPlan,
@@ -267,7 +267,10 @@ class WorkerDispatcher:
                 "worker response failed protocol, identity or correlation validation"
             ) from None
         except DispatchReconciliationRequired:
-            emit(DispatchState.RECONCILIATION_REQUIRED, "clock_invalid")
+            emit(
+                DispatchState.RECONCILIATION_REQUIRED, "clock_invalid",
+                elapsed_ns=response_elapsed,
+            )
             raise
 
         try:

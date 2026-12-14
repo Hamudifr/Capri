@@ -197,6 +197,14 @@ class WorkerDispatcherTests(unittest.TestCase):
         self.assertIn(b'"value":5', self.transport.last_request)
         self.assertEqual(result.response.output, {"value": 120})
 
+    def test_backwards_clock_after_response_requires_reconciliation(self):
+        values = iter((1_000_000_000, 1_100_000_000, 999_000_000))
+        dispatcher = self.make_dispatcher(monotonic_ns=lambda: next(values))
+        with self.assertRaises(DispatchReconciliationRequired):
+            dispatcher.dispatch(self.plan)
+        self.assertEqual(self.receipts[-1].state, DispatchState.RECONCILIATION_REQUIRED)
+        self.assertEqual(self.calls["release"], 0)
+
     def test_worker_reported_failure_is_a_valid_completed_exchange(self):
         self.transport.response = WorkerResponse(
             self.request.request_id, "worker-1", "failed", 1,
