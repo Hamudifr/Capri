@@ -11,6 +11,7 @@ import argparse
 import http.client
 import ipaddress
 import json
+import re
 import socket
 import ssl
 import sys
@@ -285,6 +286,29 @@ def _redact_header_value(name: str, value: str) -> str:
         return redacted + (f";{attributes}" if separator else "")
     if normalized_name in {"location", "content-location"}:
         return _redact_url_query(value.strip())
+    if normalized_name == "refresh":
+        # Refresh syntax is delay; url=URI, optionally quoted. Sanitize only
+        # the URI reference so the delay and surrounding syntax survive.
+        pattern = re.compile(r"""(?i)(\burl\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^;\s]*))""")
+        def redact_refresh(match):
+            if match.group(2) is not None:
+                quote, uri = '"', match.group(2)
+            elif match.group(3) is not None:
+                quote, uri = "'", match.group(3)
+            else:
+                quote, uri = "", match.group(4)
+            return match.group(1) + quote + _redact_url_query(uri.strip()) + quote
+        return pattern.sub(redact_refresh, value)
+    if normalized_name == "link":
+        # RFC 8288 link-values carry URI references in angle brackets.
+        # Sanitize each target while preserving relation/parameter syntax.
+        if value.count("<") != value.count(">"):
+            return "[REDACTED URL]"
+        return re.sub(
+            r"<([^<>]*)>",
+            lambda match: "<" + _redact_url_query(match.group(1).strip()) + ">",
+            value,
+        )
     return value
 
 

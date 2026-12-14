@@ -11,6 +11,7 @@ This module is a read-only configuration inspector for a web application running
 - Uses HTTPS with the standard certificate-verifying SSL context.
 - Sends `HEAD`, not `GET`, and does not download the response body.
 - Uses a bounded timeout and a maximum of three redirects.
+- Redacts URL user information, query values, and fragments from report URLs and URL-bearing `Location`, `Content-Location`, `Refresh`, and `Link` response headers.
 - Does not accept credentials in URLs or send authentication headers.
 
 ## Run
@@ -30,7 +31,7 @@ The target must be a local service you own or are explicitly authorized to asses
 python -m unittest tests.test_cybersecurity_http_audit -v
 ```
 
-The tests start a temporary HTTP server bound to `127.0.0.1` and never contact external hosts.
+The tests start a temporary HTTP server bound to `127.0.0.1` and never contact external hosts. They cover bounded redirect chains/loops and URL-secret redaction in supported URL-bearing headers.
 
 ## References
 

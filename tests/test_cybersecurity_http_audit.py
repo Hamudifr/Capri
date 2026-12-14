@@ -19,10 +19,16 @@ class _Handler(BaseHTTPRequestHandler):
     response_code = 200
     request_methods = []
     request_paths = []
+    redirect_map = {}
 
     def do_HEAD(self):
         type(self).request_methods.append("HEAD")
         type(self).request_paths.append(self.path)
+        if self.path in type(self).redirect_map:
+            self.send_response(302)
+            self.send_header("Location", type(self).redirect_map[self.path])
+            self.end_headers()
+            return
         if self.path == "/redirect":
             self.send_response(302)
             self.send_header("Location", self.redirect_to or "http://example.com/")
@@ -122,6 +128,71 @@ class LocalHttpAuditTests(unittest.TestCase):
                 audit_url(self.base + "/redirect")
         finally:
             _Handler.redirect_to = None
+
+    def test_local_redirect_chain_within_limit_is_followed(self):
+        _Handler.request_paths = []
+        _Handler.redirect_map = {
+            "/chain-1": "/chain-2",
+            "/chain-2": "/chain-3",
+            "/chain-3": "/chain-final",
+        }
+        try:
+            report = audit_url(self.base + "/chain-1")
+            self.assertEqual(report.status_code, 200)
+            self.assertEqual(
+                _Handler.request_paths,
+                ["/chain-1", "/chain-2", "/chain-3", "/chain-final"],
+            )
+        finally:
+            _Handler.redirect_map = {}
+
+    def test_redirect_chain_beyond_limit_is_bounded(self):
+        _Handler.request_paths = []
+        _Handler.redirect_map = {
+            "/long-1": "/long-2",
+            "/long-2": "/long-3",
+            "/long-3": "/long-4",
+            "/long-4": "/long-5",
+            "/long-5": "/long-final",
+        }
+        try:
+            report = audit_url(self.base + "/long-1")
+            self.assertEqual(report.status_code, 302)
+            self.assertLessEqual(len(_Handler.request_paths), 4)
+            self.assertNotIn("/long-final", _Handler.request_paths)
+        finally:
+            _Handler.redirect_map = {}
+
+    def test_repeated_redirect_loop_is_bounded(self):
+        _Handler.request_paths = []
+        _Handler.redirect_map = {
+            "/loop-a": "/loop-b",
+            "/loop-b": "/loop-a",
+        }
+        try:
+            report = audit_url(self.base + "/loop-a")
+            self.assertEqual(report.status_code, 302)
+            self.assertLessEqual(len(_Handler.request_paths), 4)
+        finally:
+            _Handler.redirect_map = {}
+
+    def test_refresh_and_link_header_urls_are_redacted(self):
+        refresh = _redact_header_value(
+            "Refresh", '0; url="https://localhost/next?token=REFRESH_SECRET#frag"'
+        )
+        self.assertEqual(refresh, '0; url="https://localhost/next?[REDACTED]"')
+        self.assertNotIn("REFRESH_SECRET", refresh)
+        link = _redact_header_value(
+            "Link",
+            '<https://localhost/a?code=LINK_SECRET>; rel="next", </b?token=SECOND_SECRET>; rel="alternate"',
+        )
+        self.assertEqual(
+            link,
+            '<https://localhost/a?[REDACTED]>; rel="next", </b?[REDACTED]>; rel="alternate"',
+        )
+        self.assertNotIn("LINK_SECRET", link)
+        self.assertNotIn("SECOND_SECRET", link)
+        self.assertEqual(_redact_header_value("Link", "<broken; rel=next"), "[REDACTED URL]")
 
     def test_http_error_status_still_returns_headers(self):
         _Handler.response_code = 404
