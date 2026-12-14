@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import argparse
 import http.client
+import ipaddress
 import json
+import socket
 import ssl
 import sys
 import urllib.error
@@ -81,6 +83,77 @@ def validate_local_url(url: str) -> str:
     return url
 
 
+def _create_loopback_connection(address, timeout=None, source_address=None):
+    """Resolve and connect only to loopback IPs, pinning the checked addresses."""
+    host, port = address
+    try:
+        resolved = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    except OSError:
+        raise
+    if not resolved:
+        raise OSError("Target did not resolve to an address")
+
+    # Reject the entire answer if any candidate is non-loopback. Connecting to
+    # a numeric sockaddr below avoids a second hostname lookup at connect time.
+    for _family, _socktype, _proto, _canonname, sockaddr in resolved:
+        try:
+            resolved_ip = ipaddress.ip_address(sockaddr[0].split("%", 1)[0])
+        except ValueError as exc:
+            raise AuditError("Target resolved to an invalid IP address") from exc
+        if not resolved_ip.is_loopback:
+            raise AuditError("Target hostname resolved outside loopback")
+
+    errors = []
+    for family, socktype, proto, _canonname, sockaddr in resolved:
+        connection = socket.socket(family, socktype, proto)
+        try:
+            if isinstance(timeout, (int, float)) or timeout is None:
+                connection.settimeout(timeout)
+            if source_address is not None:
+                connection.bind(source_address)
+            connection.connect(sockaddr)
+            peer = connection.getpeername()
+            peer_ip = ipaddress.ip_address(peer[0].split("%", 1)[0])
+            if not peer_ip.is_loopback:
+                raise AuditError("Connected peer is outside loopback")
+            return connection
+        except AuditError:
+            connection.close()
+            raise
+        except OSError as exc:
+            connection.close()
+            errors.append(exc)
+    if errors:
+        raise errors[-1]
+    raise OSError("No loopback connection could be established")
+
+
+class _LoopbackHTTPConnection(http.client.HTTPConnection):
+    """HTTP connection that pins name resolution to verified loopback IPs."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._create_connection = _create_loopback_connection
+
+
+class _LoopbackHTTPSConnection(http.client.HTTPSConnection):
+    """HTTPS connection with loopback pinning and normal TLS verification."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._create_connection = _create_loopback_connection
+
+
+class _LoopbackHTTPHandler(urllib.request.HTTPHandler):
+    def http_open(self, req):
+        return self.do_open(_LoopbackHTTPConnection, req)
+
+
+class _LoopbackHTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(_LoopbackHTTPSConnection, req, context=self._context)
+
+
 class _LoopbackRedirectHandler(urllib.request.HTTPRedirectHandler):
     """Allow redirects only when each new URL independently passes scope."""
 
@@ -103,7 +176,8 @@ def _build_opener() -> urllib.request.OpenerDirector:
     return urllib.request.build_opener(
         urllib.request.ProxyHandler({}),
         _LoopbackRedirectHandler(),
-        urllib.request.HTTPSHandler(context=ssl.create_default_context()),
+        _LoopbackHTTPHandler(),
+        _LoopbackHTTPSHandler(context=ssl.create_default_context()),
     )
 
 

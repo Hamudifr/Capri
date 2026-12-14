@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import http.client
 import json
+import socket
 import threading
 import unittest
 from unittest.mock import patch
@@ -9,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from labs.cybersecurity.http_header_audit import (
     AuditError, audit_url, evaluate_headers, validate_local_url,
-    _format_text, _redact_header_value,
+    _format_text, _redact_header_value, _create_loopback_connection,
 )
 
 
@@ -84,6 +85,27 @@ class LocalHttpAuditTests(unittest.TestCase):
         self.assertNotIn("cookie_1_httponly", codes)
         self.assertNotIn("cookie_1_secure", codes)  # Secure is not required on HTTP.
         self.assertNotIn("hsts", codes)  # HSTS is only evaluated on HTTPS.
+
+    def test_hostname_resolution_to_non_loopback_is_rejected_before_socket_creation(self):
+        external_result = [
+            (socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("203.0.113.9", 80))
+        ]
+        with patch("labs.cybersecurity.http_header_audit.socket.getaddrinfo", return_value=external_result):
+            with patch("labs.cybersecurity.http_header_audit.socket.socket") as socket_factory:
+                with self.assertRaises(AuditError):
+                    _create_loopback_connection(("localhost", 80), timeout=1)
+                socket_factory.assert_not_called()
+
+    def test_hostname_resolution_with_mixed_loopback_and_external_addresses_is_rejected(self):
+        mixed_results = [
+            (socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("127.0.0.1", 80)),
+            (socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("203.0.113.9", 80)),
+        ]
+        with patch("labs.cybersecurity.http_header_audit.socket.getaddrinfo", return_value=mixed_results):
+            with patch("labs.cybersecurity.http_header_audit.socket.socket") as socket_factory:
+                with self.assertRaises(AuditError):
+                    _create_loopback_connection(("localhost", 80), timeout=1)
+                socket_factory.assert_not_called()
 
     def test_redirect_to_non_loopback_is_blocked(self):
         _Handler.redirect_to = "http://example.com/should-not-be-requested"

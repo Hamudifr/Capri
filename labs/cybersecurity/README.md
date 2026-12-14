@@ -5,6 +5,7 @@ This module is a read-only configuration inspector for a web application running
 ## Safety contract
 
 - Accepts only `localhost`, `127.0.0.1`, and `[::1]` targets.
+- Resolves hostnames before connecting, rejects any non-loopback address, connects to the validated numeric address, and checks the connected peer.
 - Revalidates every redirect and blocks any redirect outside loopback.
 - Disables environment-configured proxies.
 - Uses HTTPS with the standard certificate-verifying SSL context.
