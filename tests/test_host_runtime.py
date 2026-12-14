@@ -174,7 +174,7 @@ class CapriHostRuntimeTests(unittest.TestCase):
         class FakeTransport:
             authenticated_worker_id = "worker-1"
 
-            def exchange(self, request_bytes, timeout):
+            def exchange(self, request_bytes, *, timeout_ms):
                 request_data = json.loads(request_bytes.decode("utf-8"))
                 response = WorkerResponse(
                     request_data["request_id"], "worker-1", "succeeded", 2,
