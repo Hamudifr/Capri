@@ -207,8 +207,9 @@ class TaskClaim:
 
 @dataclass(frozen=True, slots=True)
 class TaskExecutionContext:
-    """Immutable claim snapshot passed only to trusted principal context handlers.
+    """Frozen wrapper around an isolated claim snapshot for trusted host handlers.
 
+    The nested JSON input is a detached copy, not a deeply immutable mapping.
     This value is not an authorization token. A host must revalidate claim
     ownership and lease state through SQLiteTaskStore before any side effect.
     """
@@ -1487,8 +1488,8 @@ class TaskEngine:
     input_dict, stable_idempotency_key, principal_id) or principal_context_handlers(
     input_dict, TaskExecutionContext); neither falls back to the legacy map.
     Context handlers receive a claim snapshot, not an authorization token. Both
-    handler classes must be trusted host code, enforce current
-    resource authorization, and make side effects idempotent with the key.
+    handler classes must be trusted host code, enforce current resource
+    authorization, and make side effects idempotent with the key.
     Model-proposed tool calls must still pass through ToolExecutor and host policy.
     """
 

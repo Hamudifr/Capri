@@ -35,7 +35,7 @@ class TaskExecutionContextTests(unittest.TestCase):
             principal_context_handlers={"context.inspect": handler},
         )
         result = engine.run_once()
-        self.assertEqual(result.state, "completed")
+        self.assertEqual(result.state, "succeeded")
         context = observed["context"]
         self.assertIs(type(context), TaskExecutionContext)
         self.assertEqual(context.claim.task_id, self.task.task_id)
@@ -57,7 +57,7 @@ class TaskExecutionContextTests(unittest.TestCase):
             principal_context_handlers={"context.inspect": handler},
         )
         result = TaskWorker(engine, poll_interval_seconds=0.05).run_once()
-        self.assertEqual(result.state, "completed")
+        self.assertEqual(result.state, "succeeded")
         self.assertEqual(seen, [self.task.task_id])
 
     def test_context_and_principal_handler_names_must_be_disjoint(self):
