@@ -15,6 +15,7 @@ from typing import Any, Mapping
 from .tools import (
     AuditError,
     ExecutionContext,
+    InputBlockedError,
     PermissionDeniedError,
     ToolExecutionError,
     ToolCancelledError,
@@ -227,6 +228,12 @@ class ToolExecutionBridge:
                         call_id, name, "cancelled", error_code="cancelled",
                         argument_digest=digest,
                     ))
+            except InputBlockedError:
+                outcomes.append(ToolCallOutcome(
+                    call_id, name, "input_blocked",
+                    error_code="instruction_override_detected",
+                    argument_digest=digest,
+                ))
             except PermissionDeniedError:
                 outcomes.append(ToolCallOutcome(
                     call_id, name, "permission_denied", error_code="permission_denied",
