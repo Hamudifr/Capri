@@ -74,8 +74,17 @@ class LifecyclePolicyTests(unittest.TestCase):
         return resolver, executor
 
     def test_lifecycle_compliant_configuration_passes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            issuer, verifier = make_authority(
+                enforce_lifecycle=True,
+                replay_store=FileReplayStore(os.path.join(directory, "replay.store")),
+            )
+            validate_provenance_configuration(*self._build(issuer, verifier))
+
+    def test_process_local_replay_store_is_not_production_compliant(self):
         issuer, verifier = make_authority(enforce_lifecycle=True)
-        validate_provenance_configuration(*self._build(issuer, verifier))
+        with self.assertRaisesRegex(HostAuthorityError, "durable shared replay store"):
+            validate_provenance_configuration(*self._build(issuer, verifier))
 
     def test_missing_default_ttl_refused(self):
         issuer, verifier = make_authority(enforce_lifecycle=False)
@@ -85,18 +94,24 @@ class LifecyclePolicyTests(unittest.TestCase):
     def test_replay_disabled_refused(self):
         issuer, _ = make_authority(enforce_lifecycle=True)
         from capri_runtime.trust_boundary import ProvenanceVerifier
-        verifier = ProvenanceVerifier(
-            issuer.public_key, expected_issuer_id=issuer.issuer_id,
-            replay_protection=False, max_age_seconds=3600)
-        with self.assertRaises(HostAuthorityError):
-            validate_provenance_configuration(*self._build(issuer, verifier))
+        with tempfile.TemporaryDirectory() as directory:
+            verifier = ProvenanceVerifier(
+                issuer.public_key, expected_issuer_id=issuer.issuer_id,
+                replay_protection=False, max_age_seconds=3600,
+                replay_store=FileReplayStore(os.path.join(directory, "replay.store")))
+            with self.assertRaises(HostAuthorityError):
+                validate_provenance_configuration(*self._build(issuer, verifier))
 
     def test_missing_max_age_refused(self):
         issuer, _ = make_authority(enforce_lifecycle=True)
         from capri_runtime.trust_boundary import ProvenanceVerifier
-        verifier = ProvenanceVerifier(
-            issuer.public_key, expected_issuer_id=issuer.issuer_id,
-            replay_protection=True, max_age_seconds=None)
+        with tempfile.TemporaryDirectory() as directory:
+            verifier = ProvenanceVerifier(
+                issuer.public_key, expected_issuer_id=issuer.issuer_id,
+                replay_protection=True, max_age_seconds=None,
+                replay_store=FileReplayStore(os.path.join(directory, "replay.store")))
+            with self.assertRaises(HostAuthorityError):
+                validate_provenance_configuration(*self._build(issuer, verifier))
         with self.assertRaises(HostAuthorityError):
             validate_provenance_configuration(*self._build(issuer, verifier))
 
