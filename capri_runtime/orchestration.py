@@ -710,16 +710,16 @@ class SessionTurnCoordinator:
                         "user_text exceeds the session store input limit"
                     )
 
+                run_kwargs = {
+                    "max_total_messages": store.max_session_messages,
+                    "cancellation_event": lease_lost,
+                    "memory_context": memory_context,
+                    "knowledge_context": knowledge_context,
+                }
+                if operation_context_factory is not None:
+                    run_kwargs["operation_context_factory"] = operation_context_factory
                 result = orchestrator.run(
-                    session_id,
-                    user_text,
-                    snapshot.messages,
-                    context,
-                    max_total_messages=store.max_session_messages,
-                    cancellation_event=lease_lost,
-                    memory_context=memory_context,
-                    knowledge_context=knowledge_context,
-                    operation_context_factory=operation_context_factory,
+                    session_id, user_text, snapshot.messages, context, **run_kwargs,
                 )
                 prefix_length = len(snapshot.messages)
                 if result.messages[:prefix_length] != snapshot.messages:
