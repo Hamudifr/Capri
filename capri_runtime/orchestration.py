@@ -286,7 +286,9 @@ class ToolOrchestrator:
 
         The returned transcript includes intermediate assistant-call and tool-result
         messages. The host decides how to persist it and must serialize concurrent
-        turns for the same session before invoking this method.
+        turns for the same session before invoking this method. Provenance-enabled
+        executors require a host-only operation-context factory so each proposed
+        tool call receives a fresh, operation-bound seal.
         """
         if cancellation_event is not None and not callable(getattr(cancellation_event, "is_set", None)):
             raise ToolOrchestrationError("cancellation_event must expose is_set()")
