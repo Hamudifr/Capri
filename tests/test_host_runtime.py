@@ -125,6 +125,28 @@ class CapriHostRuntimeTests(unittest.TestCase):
         host = CapriHostRuntime(authority, self.store, orchestrator)
         self.assertIsInstance(host, CapriHostRuntime)
 
+    def test_host_security_dependencies_cannot_be_disabled_after_construction(self):
+        issuer, verifier = make_authority(
+            enforce_lifecycle=True,
+            replay_store=FileReplayStore(os.path.join(self.temp.name, "immutable-security-replay.store")),
+        )
+        authority = HostAuthorityResolver(
+            authenticate=lambda credential: "alice" if credential == "alice-token" else None,
+            permissions_for=lambda _principal: (),
+            provenance_issuer=issuer,
+        )
+        executor = ToolExecutor(
+            ToolRegistry(), InMemoryAuditSink(),
+            provenance_verifier=verifier,
+            input_guard=InstructionOverrideGuard(),
+        )
+        with self.assertRaises(AttributeError):
+            executor.provenance_verifier = None
+        with self.assertRaises(AttributeError):
+            executor.input_guard = None
+        with self.assertRaises(AttributeError):
+            authority.provenance_issuer = None
+
     def test_secure_host_runtime_issues_fresh_provenance_for_each_tool_operation(self):
         from capri_runtime.tool_bridge import ToolCallRequest
         from capri_runtime.tools import ToolSpec
