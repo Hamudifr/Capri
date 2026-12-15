@@ -240,15 +240,29 @@ class SelfImprovementOrchestrator:
                 f"{bughunt.get('findings', 0)} bug-hunt finding(s), "
                 f"{bughunt.get('high_severity', 0)} high"),
         }
-        self._persist(report)
+        try:
+            self._persist(report)
+        except (OSError, TypeError, ValueError) as exc:
+            # A missing receipt is a failed reliability outcome, not a
+            # successful run. Preserve the stage results for the caller,
+            # but downgrade health because the run cannot be audited later.
+            report["receipt_persistence"] = {
+                "status": "unconfirmed",
+                "error_type": type(exc).__name__,
+                "error": str(exc),
+            }
+            report["health"] = "degraded"
+            report["verdict"] = (
+                "DEGRADED — receipt persistence could not be confirmed; "
+                + report["verdict"]
+            )
+        else:
+            report["receipt_persistence"] = {"status": "written"}
         return report
 
     def _persist(self, report: dict) -> None:
-        try:
-            with open(self.results_path, "a") as f:
-                f.write(json.dumps(report) + "\n")
-        except OSError:
-            pass
+        with open(self.results_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(report) + "\n")
 
 
 def run_self_improve(skills_dir: str = "skills", memory_dir: str = ".",
