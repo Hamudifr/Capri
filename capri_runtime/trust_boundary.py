@@ -45,7 +45,6 @@ evaluates, or executes the inspected content.
 from __future__ import annotations
 
 import hashlib
-import hmac
 import json
 import os
 import threading
