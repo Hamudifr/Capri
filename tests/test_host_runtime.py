@@ -216,10 +216,14 @@ class CapriHostRuntimeTests(unittest.TestCase):
                 input_value["input"],
                 input_value["deadline_ms"],
             )
-            result = host.dispatch_worker(
-                "alice-token", "monitor-token", execution_context,
-                committed, request, transport,
-            )
+            try:
+                result = host.dispatch_worker(
+                    "alice-token", "monitor-token", execution_context,
+                    committed, request, transport,
+                )
+            except Exception as exc:
+                observed["dispatch_error"] = f"{type(exc).__name__}: {exc}"
+                raise
             observed["reservation"] = committed
             observed["request"] = request
             observed["result"] = result
@@ -263,7 +267,19 @@ class CapriHostRuntimeTests(unittest.TestCase):
             }],
         )
         result = task_worker.run_once()
-        self.assertEqual(result.state, "succeeded")
+        dispatch_result = observed.get("result")
+        diagnostic = {
+            "task_error_code": result.error_code,
+            "dispatch_error": observed.get("dispatch_error"),
+            "dispatch_receipts": (
+                [receipt.state.value for receipt in dispatch_result.receipts]
+                if dispatch_result is not None else None
+            ),
+            "dispatch_response_status": (
+                dispatch_result.response.status if dispatch_result is not None else None
+            ),
+        }
+        self.assertEqual(result.state, "succeeded", diagnostic)
         self.assertEqual(result.result[-1]["output"], {"value": 120})
         self.assertEqual(journal.integrity_check(), "ok")
         self.assertEqual(host.storage_health()["dispatch_journal"], "healthy")
