@@ -8,8 +8,10 @@ Covers GPT's adversarial-review findings:
   across process instances (survives restarts, blocks cross-process replay).
 """
 import os
+import stat
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from capri_runtime.testing import make_authority
 from capri_runtime.trust_boundary import (
@@ -250,6 +252,46 @@ class FileReplayStoreTamperTests(unittest.TestCase):
             with open(path, "w") as f:
                 f.write("GARBAGE" + newline + body)
             self.assertFalse(store.consume("issuer", "n2"))
+
+
+class FileReplayStoreDirectoryDurabilityTests(unittest.TestCase):
+    """Directory entries must be durable, not only file contents."""
+
+    def test_first_use_fsyncs_epoch_and_store_directory_entries(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = FileReplayStore(os.path.join(directory, "replay.store"))
+            real_fsync = os.fsync
+            directory_syncs = []
+
+            def record_fsync(fd):
+                if stat.S_ISDIR(os.fstat(fd).st_mode):
+                    directory_syncs.append(fd)
+                return real_fsync(fd)
+
+            with patch("capri_runtime.trust_boundary.os.fsync", side_effect=record_fsync):
+                self.assertTrue(store.consume("issuer", "nonce-1"))
+
+            # One sync follows the epoch sidecar rename and one follows
+            # creation of the replay-store file itself.
+            self.assertEqual(len(directory_syncs), 2)
+
+    def test_directory_fsync_failure_leaves_store_fail_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = FileReplayStore(os.path.join(directory, "replay.store"))
+            real_fsync = os.fsync
+
+            def fail_directory_fsync(fd):
+                if stat.S_ISDIR(os.fstat(fd).st_mode):
+                    raise OSError("directory fsync failed")
+                return real_fsync(fd)
+
+            with patch("capri_runtime.trust_boundary.os.fsync", side_effect=fail_directory_fsync):
+                with self.assertRaises(OSError):
+                    store.consume("issuer", "nonce-1")
+
+            # The epoch sidecar exists but the store file was not durably
+            # established, so a retry must not silently initialize a new store.
+            self.assertFalse(store.consume("issuer", "nonce-2"))
 
 
 if __name__ == "__main__":
