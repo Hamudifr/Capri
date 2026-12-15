@@ -5,6 +5,11 @@ on:
   push:
     branches: ["main"]
   pull_request:
+    branches:
+      - main
+      - arena/0fc404eb-capri
+      - fix/swarm-receipt-persistence-2026-12-15
+      - fix/runtime-provenance-guard-integration-2026-12-15
   workflow_dispatch:
     inputs:
       test_scope:
