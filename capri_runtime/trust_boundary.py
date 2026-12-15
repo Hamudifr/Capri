@@ -304,7 +304,13 @@ def authorize_scoped(
 
 
 class ReplayStore:
-    """Protocol for durable, atomic nonce-consumption tracking."""
+    """Protocol for nonce-consumption tracking.
+
+    Implementations must explicitly advertise `durable = True` before they
+    can be used by a production provenance verifier.
+    """
+
+    durable = False
 
     def consume(self, issuer_id: str, nonce: str) -> bool:
         raise NotImplementedError
@@ -340,6 +346,7 @@ class FileReplayStore(ReplayStore):
     the store file and the sidecar (and forge a matching header) to reset it.
     """
 
+    durable = True
     __slots__ = ("_path", "_lock_path", "_epoch_path")
     _HEADER = "#CAPRI-REPLAY-STORE"
 
