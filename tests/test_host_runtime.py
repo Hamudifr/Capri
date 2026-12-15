@@ -125,6 +125,79 @@ class CapriHostRuntimeTests(unittest.TestCase):
         host = CapriHostRuntime(authority, self.store, orchestrator)
         self.assertIsInstance(host, CapriHostRuntime)
 
+    def test_secure_host_runtime_issues_fresh_provenance_for_each_tool_operation(self):
+        from capri_runtime.tool_bridge import ToolCallRequest
+        from capri_runtime.tools import ToolSpec
+
+        issuer, verifier = make_authority(
+            enforce_lifecycle=True,
+            replay_store=FileReplayStore(os.path.join(self.temp.name, "multi-operation-replay.store")),
+        )
+        authentication_calls = []
+        permission_calls = []
+
+        def authenticate(credential):
+            authentication_calls.append(credential)
+            return "alice" if credential == "alice-token" else None
+
+        def permissions_for(principal_id):
+            permission_calls.append(principal_id)
+            return ("tools:echo",)
+
+        authority = HostAuthorityResolver(
+            authenticate=authenticate,
+            permissions_for=permissions_for,
+            provenance_issuer=issuer,
+        )
+        calls = []
+        registry = ToolRegistry()
+        registry.register(
+            ToolSpec(
+                "echo", "tools:echo",
+                {
+                    "type": "object",
+                    "properties": {"value": {"type": "string", "minLength": 1, "maxLength": 20}},
+                    "required": ["value"],
+                    "additionalProperties": False,
+                },
+            ),
+            lambda arguments: calls.append(arguments) or {"echo": arguments["value"]},
+        )
+
+        class MultiToolAdapter:
+            def __init__(inner):
+                inner.responses = [
+                    AssistantTurn(tool_calls=(
+                        ToolCallRequest("first", "echo", {"value": "one"}),
+                        ToolCallRequest("second", "echo", {"value": "two"}),
+                    )),
+                    AssistantTurn(content="both operations completed"),
+                ]
+
+            def complete_with_tools(inner, session_id, history, tools):
+                return inner.responses.pop(0)
+
+        adapter = MultiToolAdapter()
+        executor = ToolExecutor(
+            registry, InMemoryAuditSink(),
+            provenance_verifier=verifier,
+            input_guard=InstructionOverrideGuard(),
+        )
+        orchestrator = ToolOrchestrator(adapter, ToolExecutionBridge(executor))
+        host = CapriHostRuntime(authority, self.store, orchestrator)
+        session = host.create_session("alice-token")
+        committed = host.run_turn("alice-token", session.session_id, "perform both operations")
+
+        self.assertEqual(committed.result.final_text, "both operations completed")
+        self.assertEqual(
+            [item.status for item in committed.result.tool_outcomes],
+            ["succeeded", "succeeded"],
+        )
+        self.assertEqual(calls, [{"value": "one"}, {"value": "two"}])
+        self.assertEqual(len(authentication_calls), 4)
+        self.assertEqual(len(permission_calls), 4)
+        self.assertEqual(adapter.responses, [])
+
     def test_secure_host_runtime_rejects_disabled_input_guard(self):
         issuer, verifier = make_authority(
             enforce_lifecycle=True,
