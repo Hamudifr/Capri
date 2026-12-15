@@ -9,6 +9,8 @@ Covers GPT's adversarial-review findings:
 """
 import os
 import stat
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -140,10 +142,29 @@ class ReplayStoreTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "replay.store")
             store1 = FileReplayStore(path)
-            store2 = FileReplayStore(path)  # a separate "process"
+            store2 = FileReplayStore(path)  # a separate open file description
             self.assertTrue(store1.consume("issuer", "n1"))
             self.assertFalse(store2.consume("issuer", "n1"))
             self.assertTrue(store2.consume("issuer", "n2"))
+
+    def test_file_store_blocks_replay_across_process_restarts(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "replay.store")
+            script = (
+                "import sys; "
+                "from capri_runtime.trust_boundary import FileReplayStore; "
+                "print(FileReplayStore(sys.argv[1]).consume('issuer', 'restart-nonce'))"
+            )
+            first = subprocess.run(
+                [sys.executable, "-c", script, path],
+                cwd=os.getcwd(), capture_output=True, text=True, check=True,
+            )
+            second = subprocess.run(
+                [sys.executable, "-c", script, path],
+                cwd=os.getcwd(), capture_output=True, text=True, check=True,
+            )
+            self.assertEqual(first.stdout.strip(), "True")
+            self.assertEqual(second.stdout.strip(), "False")
 
     def test_verifier_uses_durable_store(self):
         issuer, _ = make_authority(enforce_lifecycle=True)
