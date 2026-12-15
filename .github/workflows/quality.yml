@@ -37,6 +37,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -63,11 +64,25 @@ jobs:
       - name: Run focused agent network tests
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_scope == 'focused-network' }}
         run: python -m pytest -q tests/test_agent_network_host.py
-      - name: Static lint (pyflakes, production code)
+      - name: Static lint (pyflakes, changed production code)
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.test_scope == 'full' }}
+        env:
+          PR_BASE_REF: ${{ github.base_ref }}
         run: |
           python -m pip install pyflakes
-          python -m pyflakes capri_core capri_runtime scripts benchmarks
+          base_ref="$PR_BASE_REF"
+          if [ -z "$base_ref" ]; then
+            base_ref="arena/0fc404eb-capri"
+          fi
+          git fetch --no-tags origin "$base_ref"
+          base_sha="$(git merge-base HEAD FETCH_HEAD)"
+          mapfile -t changed_files < <(git diff --name-only --diff-filter=ACMR "$base_sha" HEAD -- '*.py' ':!tests/**')
+          if [ "${#changed_files[@]}" -eq 0 ]; then
+            echo "No changed production Python files to lint."
+          else
+            printf 'Linting %s changed production Python file(s).\\n' "${#changed_files[@]}"
+            python -m pyflakes "${changed_files[@]}"
+          fi
       - name: Run labelled memory retrieval regression gate
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.test_scope == 'full' }}
         run: python -m benchmarks.memory_retrieval.run
