@@ -275,6 +275,19 @@ def run_self_improve(skills_dir: str = "skills", memory_dir: str = ".",
         results_path=results_path, solver_runs=solver_runs).run()
 
 
+def _print_persistence_status(report: dict, results_path: str) -> None:
+    """Print an honest CLI message about the consolidated receipt."""
+    persistence = report.get("receipt_persistence", {})
+    status = persistence.get("status", "unknown")
+    if status == "written":
+        print(f"ledger persisted -> {results_path}")
+        return
+    print(f"ledger persistence {status} -> {results_path}")
+    error = persistence.get("error")
+    if error:
+        print(f"         persistence error: {error}")
+
+
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser(
@@ -338,4 +351,4 @@ if __name__ == "__main__":
               f"{c['solver_policies_applied']}, audit {c['audit_level']}")
         print(f"\nhealth: {report['health'].upper()}")
         print(f"verdict: {report['verdict']}")
-        print(f"ledger persisted -> {args.results}")
+        _print_persistence_status(report, args.results)

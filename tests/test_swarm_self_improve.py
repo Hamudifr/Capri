@@ -4,9 +4,14 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 
-from swarm_self_improve import SelfImprovementOrchestrator
+from swarm_self_improve import (
+    SelfImprovementOrchestrator,
+    _print_persistence_status,
+)
 
 
 class SelfImprovementOrchestratorPersistenceTests(unittest.TestCase):
@@ -30,6 +35,35 @@ class SelfImprovementOrchestratorPersistenceTests(unittest.TestCase):
         for name, receipt in receipts.items():
             setattr(orchestrator, name, lambda receipt=receipt: receipt)
         return orchestrator
+
+    def test_cli_reports_persisted_receipt_only_when_written(self) -> None:
+        output = StringIO()
+        with redirect_stdout(output):
+            _print_persistence_status(
+                {"receipt_persistence": {"status": "written"}},
+                "results.jsonl",
+            )
+        self.assertEqual(
+            output.getvalue().strip(),
+            "ledger persisted -> results.jsonl",
+        )
+
+    def test_cli_reports_unconfirmed_receipt_without_claiming_success(self) -> None:
+        output = StringIO()
+        with redirect_stdout(output):
+            _print_persistence_status(
+                {
+                    "receipt_persistence": {
+                        "status": "unconfirmed",
+                        "error": "disk unavailable",
+                    }
+                },
+                "results.jsonl",
+            )
+        rendered = output.getvalue()
+        self.assertIn("ledger persistence unconfirmed -> results.jsonl", rendered)
+        self.assertIn("persistence error: disk unavailable", rendered)
+        self.assertNotIn("ledger persisted ->", rendered)
 
     def test_successful_run_writes_one_parseable_receipt(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
