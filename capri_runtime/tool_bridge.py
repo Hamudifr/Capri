@@ -130,7 +130,10 @@ class ToolExecutionBridge:
 
         Envelope validation completes before the first handler can run. Execution
         outcomes are per-call; an audit failure is marked uncertain and is never
-        retried by this bridge.
+        retried by this bridge. When provenance verification is configured, a
+        host operation-context factory is mandatory. The bridge generates a
+        fresh operation ID for each call and preflights all returned contexts
+        before the first handler can run.
         """
         if not isinstance(context, ExecutionContext):
             raise ToolBridgeValidationError("a trusted ExecutionContext is required")
