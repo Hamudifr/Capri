@@ -9,9 +9,11 @@ Covers GPT's adversarial-review findings:
 """
 import os
 import stat
+import fcntl
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -165,6 +167,49 @@ class ReplayStoreTests(unittest.TestCase):
             )
             self.assertEqual(first.stdout.strip(), "True")
             self.assertEqual(second.stdout.strip(), "False")
+
+    def test_file_store_serializes_simultaneous_process_consumers(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "replay.store")
+            FileReplayStore(path).consume("issuer", "seed")
+            lock_path = path + ".lock"
+            script = (
+                "import sys; "
+                "from pathlib import Path; "
+                "from capri_runtime.trust_boundary import FileReplayStore; "
+                "Path(sys.argv[2]).write_text('ready'); "
+                "print(FileReplayStore(sys.argv[1]).consume('issuer', 'race-nonce'))"
+            )
+            ready_paths = [os.path.join(d, f"ready-{i}") for i in range(2)]
+            processes = []
+            with open(lock_path, "a+b") as held_lock:
+                fcntl.flock(held_lock, fcntl.LOCK_EX)
+                try:
+                    for ready_path in ready_paths:
+                        processes.append(subprocess.Popen(
+                            [sys.executable, "-c", script, path, ready_path],
+                            cwd=os.getcwd(), stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, text=True,
+                        ))
+                    deadline = time.monotonic() + 10
+                    while not all(os.path.exists(p) for p in ready_paths):
+                        if time.monotonic() >= deadline:
+                            self.fail("concurrent replay consumers did not become ready")
+                        if any(p.poll() is not None for p in processes):
+                            self.fail("a concurrent replay consumer exited before lock release")
+                        time.sleep(0.005)
+                    # Both children have announced immediately before consume().
+                    # Keep the parent lock held briefly so both contend on flock.
+                    time.sleep(0.05)
+                finally:
+                    fcntl.flock(held_lock, fcntl.LOCK_UN)
+
+            results = []
+            for process in processes:
+                stdout, stderr = process.communicate(timeout=10)
+                self.assertEqual(process.returncode, 0, stderr)
+                results.append(stdout.strip())
+            self.assertEqual(sorted(results), ["False", "True"])
 
     def test_verifier_uses_durable_store(self):
         issuer, _ = make_authority(enforce_lifecycle=True)
