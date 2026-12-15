@@ -177,12 +177,12 @@ class CapriHostRuntimeTests(unittest.TestCase):
 
         worker_script = Path(self.temp.name) / "host_dispatch_worker.py"
         worker_script.write_text(
-            "import json,sys\\n"
-            "request=json.loads(sys.stdin.buffer.read().decode('utf-8'))\\n"
+            "import json,sys\n"
+            "request=json.loads(sys.stdin.buffer.read().decode('utf-8'))\n"
             "response={'protocol_version':1,'message_type':'response',"
             "'request_id':request['request_id'],'worker_id':'worker-1',"
-            "'status':'succeeded','duration_ms':2,'output':{'value':120},'error':None}\\n"
-            "sys.stdout.write(json.dumps(response,separators=(',',':'),sort_keys=True))\\n",
+            "'status':'succeeded','duration_ms':2,'output':{'value':120},'error':None}\n"
+            "sys.stdout.write(json.dumps(response,separators=(',',':'),sort_keys=True))\n",
             encoding="utf-8",
         )
         executable = Path(sys.executable).resolve()
