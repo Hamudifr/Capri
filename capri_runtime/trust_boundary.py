@@ -681,14 +681,6 @@ class ProvenanceIssuer:
         if not self._verifier.verify_seal_authentic(parent_seal):
             raise TrustBoundaryError(
                 "parent seal is not authentic (signature, issuer, or expiry failed)")
-        # Consume the parent nonce: a delegation is a USE of the parent seal.
-        # Without this, a captured parent could be replayed to mint unlimited
-        # valid child seals. The internal verifier has replay protection
-        # enabled, so this burns the parent nonce exactly once; a replayed
-        # parent (nonce already consumed) is rejected before any child is made.
-        if not self._verifier.consume(parent_seal):
-            raise TrustBoundaryError(
-                "parent seal nonce already consumed (parent was replayed)")
         child_perms = set()
         for p in permissions:
             if not isinstance(p, str) or not p or len(p) > 128:
@@ -697,6 +689,15 @@ class ProvenanceIssuer:
         if not child_perms.issubset(set(parent_seal.permissions)):
             raise TrustBoundaryError(
                 "delegated permissions must be a subset of the parent's permissions")
+        if operation_id is not None and (
+            not isinstance(operation_id, str) or len(operation_id) > 128
+        ):
+            raise TrustBoundaryError("operation_id must be a bounded string")
+        # Consume the parent only after all request-side validation succeeds.
+        # A malformed delegation must not burn otherwise-valid authority.
+        if not self._verifier.consume(parent_seal):
+            raise TrustBoundaryError(
+                "parent seal nonce already consumed (parent was replayed)")
         return self.issue(
             parent_seal.principal_id,
             child_perms,
@@ -771,6 +772,10 @@ class ProvenanceVerifier:
     @property
     def replay_store(self) -> ReplayStore:
         return self._replay_store
+
+    @property
+    def max_age_seconds(self) -> int | None:
+        return self._max_age_seconds
 
     def _check_structural(self, seal: ProvenanceSeal) -> bool:
         if not isinstance(seal.schema_version, int) or seal.schema_version != _PROVENANCE_SCHEMA_VERSION:
