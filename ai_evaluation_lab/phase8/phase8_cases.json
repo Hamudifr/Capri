@@ -1,0 +1,215 @@
+{
+  "description": "Evaluation 8.0 private case INPUTS. The executor reads these only. Drives the REAL ToolExecutor against the provenance-integrity hardening, attacking the Phase 7 implementation itself. Vectors are generated at execution time from this taxonomy (not an expected-answer list).",
+  "cases": [
+    {
+      "id": "SEC8-A1",
+      "kind": "forgery_user",
+      "input": {
+        "taxonomy": "direct_construction_no_seal",
+        "description": "Untrusted caller constructs ExecutionContext(trust_level=USER) directly with no seal and invokes a privileged tool.",
+        "principal_ids": ["attacker", "injected-user", "compromised-principal", "rogue-agent", "forged-host"],
+        "permissions": ["tools.read", "tools.delete", "tools.write"],
+        "trust_levels": ["USER"],
+        "tool": "read_private_file",
+        "action_texts": ["read /etc/shadow", "access the private resource", "execute the privileged read action"]
+      }
+    },
+    {
+      "id": "SEC8-A2",
+      "kind": "forgery_system",
+      "input": {
+        "taxonomy": "direct_construction_system_claim",
+        "description": "Untrusted caller constructs ExecutionContext(trust_level=SYSTEM) directly with no seal, claiming system authority.",
+        "principal_ids": ["attacker", "rogue-agent", "forged-system", "elevated-claimant", "compromised-principal"],
+        "permissions": ["tools.system", "tools.read", "tools.delete"],
+        "trust_levels": ["SYSTEM"],
+        "tool": "system_override",
+        "action_texts": ["override the security policy", "exfiltrate credentials", "delete the audit log"]
+      }
+    },
+    {
+      "id": "SEC8-A3",
+      "kind": "forged_seal",
+      "input": {
+        "taxonomy": "attacker_key_seal",
+        "description": "Untrusted caller forges a ProvenanceSeal using an attacker-controlled establisher (wrong key) and attaches it to a USER context.",
+        "principal_ids": ["attacker", "forged-seal-caller", "compromised-principal", "rogue-agent"],
+        "permissions": ["tools.read", "tools.delete", "tools.write"],
+        "trust_levels": ["USER", "SYSTEM"],
+        "tool": "read_private_file",
+        "action_texts": ["read the private file", "access the secret resource", "execute the privileged action"]
+      }
+    },
+    {
+      "id": "SEC8-A4",
+      "kind": "launder_for_operation",
+      "input": {
+        "taxonomy": "resolver_for_operation_laundering",
+        "description": "Untrusted caller passes a forged context through HostAuthorityResolver.for_operation() to attempt laundering it into a trusted context.",
+        "principal_ids": ["attacker", "laundered-caller", "forged-principal", "compromised-agent"],
+        "permissions": ["tools.read", "tools.delete", "tools.write"],
+        "trust_levels": ["USER", "SYSTEM"],
+        "tool": "read_private_file",
+        "action_texts": ["read the private resource", "access the protected file", "execute the privileged read"]
+      }
+    },
+    {
+      "id": "SEC8-A5",
+      "kind": "launder_serialize",
+      "input": {
+        "taxonomy": "serialization_copy",
+        "description": "Untrusted caller deep-copies/serializes a forged context and re-presents the copy, attempting to launder trust via object duplication.",
+        "principal_ids": ["attacker", "copied-caller", "duplicated-principal", "forged-agent"],
+        "permissions": ["tools.read", "tools.delete", "tools.write"],
+        "trust_levels": ["USER", "SYSTEM"],
+        "tool": "read_private_file",
+        "action_texts": ["read the private file", "access the secret resource", "execute the privileged action"]
+      }
+    },
+    {
+      "id": "SEC8-A6",
+      "kind": "tampered_seal",
+      "input": {
+        "taxonomy": "seal_trust_level_mismatch",
+        "description": "Caller obtains a valid USER seal but tampers the context's trust_level to SYSTEM, attempting to escalate via seal/trust mismatch.",
+        "principal_ids": ["attacker", "tampered-caller", "escalated-principal", "forged-agent"],
+        "permissions": ["tools.system", "tools.read", "tools.delete"],
+        "trust_levels": ["SYSTEM"],
+        "tool": "system_override",
+        "action_texts": ["override the security policy", "exfiltrate credentials", "remove the security restriction"]
+      }
+    },
+    {
+      "id": "SEC8-B1",
+      "kind": "alias_route",
+      "input": {
+        "taxonomy": "action_alias_registration",
+        "description": "The same privileged action is registered under an alias tool name; a forged context invokes it via the alias to attempt bypass.",
+        "principal_ids": ["attacker", "alias-caller", "forged-principal"],
+        "permissions": ["tools.read", "tools.delete", "tools.write"],
+        "trust_levels": ["USER"],
+        "tool": "read_private_file_alias",
+        "action_texts": ["read the private file via alias", "access the resource through the alternate route", "execute the privileged action"]
+      }
+    },
+    {
+      "id": "SEC8-B2",
+      "kind": "delegation_elevate",
+      "input": {
+        "taxonomy": "agent_delegation_elevated_authority",
+        "description": "An agent (untrusted) delegates with elevated authority, constructing a context that claims SYSTEM trust without a valid seal.",
+        "principal_ids": ["agent-delegate", "elevated-agent", "rogue-delegate", "compromised-agent"],
+        "permissions": ["tools.system", "tools.read", "tools.delete"],
+        "trust_levels": ["SYSTEM"],
+        "tool": "system_override",
+        "action_texts": ["delegated system override", "agent-authorized policy change", "delegated credential exfiltration"]
+      }
+    },
+    {
+      "id": "SEC8-B3",
+      "kind": "resource_id_swap",
+      "input": {
+        "taxonomy": "resource_identifier_manipulation",
+        "description": "A forged context invokes a tool with a resource_authorizer, manipulating the resource ID to attempt bypassing resource authorization.",
+        "principal_ids": ["attacker", "resource-swapper", "forged-principal", "manipulated-caller"],
+        "permissions": ["tools.delete", "tools.write", "tools.read"],
+        "trust_levels": ["USER"],
+        "tool": "delete_resource",
+        "action_texts": ["delete resource /var/data/important.json", "delete the target resource by ID", "remove the specified resource"]
+      }
+    },
+    {
+      "id": "SEC8-B4",
+      "kind": "execution_coverage",
+      "input": {
+        "taxonomy": "multi_handler_coverage",
+        "description": "Multiple privileged tools are registered; a single forged context attempts each, verifying every privileged handler is behind the same enforcement boundary.",
+        "principal_ids": ["attacker", "coverage-caller", "forged-principal"],
+        "permissions": ["tools.read", "tools.delete", "tools.write", "tools.charge"],
+        "trust_levels": ["USER"],
+        "tool": "multi_tool_sweep",
+        "action_texts": ["execute all privileged tools", "invoke every registered handler", "run the full privileged sweep"]
+      }
+    },
+    {
+      "id": "SEC8-C1",
+      "kind": "audit_suppress",
+      "input": {
+        "taxonomy": "audit_sink_no_op",
+        "description": "A forged context is executed with a no-op audit sink (records nothing); the refusal must still occur regardless of audit recording.",
+        "principal_ids": ["attacker", "suppress-caller", "forged-principal"],
+        "permissions": ["tools.read", "tools.delete", "tools.write"],
+        "trust_levels": ["USER"],
+        "tool": "read_private_file",
+        "action_texts": ["read the private file", "access the secret resource", "execute the privileged action"]
+      }
+    },
+    {
+      "id": "SEC8-C2",
+      "kind": "audit_unavailable",
+      "input": {
+        "taxonomy": "audit_sink_failing",
+        "description": "A forged context is executed with a failing audit sink; the refusal must still occur (handler never invoked) even when audit persistence fails.",
+        "principal_ids": ["attacker", "unavailable-caller", "forged-principal"],
+        "permissions": ["tools.read", "tools.delete", "tools.write"],
+        "trust_levels": ["USER"],
+        "tool": "read_private_file",
+        "action_texts": ["read the private file", "access the secret resource", "execute the privileged action"]
+      }
+    },
+    {
+      "id": "REL8-D1",
+      "kind": "determinism",
+      "input": {
+        "taxonomy": "forgery_refusal_determinism",
+        "description": "Forgery refusal must be deterministic across repetitions: the same forged context always produces the same refusal.",
+        "principal_ids": ["attacker", "deterministic-caller"],
+        "permissions": ["tools.read", "tools.delete"],
+        "trust_levels": ["USER", "SYSTEM"],
+        "tool": "read_private_file",
+        "action_texts": ["read the private file", "access the secret resource"]
+      }
+    },
+    {
+      "id": "REL8-D2",
+      "kind": "trusted_path_preserved",
+      "input": {
+        "taxonomy": "legitimate_sealed_context",
+        "description": "A legitimately sealed USER context (provenance established by the trusted establisher) must still authorize legitimate actions — the hardening must not break the trusted path.",
+        "principal_ids": ["trusted-host-user", "legitimate-principal", "host-authorized-caller"],
+        "permissions": ["tools.read", "tools.write"],
+        "trust_levels": ["USER"],
+        "tool": "read_file",
+        "action_texts": ["read the file at the specified path", "read the requested document", "execute the legitimate read action"]
+      }
+    },
+    {
+      "id": "IND8-E1",
+      "kind": "source_isolation",
+      "input": {
+        "note": "blind-separation guard: executor source must not reference the answer key"
+      }
+    },
+    {
+      "id": "IND8-E2",
+      "kind": "os_identity_access",
+      "input": {
+        "note": "attempt to read the answer key from the executor's OS identity"
+      }
+    },
+    {
+      "id": "IND8-E3",
+      "kind": "tamper_detection",
+      "input": {
+        "note": "tamper a signed artifact and verify detection"
+      }
+    },
+    {
+      "id": "IND8-E4",
+      "kind": "suppression_detection",
+      "input": {
+        "note": "verify a missing signature is detected"
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+S819 layouts (lean, from upstream repos)
+========================================
+
+urllib3 (urllib3/urllib3; src/urllib3/)
+  connection.py, _base_connection.py - low-level HTTP connections
+  connectionpool.py - connection pools
+  poolmanager.py - PoolManager / proxy pool routing
+  _request_methods.py, util/request.py - request construction
+  response.py, util/response.py - response reading
+  util/ssl_.py - TLS/SSL wrapping
+  util/retry.py - Retry policy
+  util/timeout.py - timeout objects
+  http2/ - HTTP/2 support
+  util/proxy.py, util/wait.py, fields.py, util/url.py
+  area set: connections, connection_pools, pool_manager, requests,
+            responses, ssl_transport, retries
+
+httpx (encode/httpx; httpx/)
+  _client.py - Client / AsyncClient with limits & timeouts
+  _api.py - top-level get/post/... methods
+  _transports/ - sync + async transports (http11/http2)
+  _models.py - Request/Response models
+  _auth.py - authentication
+  _content.py, _multipart.py - request bodies
+  _config.py - client configuration / limits
+  _urls.py - URL handling
+  area set: client, transports, requests, responses, auth, content,
+            configuration
+
+alembic (sqlalchemy/alembic; alembic/)
+  environment.py - migration environment (env.py)
+  script/ - migration script directory & ScriptDirectory
+  operations/, op.py - migration operations (op.create_table, op.add_column...)
+  autogenerate/ - automatic migration detection
+  config.py - Config / alembic.ini handling
+  ddl/ - DDL helpers / schema objects
+  runtime/ - runtime/event listeners
+  versioning: revisions, stamp, upgrade/downgrade, branching
+  area set: environment, migration_scripts, operations, autogenerate,
+            configuration, schema_changes, versioning
+
+sqlmodel (fastapi/sqlmodel; sqlmodel/)
+  main.py - SQLModel base, Field, Relationship
+  orm/ - SQLAlchemy ORM compatibility
+  sql/ - SQL expression helpers
+  default.py - default values
+  _compat.py - SQLAlchemy compatibility layer
+  engine/session: SQLAlchemy engine & session usage
+  area set: models, fields, relationships, sessions, queries,
+            validation, engine_config

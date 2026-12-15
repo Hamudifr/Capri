@@ -1,0 +1,534 @@
+<!-- SPDX-License-Identifier: Apache-2.0 AND CC-BY-4.0 -->
+<!-- Copyright (c) 2026 NVIDIA Corporation. All rights reserved. -->
+
+# NVIDIA Agent Skills and Plugins
+
+**Official, NVIDIA-verified Agent Skills & Plugins for Claude Code, Codex, and other coding agents.**
+
+[![NVIDIA](https://img.shields.io/badge/NVIDIA-Verified-76B900?style=flat&logo=nvidia&logoColor=white)](https://nvidia.com)
+[![Agent Skills Spec](https://img.shields.io/badge/Agent%20Skills-Specification-blue)](https://agentskills.io)
+[![Agent Plugins Spec](https://img.shields.io/badge/Agent%20Plugins-Specification-blue)](https://agent-plugins.org)
+[![Claude Code Plugins](https://img.shields.io/badge/Claude%20Code-Plugins-D97757)](https://code.claude.com/docs/en/plugins-reference)
+[![License](https://img.shields.io/badge/License-Apache%202.0%20%2B%20CC--BY--4.0-green.svg)](#license)
+
+> 📖 **Docs:** [docs.nvidia.com/skills](https://docs.nvidia.com/skills) &nbsp;·&nbsp;
+> 📺 **Livestream:** [From Vulnerable to Verified](https://www.youtube.com/watch?v=sVpKonYJ4D4&list=PL5B692fm6--vEL0FwctKghCpyEnBGAQJA&index=1) &nbsp;·&nbsp;
+> 📝 **Blog:** [NVIDIA Verified Agent Skills: Capability Governance for AI Agents](https://developer.nvidia.com/blog/nvidia-verified-agent-skills-provide-capability-governance-for-ai-agents/)
+
+---
+
+Skills are portable instruction sets that teach AI agents how to use NVIDIA software optimally: Physical AI and robotics workflows, simulation, CUDA-X libraries, RAG and AI Blueprints, and platform tools. Plugins bundle a product's skills, plus a local MCP server where the product needs one, into a single install for Claude Code, Codex, Cursor, and other agents.
+
+This repository is a catalog of both. Skills are maintained in their respective product repos and mirrored here daily through an automated sync pipeline. Plugins are maintained by product teams in their own repos, mirrored here through a matching plugin sync, and published to build.nvidia.com and the major agent marketplaces. Every skill and every NVIDIA Verified Plugin is signed, scanned, and evaluated before it ships. New skills and plugins are added continuously, so check back for updates. We are building this infrastructure in the open, and contributions are welcome. See the [Roadmap](#roadmap) for what is planned next.
+
+---
+
+## Quickstart
+
+Install individual **skills** with the [`skills` CLI](https://github.com/vercel-labs/skills), or install a whole product toolset as an NVIDIA Verified **plugin**:
+
+<!-- TODO: run a real install test of every plugin command, and confirm the OpenClaw and Hermes skill paths, before merge. -->
+
+| Agent | Skills | Plugins |
+|-------|--------|---------|
+| **Claude Code** | `npx skills add nvidia/skills --agent claude-code` | `/plugin marketplace add NVIDIA/skills`<br>`/plugin install <plugin>@nvidia-official` |
+| **Codex** | `npx skills add nvidia/skills --agent codex` | `codex plugin marketplace add NVIDIA/skills`<br>`codex plugin add <plugin>@nvidia-official` |
+| **Cursor** | `npx skills add nvidia/skills --agent cursor` | [Cursor Marketplace](https://cursor.com/marketplace), or add the `NVIDIA/skills` marketplace |
+| **OpenClaw** | [ClawHub](https://clawhub.ai) | [ClawHub](https://clawhub.ai) |
+| **Hermes** | Hermes Hub | [Hermes plugin marketplace](https://hermes-agent.nousresearch.com/docs/plugins) |
+| **Other agents** (Kiro, Snowflake CoCo, …) | `npx skills add nvidia/skills --agent <agent>` | — |
+
+- **Skills:** the CLI prompts you to choose skills and an install destination; you do not need to clone this repo. Browse the [Skill Catalog](#skill-catalog).
+- **Plugins:** replace `<plugin>` with a name from the **Plugin** column of the [Plugin Catalog](#plugin-catalog). Verified Plugins are also listed in the Anthropic, Codex, and Cursor plugin directories.
+- **Not sure what you need?** Start with the NVIDIA Skill Finder skill, which searches this catalog and installs the right skills for your use case: `npx skills add nvidia/skills --skill nvidia-skill-finder --yes`. As a plugin, install `nvidia-skills`, which also recommends Verified Plugins first.
+
+> **Requires a current `skills` CLI (v1.5.16 or newer).** Installing via `npx skills@latest add nvidia/skills` always uses the latest. On older CLIs (v1.5.15 and earlier), skills may install but not appear in Claude Code — see [Troubleshooting](docs/advanced-install.mdx#troubleshooting).
+
+A skill is available the next time your agent loads skills and encounters a relevant task. For example, ask your agent to "solve a linear programming problem with cuOpt" and the skill guides it through the cuOpt Python API. In Claude Code, run `/reload-skills` to load newly installed skills in your current session.
+
+### Install One Skill Without Prompts
+
+Use this when you already know the skill name and want to skip prompts.
+
+```bash
+npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --yes
+```
+
+Replace `cuopt-numerical-optimization-api` with any skill name from the [Skill Catalog](#skill-catalog).
+
+### Install for a Specific Agent
+
+Use `--agent` to target a specific AI coding agent. Initially, we'll support common client targets, expanding the list over time. For the full list of clients supported by the spec, see the [`skills` CLI Supported Agents table](https://github.com/vercel-labs/skills#supported-agents).
+
+**Claude Code**
+
+```bash
+npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent claude-code
+```
+
+**Codex**
+
+```bash
+npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent codex
+```
+
+**Snowflake CoCo**
+
+```bash
+npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent cortex
+```
+
+**Cursor**
+
+```bash
+npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent cursor
+```
+
+**Kiro**
+
+```bash
+npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent kiro-cli
+```
+
+Use `--agent` more than once to install the same skill into multiple agents.
+
+```bash
+npx skills add nvidia/skills \
+  --skill cuopt-numerical-optimization-api \
+  --agent claude-code \
+  --agent codex \
+  --agent cursor \
+  --agent kiro-cli
+```
+
+### Keep Skills Up to Date
+
+New skills land continuously, and existing ones are revised, renamed, or consolidated as the catalog evolves. Refresh what you have installed with:
+
+```bash
+npx skills update
+```
+
+Run it interactively and the CLI also flags skills that were removed or merged upstream (for example, when several skills are consolidated into one) and offers to remove the stale local copies. Use `npx skills list` to see what is installed and `npx skills check` to preview what is out of date first.
+
+### Browse the Catalog
+
+Use this when you want to see available NVIDIA skills before installing anything.
+
+```bash
+npx skills add nvidia/skills --list
+```
+
+For non-interactive installs, global installs, agent-specific installs, updates, removals, and fallback manual copying, see [Advanced installation](docs/advanced-install.mdx).
+
+---
+
+## Skill Catalog
+
+<!-- skills-table-start -->
+| Product | Description | Skills |
+|---------|-------------|--------|
+| **AISim** | Plan LLM inference serving offline with the AISim simulator, on CPU only — size how many GPUs of which type a request rate and latency SLA need, and rank serving configurations for a chosen GPU type and budget. | [`aisim-deployment-search`](skills/aisim-deployment-search), [`aisim-gpu-selection-and-sizing`](skills/aisim-gpu-selection-and-sizing) |
+| **ALCHEMI Toolkit** | GPU-accelerated atomistic simulation and machine-learned interatomic potential workflows, including batched relaxation, molecular dynamics, training and fine-tuning, and Zarr datasets. | [`nvalchemi-toolkit`](skills/nvalchemi-toolkit) |
+| **Auto Ontology** | Set up Auto Ontology, model and publish its semantic layer, and run validated text-to-SQL queries through it. | [`nvidia-ontology-setup`](skills/nvidia-ontology-setup), [`nvidia-ontology-management`](skills/nvidia-ontology-management), [`nvidia-ontology-query`](skills/nvidia-ontology-query) |
+| **BioNeMo Libraries** | Accelerate cheminformatics, genomic analysis, biomolecular structure prediction, molecular dynamics, and equivariant model development with NVIDIA GPU libraries and tools. | [`bioir-bench-perf-oss`](skills/bioir-bench-perf-oss), [`bioir-make-data-pipeline`](skills/bioir-make-data-pipeline), [`bioir-model-onboard`](skills/bioir-model-onboard), [`bionemo-cuequivariance`](skills/bionemo-cuequivariance), [`bionemo-cuequivariance-jax`](skills/bionemo-cuequivariance-jax), [`bionemo-cuequivariance-torch`](skills/bionemo-cuequivariance-torch), [`bionemo-cupotential-install`](skills/bionemo-cupotential-install), [`bionemo-cupotential-openmm`](skills/bionemo-cupotential-openmm), [`bionemo-cupotential-custom-potentials`](skills/bionemo-cupotential-custom-potentials), [`bionemo-cupotential-validate`](skills/bionemo-cupotential-validate), [`bionemo-cupotential-benchmark`](skills/bionemo-cupotential-benchmark), [`bionemo-nvmolkit-usage`](skills/bionemo-nvmolkit-usage), [`bionemo-parabricks`](skills/bionemo-parabricks), [`bionemo-genomics-workflow-acceleration`](skills/bionemo-genomics-workflow-acceleration) |
+| **BioNeMo NIMs** | Run and combine BioNeMo NIM microservices for biomolecular research and drug discovery through hosted APIs or local deployments. | [`bionemo-drug-discovery-pipeline`](skills/bionemo-drug-discovery-pipeline), [`bionemo-msa-structure-prediction-pipeline`](skills/bionemo-msa-structure-prediction-pipeline), [`bionemo-openfold2-nim`](skills/bionemo-openfold2-nim), [`bionemo-molmim-nim`](skills/bionemo-molmim-nim), [`bionemo-diffdock-nim`](skills/bionemo-diffdock-nim), [`bionemo-genmol-nim`](skills/bionemo-genmol-nim), [`bionemo-evo2-nim`](skills/bionemo-evo2-nim), [`bionemo-rfdiffusion-nim`](skills/bionemo-rfdiffusion-nim), [`bionemo-rfd4-proteina-nim`](skills/bionemo-rfd4-proteina-nim), [`bionemo-openfold3-nim`](skills/bionemo-openfold3-nim), [`bionemo-proteinmpnn-nim`](skills/bionemo-proteinmpnn-nim), [`bionemo-msa-search-nim`](skills/bionemo-msa-search-nim), [`bionemo-boltz2-nim`](skills/bionemo-boltz2-nim) |
+| **BioNeMo Open Models** | Apply BioNeMo open models to molecular property prediction and generative protein design. | [`bionemo-codonfm-setup`](skills/bionemo-codonfm-setup), [`bionemo-codonfm-embed`](skills/bionemo-codonfm-embed), [`bionemo-codonfm-score`](skills/bionemo-codonfm-score), [`bionemo-codonfm-finetune`](skills/bionemo-codonfm-finetune), [`bionemo-complexa-evaluate-pdbs`](skills/bionemo-complexa-evaluate-pdbs), [`bionemo-complexa-sweep`](skills/bionemo-complexa-sweep), [`bionemo-complexa-target`](skills/bionemo-complexa-target), [`bionemo-kermt-add-cmim-pretrain`](skills/bionemo-kermt-add-cmim-pretrain), [`bionemo-kermt-continue-pretrain`](skills/bionemo-kermt-continue-pretrain), [`bionemo-kermt-embed`](skills/bionemo-kermt-embed), [`bionemo-kermt-finetune`](skills/bionemo-kermt-finetune), [`bionemo-kermt-infer`](skills/bionemo-kermt-infer), [`bionemo-kermt-monitor`](skills/bionemo-kermt-monitor), [`bionemo-kermt-pretrain-scratch`](skills/bionemo-kermt-pretrain-scratch), [`bionemo-kermt-setup`](skills/bionemo-kermt-setup) |
+| **CCCL** | Official NVIDIA guidance for CUDA C++ with CCCL (Thrust, CUB, libcu++), including replacing hand-written kernels with CCCL algorithms, porting to CCCL 3.x / CUDA 13, performance, streams, and deterministic results. | [`cccl`](skills/cccl) |
+| **CDF AnomalyGen** | Run Cosmos Data Factory AnomalyGen workflows for fine-tuning, synthetic defect generation, evaluation, refinement, and pseudo-labeling. | [`cdf-anomalygen`](skills/cdf-anomalygen) |
+| **CDF Augmentation** | Author, validate, and run Cosmos Data Factory augmentation pipelines for image and video generation and transformation. | [`cdf-augmentation`](skills/cdf-augmentation) |
+| **CDF Auto-Labeling** | Build and run Cosmos Data Factory auto-labeling pipelines for video enhancement, tracking, captioning, and question generation. | [`cdf-auto-labeling`](skills/cdf-auto-labeling) |
+| **CDF Curation and Retrieval** | Author, validate, and run Cosmos Data Factory curation and retrieval pipelines. | [`cdf-curation-and-retrieval`](skills/cdf-curation-and-retrieval) |
+| **CDF Simulation** | Build and validate Cosmos Data Factory Simulation jobs and compiled payloads for PCB-AOI workflows. | [`cdf-simulation`](skills/cdf-simulation) |
+| **CompileIQ** | Compiler autotuning for CUDA C++, Triton, and Helion kernels; set up CompileIQ, apply Booster Packs, pick a search space, write the objective, run and debug the search, and validate the winning configuration. | [`compileiq-author-objective`](skills/compileiq-author-objective), [`compileiq-booster-pack`](skills/compileiq-booster-pack), [`compileiq-bootstrap`](skills/compileiq-bootstrap), [`compileiq-debug`](skills/compileiq-debug), [`compileiq-run-search`](skills/compileiq-run-search), [`compileiq-search-space`](skills/compileiq-search-space), [`compileiq-validate-result`](skills/compileiq-validate-result) |
+| **Cosmos Data Factory Orchestration** | Build, run and monitor Cosmos Data Factory pipelines for image and video generation and transformation. | [`cdf-orchestration-preflight`](skills/cdf-orchestration-preflight), [`cdf-orchestration-setup`](skills/cdf-orchestration-setup), [`cdf-orchestration-write-dag`](skills/cdf-orchestration-write-dag), [`cdf-autonomous-vehicle-dataset-generation`](skills/cdf-autonomous-vehicle-dataset-generation), [`cdf-defect-image-generation`](skills/cdf-defect-image-generation), [`cdf-event-video-generation`](skills/cdf-event-video-generation), [`cdf-image-attribute-augmentation`](skills/cdf-image-attribute-augmentation), [`cdf-video-data-augmentation`](skills/cdf-video-data-augmentation) |
+| **CUDA Python** | Official NVIDIA guidance for CUDA Python (cuda-core, cuda-bindings, cuda-pathfinder), including compiling and launching kernels from Python, porting from PyCUDA, interop with CuPy/PyTorch/Numba, and locating CUDA headers and libraries. | [`cuda-python`](skills/cuda-python) |
+| **CUDA-Q** | Use for CUDA-Q setup, simulation targets, QPU access, and @cudaq.kernel authoring guidance. | [`cudaq-guide`](skills/cudaq-guide), [`cudaq-importing`](skills/cudaq-importing) |
+| **CUDA-Q Algorithms** | Use CUDA-Q Algorithms contracts for state-preparation injection, QSP/QSVT, chemistry, dynamics, and primitives; excludes CUDA-Q setup and standalone kernels. | [`cudaq-algorithms`](skills/cudaq-algorithms) |
+| **cuDF** | Official NVIDIA-authored guidance for NVIDIA cuDF GPU DataFrames, pandas acceleration, dask-cuDF, ETL, joins, groupby, CSV/Parquet I/O, nullable semantics, and multi-GPU DataFrame workloads. | [`accelerated-computing-cudf`](skills/accelerated-computing-cudf), [`cudf-query-engine-builder`](skills/cudf-query-engine-builder) |
+| **cuDNN Frontend** | Install cuDNN and compile, serialize, and reload C++ execution plans. | [`cudnn-compile-and-serialize`](skills/cudnn-compile-and-serialize), [`cudnn-install`](skills/cudnn-install) |
+| **cuGraph** | Accelerate graph analytics with cuGraph and pylibcugraph, including multi-GPU and multi-node workflows. | [`accelerated-computing-cugraph`](skills/accelerated-computing-cugraph) |
+| **cuML** | Official NVIDIA-authored guidance for cuML GPU machine learning, scikit-learn acceleration with cuml.accel, API compatibility, multi-GPU process execution, and model export. | [`cuml`](skills/cuml) |
+| **cuOpt** | GPU-accelerated optimization — LP, MILP, QP, and VRP. | [`cuopt-multi-objective-exploration`](skills/cuopt-multi-objective-exploration), [`cuopt-mip-algorithm-discovery`](skills/cuopt-mip-algorithm-discovery) |
+| **CUTLASS** | Help developers migrate CuTe DSL code across releases using official deprecation guidance. | [`cute-dsl-deprecation-migration`](skills/cute-dsl-deprecation-migration) |
+| **DALI** | GPU-accelerated data loading and processing with NVIDIA DALI. | [`dali-dynamic-mode`](skills/dali-dynamic-mode) |
+| **DAQIRI** | Guide DAQIRI setup, configuration, troubleshooting, and first benchmarks. | [`daqiri-onboarding`](skills/daqiri-onboarding) |
+| **DeepStream** | Agentic skills for guided DeepStream development. | [`amc-run-rtsp-calibration`](skills/amc-run-rtsp-calibration), [`amc-run-sample-calibration`](skills/amc-run-sample-calibration), [`amc-run-video-calibration`](skills/amc-run-video-calibration), [`amc-setup-calibration-stack`](skills/amc-setup-calibration-stack), [`deepstream-dev`](skills/deepstream-dev), [`deepstream-generate-pipeline`](skills/deepstream-generate-pipeline), [`deepstream-import-vision-model`](skills/deepstream-import-vision-model), [`deepstream-profile-pipeline`](skills/deepstream-profile-pipeline), [`deepstream-run-mv3dt`](skills/deepstream-run-mv3dt), [`deepstream-sop`](skills/deepstream-sop), [`rtvi-cv-customize-model`](skills/rtvi-cv-customize-model), [`rtvi-cv-scaffold-vss-service`](skills/rtvi-cv-scaffold-vss-service), [`rtvi-vlm-customize-model`](skills/rtvi-vlm-customize-model) |
+| **DGX Spark Skills** | Agent guidance for DGX Spark and related GB10 system identification, troubleshooting, updates, playbooks, NVIDIA Sync, diagnostics, and support. | [`dgx-spark-skills`](skills/dgx-spark-skills) |
+| **Digital Health** | Agent skills for (1) the clinical ASR evaluation flywheel — term curation, synthetic clinical-speech benchmark generation, KER (Keyword Error Rate) scoring, and fine-tune guidance; (2) the ambient healthcare agent creation with Nemotron Voice Agent. | [`digital-health-clinical-asr-setup`](skills/digital-health-clinical-asr-setup), [`digital-health-clinical-asr-build`](skills/digital-health-clinical-asr-build), [`digital-health-clinical-asr-eval`](skills/digital-health-clinical-asr-eval), [`digital-health-clinical-asr-finetune`](skills/digital-health-clinical-asr-finetune), [`ambient-healthcare-agent-with-nemotron-voice-agent`](skills/ambient-healthcare-agent-with-nemotron-voice-agent) |
+| **DOCA** | Teach AI agents to use the NVIDIA DOCA SDK on BlueField DPUs and ConnectX NICs — setup, libraries, services, tools, deployment, and debugging. | [`doca-bare-metal-deployment`](skills/doca-bare-metal-deployment), [`doca-bf3-deployment`](skills/doca-bf3-deployment), [`doca-bf4-deployment`](skills/doca-bf4-deployment), [`doca-container-deployment`](skills/doca-container-deployment), [`doca-debug`](skills/doca-debug), [`doca-hardware-safety`](skills/doca-hardware-safety), [`doca-programming-guide`](skills/doca-programming-guide), [`doca-public-knowledge-map`](skills/doca-public-knowledge-map), [`doca-setup`](skills/doca-setup), [`doca-structured-tools-contract`](skills/doca-structured-tools-contract), [`doca-upgrade`](skills/doca-upgrade), [`doca-version`](skills/doca-version), [`doca-aes-gcm`](skills/doca-aes-gcm), [`doca-argp`](skills/doca-argp), [`doca-comch`](skills/doca-comch), [`doca-common`](skills/doca-common), [`doca-compress`](skills/doca-compress), [`doca-devemu`](skills/doca-devemu), [`doca-dma`](skills/doca-dma), [`doca-dpa`](skills/doca-dpa), [`doca-dpdk-bridge`](skills/doca-dpdk-bridge), [`doca-erasure-coding`](skills/doca-erasure-coding), [`doca-eth`](skills/doca-eth), [`doca-flow`](skills/doca-flow), [`doca-gpunetio`](skills/doca-gpunetio), [`doca-mgmt`](skills/doca-mgmt), [`doca-pcc`](skills/doca-pcc), [`doca-rdma`](skills/doca-rdma), [`doca-rmax`](skills/doca-rmax), [`doca-sha`](skills/doca-sha), [`doca-sta`](skills/doca-sta), [`doca-telemetry`](skills/doca-telemetry), [`doca-telemetry-exporter`](skills/doca-telemetry-exporter), [`doca-urom`](skills/doca-urom), [`doca-verbs`](skills/doca-verbs), [`doca-argus`](skills/doca-argus), [`doca-dms`](skills/doca-dms), [`doca-dts`](skills/doca-dts), [`doca-firefly`](skills/doca-firefly), [`doca-urom-svc`](skills/doca-urom-svc), [`doca-bench`](skills/doca-bench), [`doca-caps`](skills/doca-caps), [`doca-comm-channel-admin`](skills/doca-comm-channel-admin), [`doca-flow-tune`](skills/doca-flow-tune), [`doca-ngauge`](skills/doca-ngauge), [`doca-pcc-counters`](skills/doca-pcc-counters), [`doca-perftest`](skills/doca-perftest), [`doca-pipeline-language-developer-tools`](skills/doca-pipeline-language-developer-tools), [`doca-sha-offload-engine`](skills/doca-sha-offload-engine), [`doca-socket-relay`](skills/doca-socket-relay), [`doca-spcx-cc`](skills/doca-spcx-cc), [`doca-telemetry-traceback-application`](skills/doca-telemetry-traceback-application), [`doca-telemetry-utils`](skills/doca-telemetry-utils) |
+| **Dynamo** | NVIDIA Dynamo deployment bring-up on Kubernetes — pick and deploy recipes, start router modes, validate disagg NIXL/UCX/NCCL interconnect, and triage day-2 failures. | [`dynamo-interconnect-check`](skills/dynamo-interconnect-check), [`dynamo-recipe-runner`](skills/dynamo-recipe-runner), [`dynamo-router-starter`](skills/dynamo-router-starter), [`dynamo-troubleshoot`](skills/dynamo-troubleshoot) |
+| **Earth2Studio** | Open-source deep-learning framework for exploring, building and deploying AI weather/climate workflows. | [`earth2studio-create-datasource`](skills/earth2studio-create-datasource), [`earth2studio-create-diagnostic`](skills/earth2studio-create-diagnostic), [`earth2studio-create-prognostic`](skills/earth2studio-create-prognostic), [`earth2studio-data-fetch`](skills/earth2studio-data-fetch), [`earth2studio-deterministic-forecast`](skills/earth2studio-deterministic-forecast), [`earth2studio-discover`](skills/earth2studio-discover), [`earth2studio-install`](skills/earth2studio-install) |
+| **ETHOS.md** | Capture an AI agent's purpose, boundaries, and success criteria in a portable ethos.md that developers, reviewers, and evaluators share. | [`ethos-orchestrate`](skills/ethos-orchestrate), [`ethos-explore`](skills/ethos-explore), [`ethos-write`](skills/ethos-write) |
+| **FastGen** | Set up FastGen, prepare datasets, run inference and diffusion distillation, and extend networks, modalities, and methods. | [`fastgen-add-method`](skills/fastgen-add-method), [`fastgen-add-modality`](skills/fastgen-add-modality), [`fastgen-add-network`](skills/fastgen-add-network), [`fastgen-configure`](skills/fastgen-configure), [`fastgen-dataset`](skills/fastgen-dataset), [`fastgen-develop`](skills/fastgen-develop), [`fastgen-inference`](skills/fastgen-inference), [`fastgen-runtime`](skills/fastgen-runtime), [`fastgen-setup`](skills/fastgen-setup), [`fastgen-train`](skills/fastgen-train), [`fastgen-validate`](skills/fastgen-validate) |
+| **FoundationPose Perception Pipeline** | Set up the FoundationPose perception stack, adapt BOP datasets, and run or evaluate pose inference with TAO Deploy depth. | [`foundationpose-setup`](skills/foundationpose-setup), [`foundationpose-pipeline`](skills/foundationpose-pipeline) |
+| **G-Assist** | Check or change a machine's NVIDIA display and GPU settings such as resolution, refresh rate, V-Sync, G-SYNC, brightness, color, and GPU performance, via the G-Assist MCP server. | [`g-assist-mcp-skill`](skills/g-assist-mcp-skill) |
+| **HoloHub** | Build, run, debug, benchmark, and develop Holoscan applications and Holoscan Modules with validated lifecycle workflows. | [`holoscan-app-debug-build-run`](skills/holoscan-app-debug-build-run), [`holoscan-module-lifecycle`](skills/holoscan-module-lifecycle) |
+| **Holoscan SDK** | Install and set up the Holoscan SDK on any platform (container, Debian, Python, Conda, or source). | [`holoscan-install-debian`](skills/holoscan-install-debian), [`holoscan-install-source`](skills/holoscan-install-source), [`holoscan-install-wheel`](skills/holoscan-install-wheel), [`holoscan-install-conda`](skills/holoscan-install-conda), [`holoscan-install-container`](skills/holoscan-install-container), [`holoscan-setup`](skills/holoscan-setup) |
+| **Holoscan Sensor Bridge** | Agent-ready skills for Holoscan Sensor Bridge devkit workflows, including demo environment bring-up, FPGA flashing for Lattice and VB1940 hardware, example application execution, QA test-plan automation, and support for configuring and using the Holoscan Sensor Bridge FPGA intellectual property (IP) core. | [`hsb-setup`](skills/hsb-setup), [`hsb-flash`](skills/hsb-flash), [`hsb-app`](skills/hsb-app), [`hsb-test`](skills/hsb-test), [`hsb-ip-def`](skills/hsb-ip-def), [`hsb-ip-packetizer`](skills/hsb-ip-packetizer), [`hsb-ip-create-top`](skills/hsb-ip-create-top) |
+| **Isaac for Healthcare Workflows** | Agent-ready skills for Isaac for Healthcare agentic and catheter-navigation workflows, covering task authoring, data pipelines, policy training and validation, CT-derived digital twins, DRR rendering, and interactive catheter simulation. | [`i4h-workflow`](skills/i4h-workflow), [`i4h-workflow-setup`](skills/i4h-workflow-setup), [`i4h-workflow-create`](skills/i4h-workflow-create), [`i4h-workflow-scene-edit`](skills/i4h-workflow-scene-edit), [`i4h-workflow-dataset-teleop`](skills/i4h-workflow-dataset-teleop), [`i4h-workflow-dataset-replay`](skills/i4h-workflow-dataset-replay), [`i4h-workflow-dataset-mimic`](skills/i4h-workflow-dataset-mimic), [`i4h-workflow-dataset-annotate`](skills/i4h-workflow-dataset-annotate), [`i4h-workflow-dataset-convert`](skills/i4h-workflow-dataset-convert), [`i4h-workflow-finetune`](skills/i4h-workflow-finetune), [`i4h-workflow-train-rl`](skills/i4h-workflow-train-rl), [`i4h-workflow-validate`](skills/i4h-workflow-validate), [`i4h-workflow-e2e`](skills/i4h-workflow-e2e), [`i4h-lerobot-viz`](skills/i4h-lerobot-viz) |
+| **Ising** | Connect to the NVIDIA Ising Calibration model through the hosted API or a self-hosted NIM, with credential setup and connectivity checks. | [`ising-calibration-setup`](skills/ising-calibration-setup) |
+| **Jetson BSP** | Agentic skills for setting up and customizing an NVIDIA Jetson Linux Board Support Package (BSP) — pick a target, prepare image and sources, customize IO (camera, PCIe, USB, pinmux, clocks, and more), then promote, flash, and validate. | [`jetson-build-source`](skills/jetson-build-source), [`jetson-customize-camera`](skills/jetson-customize-camera), [`jetson-customize-clocks`](skills/jetson-customize-clocks), [`jetson-customize-fan`](skills/jetson-customize-fan), [`jetson-customize-mgbe`](skills/jetson-customize-mgbe), [`jetson-customize-nvpmodel`](skills/jetson-customize-nvpmodel), [`jetson-customize-pcie`](skills/jetson-customize-pcie), [`jetson-customize-pinmux`](skills/jetson-customize-pinmux), [`jetson-customize-uphy`](skills/jetson-customize-uphy), [`jetson-customize-usb`](skills/jetson-customize-usb), [`jetson-derive-carrier`](skills/jetson-derive-carrier), [`jetson-download-bsp`](skills/jetson-download-bsp), [`jetson-flash-image`](skills/jetson-flash-image), [`jetson-generate-kb`](skills/jetson-generate-kb), [`jetson-init-image`](skills/jetson-init-image), [`jetson-init-source`](skills/jetson-init-source), [`jetson-init-target`](skills/jetson-init-target), [`jetson-link-docs`](skills/jetson-link-docs), [`jetson-optimize-memory`](skills/jetson-optimize-memory), [`jetson-print-bsp-info`](skills/jetson-print-bsp-info), [`jetson-promote-image`](skills/jetson-promote-image), [`jetson-quick-start`](skills/jetson-quick-start), [`jetson-set-target`](skills/jetson-set-target), [`jetson-validate-image`](skills/jetson-validate-image) |
+| **Jetson Device** | Device-side agent skills for working with a live NVIDIA Jetson after boot — diagnostics, memory auditing, headless setup, inference memory tuning, LLM serving and benchmarking, packaging guidance, and speculative decoding. | [`jetson-diagnostic`](skills/jetson-diagnostic), [`jetson-headless-mode`](skills/jetson-headless-mode), [`jetson-inference-mem-tune`](skills/jetson-inference-mem-tune), [`jetson-llm-benchmark`](skills/jetson-llm-benchmark), [`jetson-llm-serve`](skills/jetson-llm-serve), [`jetson-memory-audit`](skills/jetson-memory-audit), [`jetson-package`](skills/jetson-package), [`jetson-print-device-info`](skills/jetson-print-device-info), [`jetson-speculative-decoding`](skills/jetson-speculative-decoding), [`jetson-video-benchmark`](skills/jetson-video-benchmark), [`jetson-video-capability`](skills/jetson-video-capability), [`jetson-video-pipeline`](skills/jetson-video-pipeline), [`jetson-video-recipe`](skills/jetson-video-recipe), [`jetson-video-setup`](skills/jetson-video-setup) |
+| **Kumo Engine** | Build, train and run inference with Kumo relational models from a coding agent. | [`kumo-data-science`](skills/kumo-data-science), [`kumoai-reference`](skills/kumoai-reference), [`kumo-model-tuning`](skills/kumo-model-tuning), [`kumo-model-persistence`](skills/kumo-model-persistence), [`kumo-model-explanations`](skills/kumo-model-explanations), [`kumo-training-diagnostics`](skills/kumo-training-diagnostics), [`kumo-custom-populations`](skills/kumo-custom-populations), [`kumo-graph-visualization`](skills/kumo-graph-visualization) |
+| **Medical AI Skills** | Agent-ready medical AI skills built on MONAI for DICOM handling, NVIDIA-hosted medical imaging model workflows, segmentation, synthesis, and evidence-oriented evaluation. | [`dicom-metadata-extract`](skills/dicom-metadata-extract), [`dicom-series-preflight`](skills/dicom-series-preflight), [`dicom-series-to-volume`](skills/dicom-series-to-volume), [`medtech-model-evidence-export`](skills/medtech-model-evidence-export), [`nv-generate-ct-rflow`](skills/nv-generate-ct-rflow), [`nv-generate-mr`](skills/nv-generate-mr), [`nv-generate-mr-brain`](skills/nv-generate-mr-brain), [`nv-generate-mr-brain-finetune`](skills/nv-generate-mr-brain-finetune), [`nv-generate-vae-finetune`](skills/nv-generate-vae-finetune), [`nv-reason-ct`](skills/nv-reason-ct), [`nv-reason-cxr`](skills/nv-reason-cxr), [`nv-reason-pathwsi`](skills/nv-reason-pathwsi), [`nv-segment-ct`](skills/nv-segment-ct), [`nv-segment-ct-finetune`](skills/nv-segment-ct-finetune), [`nv-segment-ctmr`](skills/nv-segment-ctmr) |
+| **Megatron-Core** | Large-scale distributed training — model parallelism, pipeline parallelism, and mixed precision. | [`mcore-create-issue`](skills/mcore-create-issue), [`mcore-linting-and-formatting`](skills/mcore-linting-and-formatting), [`mcore-run-on-slurm`](skills/mcore-run-on-slurm), [`mcore-split-pr`](skills/mcore-split-pr), [`mcore-testing`](skills/mcore-testing) |
+| **Model Optimizer** | Search quantization recipes and coordinate Day-0 model release validation with NVIDIA Model Optimizer. | [`modelopt-quant-recipe-search`](skills/modelopt-quant-recipe-search), [`modelopt-day0-release`](skills/modelopt-day0-release) |
+| **NCCL** | Build NCCL and its examples, consult version-matched documentation, and learn GPU communication through guided tutorials. | [`nccl-build`](skills/nccl-build), [`nccl-docs`](skills/nccl-docs), [`nccl-tutorial`](skills/nccl-tutorial) |
+| **NeMo AutoModel** | NeMo AutoModel - PyTorch-native distributed training for LLMs/VLMs with Hugging Face support, recipes, launchers, and validation workflows. | [`nemo-automodel-distributed-training`](skills/nemo-automodel-distributed-training), [`nemo-automodel-launcher-config`](skills/nemo-automodel-launcher-config), [`nemo-automodel-model-onboarding`](skills/nemo-automodel-model-onboarding), [`nemo-automodel-recipe-development`](skills/nemo-automodel-recipe-development) |
+| **NeMo Data Designer** | Build declarative synthetic dataset generation pipelines with NeMo Data Designer. | [`data-designer`](skills/data-designer) |
+| **NeMo Fabric** | Portable skills for integrating applications with NeMo Fabric through its public SDK and building compatible third-party adapters. | [`nemo-fabric-integrate`](skills/nemo-fabric-integrate), [`nemo-fabric-build-adapter`](skills/nemo-fabric-build-adapter) |
+| **NeMo Gym** | Build RL training environments, evaluate models and agents in them, and profile per-task rewards to choose RL training tasks. | [`nemo-gym-reward-profiling`](skills/nemo-gym-reward-profiling), [`nemo-gym-run-and-babysit-eval`](skills/nemo-gym-run-and-babysit-eval), [`nemo-gym-analyzing-results`](skills/nemo-gym-analyzing-results) |
+| **NeMo MBridge** | NeMo MBridge - PyTorch-native bridge between Hugging Face and Megatron-Core for checkpoint conversion, training recipes, and NVIDIA GPU performance workflows. | [`nemo-mbridge-mlm-bridge-training`](skills/nemo-mbridge-mlm-bridge-training), [`nemo-mbridge-multi-node-slurm`](skills/nemo-mbridge-multi-node-slurm), [`nemo-mbridge-perf-activation-recompute`](skills/nemo-mbridge-perf-activation-recompute), [`nemo-mbridge-perf-cpu-offloading`](skills/nemo-mbridge-perf-cpu-offloading), [`nemo-mbridge-perf-cuda-graphs`](skills/nemo-mbridge-perf-cuda-graphs), [`nemo-mbridge-perf-expert-parallel-overlap`](skills/nemo-mbridge-perf-expert-parallel-overlap), [`nemo-mbridge-perf-hierarchical-context-parallel`](skills/nemo-mbridge-perf-hierarchical-context-parallel), [`nemo-mbridge-perf-megatron-fsdp`](skills/nemo-mbridge-perf-megatron-fsdp), [`nemo-mbridge-perf-memory-tuning`](skills/nemo-mbridge-perf-memory-tuning), [`nemo-mbridge-perf-moe-comm-overlap`](skills/nemo-mbridge-perf-moe-comm-overlap), [`nemo-mbridge-perf-moe-dispatcher-selection`](skills/nemo-mbridge-perf-moe-dispatcher-selection), [`nemo-mbridge-perf-moe-hardware-configs`](skills/nemo-mbridge-perf-moe-hardware-configs), [`nemo-mbridge-perf-moe-long-context`](skills/nemo-mbridge-perf-moe-long-context), [`nemo-mbridge-perf-moe-optimization-workflow`](skills/nemo-mbridge-perf-moe-optimization-workflow), [`nemo-mbridge-perf-moe-vlm-training`](skills/nemo-mbridge-perf-moe-vlm-training), [`nemo-mbridge-perf-parallelism-strategies`](skills/nemo-mbridge-perf-parallelism-strategies), [`nemo-mbridge-perf-sequence-packing`](skills/nemo-mbridge-perf-sequence-packing), [`nemo-mbridge-perf-tp-dp-comm-overlap`](skills/nemo-mbridge-perf-tp-dp-comm-overlap), [`nemo-mbridge-recipe-recommender`](skills/nemo-mbridge-recipe-recommender), [`nemo-mbridge-resiliency`](skills/nemo-mbridge-resiliency) |
+| **NeMo Relay** | Skills to help get started and use NeMo Relay - a runtime for instrumenting and controlling AI agents across harnesses, applications, and frameworks. | [`nemo-relay-install`](skills/nemo-relay-install), [`nemo-relay-get-started`](skills/nemo-relay-get-started), [`nemo-relay-instrument-calls`](skills/nemo-relay-instrument-calls), [`nemo-relay-instrument-context-isolation`](skills/nemo-relay-instrument-context-isolation), [`nemo-relay-instrument-typed-wrappers`](skills/nemo-relay-instrument-typed-wrappers), [`nemo-relay-plugin-adaptive-tuning`](skills/nemo-relay-plugin-adaptive-tuning), [`nemo-relay-plugin-build`](skills/nemo-relay-plugin-build), [`nemo-relay-plugin-observability`](skills/nemo-relay-plugin-observability), [`nemo-relay-migrate-from-flow`](skills/nemo-relay-migrate-from-flow), [`nemo-relay-debug-runtime-integration`](skills/nemo-relay-debug-runtime-integration) |
+| **NeMo Retriever** | NeMo Retriever - deploy NeMo Retriever Library locally, extract information from corpus of data, and answer questions against the corpus. | [`nemo-retriever`](skills/nemo-retriever), [`nemo-retriever-mcp`](skills/nemo-retriever-mcp) |
+| **NeMo-RL** | RLHF training on Ray — GRPO, DPO, and SFT for LLMs and VLMs with FSDP2 and Megatron-Core. | [`launch-nemo-rl`](skills/launch-nemo-rl), [`nemo-rl-auto-research`](skills/nemo-rl-auto-research), [`nemo-rl-brev-etiquette`](skills/nemo-rl-brev-etiquette), [`nemo-rl-docs`](skills/nemo-rl-docs), [`nemo-rl-session-memory`](skills/nemo-rl-session-memory) |
+| **NemoClaw** | Secure agent sandboxing — run OpenClaw inside NVIDIA OpenShell with managed inference, policy management, remote deployment, sandbox monitoring. | [`nemoclaw-user-guide`](skills/nemoclaw-user-guide) |
+| **Nemotron** | Author end-to-end model development, customization, evaluation, and deployment pipelines using the NVIDIA AI stack. | [`nemotron-customize`](skills/nemotron-customize), [`nemotron-retrieval-recipes`](skills/nemotron-retrieval-recipes), [`nemotron-policy-generator`](skills/nemotron-policy-generator) |
+| **Nemotron Speech** | Deploy and operate NVIDIA Nemotron Speech (Riva) NIMs — ASR, TTS, and NMT, cloud-hosted via build.nvidia.com or self-hosted on your own GPU. | [`nemotron-speech`](skills/nemotron-speech), [`nemotron-asr-finetune`](skills/nemotron-asr-finetune) |
+| **Nemotron Voice Agent** | Create or refine NVIDIA voice agents (Cascaded or Omni) with Pipecat or LiveKit — speech customization, model selection, cloud or local deployment, and iteration. | [`nemotron-voice-agent-builder`](skills/nemotron-voice-agent-builder) |
+| **Newton** | Agent skills for setting up, debugging, and optimizing Newton physics simulations using public documentation and packaged examples. | [`newton-usage`](skills/newton-usage), [`newton-performance`](skills/newton-performance) |
+| **NIM** | Select an NVIDIA NIM that fits your GPUs, deploy NIM LLMs with Docker, Helm or the NIM Operator, smoke-check which features work, tune runtime settings on measured evidence, and benchmark speed and accuracy. | [`nim-benchmark`](skills/nim-benchmark), [`nim-deploy`](skills/nim-deploy), [`nim-select`](skills/nim-select), [`nim-smoke-check`](skills/nim-smoke-check), [`nim-tune`](skills/nim-tune) |
+| **NIXL** | NVIDIA Inference Xfer Library (NIXL) — point-to-point data transfer for AI inference across GPU/CPU memory and storage: APIs, pluggable backends, builds, configuration, telemetry, troubleshooting, and benchmarks. | [`nixl-docs`](skills/nixl-docs), [`nixl-install`](skills/nixl-install) |
+| **Nsight** | Agent-facing assets for Nsight developer workflows, including skills that help agents work with NVIDIA developer tools. | [`compute-sanitizer-diagnose-cuda-bugs`](skills/compute-sanitizer-diagnose-cuda-bugs), [`nsight-port-cpu-to-gpu`](skills/nsight-port-cpu-to-gpu) |
+| **NVIDIA App** | NVIDIA App MCP: drivers, games, laptops, overlay. Check drivers, manage and optimize games, configure laptop features. | [`nvidia-app`](skills/nvidia-app) |
+| **NVIDIA Attestation SDK** | Installation, CoRIM attestation, and troubleshooting guidance for NVAT. | [`nvat-install-and-guide`](skills/nvat-install-and-guide), [`nvat-corim-attestation`](skills/nvat-corim-attestation), [`nvat-troubleshooting`](skills/nvat-troubleshooting) |
+| **NVIDIA Broadcast** | Control NVIDIA Broadcast through its MCP gateway: apply audio and video effects, process local media, select devices, and change camera resolution. | [`nvidia-broadcast`](skills/nvidia-broadcast) |
+| **NVIDIA FLARE** | Agent skills for converting training code to federated workflows, diagnosing jobs, collecting federated statistics, and running Auto-FL with NVIDIA FLARE. Install the complete NVIDIA FLARE skill set together so each workflow has its required shared references. | [`nvflare-autofl`](skills/nvflare-autofl), [`nvflare-autofl-report`](skills/nvflare-autofl-report), [`nvflare-convert-huggingface`](skills/nvflare-convert-huggingface), [`nvflare-convert-lightning`](skills/nvflare-convert-lightning), [`nvflare-convert-pytorch`](skills/nvflare-convert-pytorch), [`nvflare-diagnose-job`](skills/nvflare-diagnose-job), [`nvflare-fed-stats`](skills/nvflare-fed-stats), [`nvflare-orient`](skills/nvflare-orient), [`nvflare-shared`](skills/nvflare-shared) |
+| **NVSHMEM** | Install, build, run, tune, and debug the NVSHMEM library and applications. | [`nvshmem-install`](skills/nvshmem-install), [`nvshmem-get-started`](skills/nvshmem-get-started), [`nvshmem-docs`](skills/nvshmem-docs), [`nvshmem-troubleshoot-and-report-bugs`](skills/nvshmem-troubleshoot-and-report-bugs), [`nvshmem-tune-performance`](skills/nvshmem-tune-performance), [`nvshmem-enable-tma`](skills/nvshmem-enable-tma), [`nvshmem-configure-nic-pe-mapping`](skills/nvshmem-configure-nic-pe-mapping), [`nvshmem-select-remote-transport`](skills/nvshmem-select-remote-transport), [`nvshmem-collect-performance-data`](skills/nvshmem-collect-performance-data) |
+| **ovnewton** | Connect Newton physics to ovstage and Omniverse simulations. | [`ovnewton-usage`](skills/ovnewton-usage) |
+| **Physical AI** | Physical AI skills for simulation, synthetic data generation, training, validation and deployment and more. | [`isaac-humanoid-cloud-control`](skills/isaac-humanoid-cloud-control), [`isaac-cable-insertion-policy-deployment`](skills/isaac-cable-insertion-policy-deployment), [`isaac-cable-insertion-policy-training`](skills/isaac-cable-insertion-policy-training), [`isaac-mission-control-showcase`](skills/isaac-mission-control-showcase), [`omniverse-cad-to-simready`](skills/omniverse-cad-to-simready), [`omniverse-content-services`](skills/omniverse-content-services), [`omniverse-realtime-viewer`](skills/omniverse-realtime-viewer), [`omniverse-usd-performance-tuning`](skills/omniverse-usd-performance-tuning), [`physical-ai-infrastructure-setup-and-resilient-scaling`](skills/physical-ai-infrastructure-setup-and-resilient-scaling), [`physical-ai-neural-reconstruction`](skills/physical-ai-neural-reconstruction), [`physical-ai-defect-image-generation`](skills/physical-ai-defect-image-generation), [`physical-ai-video-data-augmentation`](skills/physical-ai-video-data-augmentation), [`physical-ai-physics-selection`](skills/physical-ai-physics-selection) |
+| **PhysicsNeMo** | NVIDIA PhysicsNeMo - Open-source deep-learning framework for building, training, and fine-tuning deep learning models using state-of-the-art Physics-ML methods. | [`physicsnemo-discover`](skills/physicsnemo-discover), [`physicsnemo-shard-tensor`](skills/physicsnemo-shard-tensor) |
+| **Portfolio Optimization** | GPU-accelerated Mean-CVaR portfolio optimization with NVIDIA cuOpt — CVaR optimization, efficient frontier, scenario generation, backtesting, and rebalancing. | [`portfolio-optimization`](skills/portfolio-optimization) |
+| **PVA SDK** | NVIDIA Programmable Vision Accelerator (PVA) SDK skills for environment setup, host readiness checks, operator specification, generation, build and test, and debugging. | [`pva-build-test`](skills/pva-build-test), [`pva-debug`](skills/pva-debug), [`pva-doctor`](skills/pva-doctor), [`pva-opgen`](skills/pva-opgen), [`pva-setup`](skills/pva-setup), [`pva-spec`](skills/pva-spec) |
+| **RAG Blueprint** | RAG pipeline — deploy, configure, troubleshoot, and manage retrieval augmented generation with Docker Compose or Helm. | [`rag-blueprint`](skills/rag-blueprint), [`rag-eval`](skills/rag-eval), [`rag-perf`](skills/rag-perf) |
+| **RTX Remix** | Mod and remaster classic games with RTX Remix: manage projects and USD layers, and replace textures and models through the Toolkit MCP server. | [`rtx-remix-modding`](skills/rtx-remix-modding) |
+| **Run:ai** | Diagnose failed Run:ai workloads, summarize workload and cluster health, audit GPU quota fairness, and find idle GPU capacity through the Run:ai MCP server. | [`runai-diagnose-failed-workload`](skills/runai-diagnose-failed-workload), [`runai-get-workload-health-summary`](skills/runai-get-workload-health-summary), [`runai-get-utilization-overview`](skills/runai-get-utilization-overview), [`runai-audit-assigned-quota`](skills/runai-audit-assigned-quota), [`runai-get-cluster-health-summary`](skills/runai-get-cluster-health-summary) |
+| **Sionna** | Agentic skills for Sionna setup and usage guidance. | [`sionna-install`](skills/sionna-install) |
+| **Sionna Bench** | Agentic skills for SionnaBench. | [`sionna-bench-paper2sionna`](skills/sionna-bench-paper2sionna) |
+| **Sionna RT** | Agentic skills for Sionna RT setup and usage guidance. | [`sionna-rt-install`](skills/sionna-rt-install) |
+| **Skill Card Generator** | Reads an agent skill's source files and produces a skill card plus a review table. Use when a skill directory exists and a governance card needs to be generated or updated. | [`skill-card-generator`](skills/skill-card-generator) |
+| **SkillEvaluator** | Run and interpret SkillEvaluator to validate, benchmark, and CI-gate agent skills. | [`skillevaluator`](skills/skillevaluator) |
+| **Structured Data Models** | Run and evaluate pretrained tabular foundation models for classification and regression in PyTorch. | [`sdm-tabular-prediction`](skills/sdm-tabular-prediction) |
+| **TAO Toolkit** | NVIDIA TAO Toolkit - fine-tune and optimize 100+ pretrained vision AI models with your own data using low-code microservices, then export production-ready models for edge or cloud deployment. | [`tao-analyze-changenet-rca`](skills/tao-analyze-changenet-rca), [`tao-finetune-huggingface-model`](skills/tao-finetune-huggingface-model), [`tao-port-huggingface-model`](skills/tao-port-huggingface-model), [`tao-run-automl`](skills/tao-run-automl), [`tao-run-automl-deft-pipeline`](skills/tao-run-automl-deft-pipeline), [`tao-run-deft-aoi`](skills/tao-run-deft-aoi), [`tao-run-deft-aoi-cosmos3`](skills/tao-run-deft-aoi-cosmos3), [`tao-run-deft-cr-its-mining`](skills/tao-run-deft-cr-its-mining), [`tao-run-deft-object-detection`](skills/tao-run-deft-object-detection), [`tao-run-deft-od-aoi`](skills/tao-run-deft-od-aoi), [`tao-run-deft-pas`](skills/tao-run-deft-pas), [`tao-run-dinov3-ssl-deft`](skills/tao-run-dinov3-ssl-deft), [`tao-run-inference-service`](skills/tao-run-inference-service), [`tao-train-single-step`](skills/tao-train-single-step), [`tao-validate-recipe-transfer`](skills/tao-validate-recipe-transfer), [`paidf-cosmos-predict`](skills/paidf-cosmos-predict), [`tao-analyze-detection-kpi`](skills/tao-analyze-detection-kpi), [`tao-analyze-gaps-od-map`](skills/tao-analyze-gaps-od-map), [`tao-analyze-gaps-visual-changenet`](skills/tao-analyze-gaps-visual-changenet), [`tao-analyze-gaps-vlm-bcq`](skills/tao-analyze-gaps-vlm-bcq), [`tao-convert-dataset-format`](skills/tao-convert-dataset-format), [`tao-finetune-anomalygennext`](skills/tao-finetune-anomalygennext), [`tao-generate-anomalies`](skills/tao-generate-anomalies), [`tao-generate-image-embeddings`](skills/tao-generate-image-embeddings), [`tao-generate-image-grounding`](skills/tao-generate-image-grounding), [`tao-generate-od-defects`](skills/tao-generate-od-defects), [`tao-generate-referring-expressions`](skills/tao-generate-referring-expressions), [`tao-generate-video-reasoning-annotations`](skills/tao-generate-video-reasoning-annotations), [`tao-mine-aoi-images`](skills/tao-mine-aoi-images), [`tao-mine-nearest-neighbors`](skills/tao-mine-nearest-neighbors), [`tao-mine-od-images`](skills/tao-mine-od-images), [`tao-prepare-anomalygennext-inputs`](skills/tao-prepare-anomalygennext-inputs), [`tao-route-visual-changenet-samples`](skills/tao-route-visual-changenet-samples), [`tao-validate-dataset-format`](skills/tao-validate-dataset-format), [`tao-finetune-clip`](skills/tao-finetune-clip), [`tao-finetune-cosmos-embed`](skills/tao-finetune-cosmos-embed), [`tao-finetune-cosmos-reason`](skills/tao-finetune-cosmos-reason), [`tao-finetune-kumo-anomaly`](skills/tao-finetune-kumo-anomaly), [`tao-finetune-kumo-forecast`](skills/tao-finetune-kumo-forecast), [`tao-finetune-video-clip`](skills/tao-finetune-video-clip), [`tao-train-action-recognition`](skills/tao-train-action-recognition), [`tao-train-bevfusion`](skills/tao-train-bevfusion), [`tao-train-centerpose`](skills/tao-train-centerpose), [`tao-train-codetr`](skills/tao-train-codetr), [`tao-train-deformable-detr`](skills/tao-train-deformable-detr), [`tao-train-depth-anything-v2`](skills/tao-train-depth-anything-v2), [`tao-train-dino`](skills/tao-train-dino), [`tao-train-dinov3`](skills/tao-train-dinov3), [`tao-train-fast-foundation-stereo`](skills/tao-train-fast-foundation-stereo), [`tao-train-foundation-stereo`](skills/tao-train-foundation-stereo), [`tao-train-grounding-dino`](skills/tao-train-grounding-dino), [`tao-train-image-classification`](skills/tao-train-image-classification), [`tao-train-mask-auto-encoder`](skills/tao-train-mask-auto-encoder), [`tao-train-mask-auto-label`](skills/tao-train-mask-auto-label), [`tao-train-mask-grounding-dino`](skills/tao-train-mask-grounding-dino), [`tao-train-mask2former`](skills/tao-train-mask2former), [`tao-train-metric-learning-recognition`](skills/tao-train-metric-learning-recognition), [`tao-train-nvdinov2`](skills/tao-train-nvdinov2), [`tao-train-nvpanoptix3d`](skills/tao-train-nvpanoptix3d), [`tao-train-ocdnet`](skills/tao-train-ocdnet), [`tao-train-ocrnet`](skills/tao-train-ocrnet), [`tao-train-oneformer`](skills/tao-train-oneformer), [`tao-train-optical-inspection`](skills/tao-train-optical-inspection), [`tao-train-pointpillars`](skills/tao-train-pointpillars), [`tao-train-pose-classification`](skills/tao-train-pose-classification), [`tao-train-reid`](skills/tao-train-reid), [`tao-train-rtdetr`](skills/tao-train-rtdetr), [`tao-train-segformer`](skills/tao-train-segformer), [`tao-train-sparse4d`](skills/tao-train-sparse4d), [`tao-train-visual-changenet`](skills/tao-train-visual-changenet), [`tao-data-io`](skills/tao-data-io), [`tao-run-on-brev`](skills/tao-run-on-brev), [`tao-run-on-docker`](skills/tao-run-on-docker), [`tao-run-on-kubernetes`](skills/tao-run-on-kubernetes), [`tao-run-on-slurm`](skills/tao-run-on-slurm), [`tao-run-on-virtualenv`](skills/tao-run-on-virtualenv), [`tao-setup-nvidia-gpu-host`](skills/tao-setup-nvidia-gpu-host), [`tao-artifacts`](skills/tao-artifacts), [`tao-launch-workflow`](skills/tao-launch-workflow), [`tao-list-capabilities`](skills/tao-list-capabilities), [`tao-setup`](skills/tao-setup), [`tao-token-efficient-execution`](skills/tao-token-efficient-execution) |
+| **TensorRT-LLM** | TensorRT LLM provides users with an easy-to-use Python API to define Large Language Models (LLMs) and supports state-of-the-art optimizations to perform inference efficiently on NVIDIA GPUs. TensorRT LLM also contains components to create Python and C++ runtimes that orchestrate the inference execution in a performant way. | [`trtllm-serve-config-guide`](skills/trtllm-serve-config-guide) |
+| **TileGym** | Tile-based GPU programming — adding new kernels, cross-framework conversion, and performance optimization. | [`tilegym-adding-cutile-kernel`](skills/tilegym-adding-cutile-kernel), [`tilegym-converting-cutile-to-julia`](skills/tilegym-converting-cutile-to-julia), [`tilegym-converting-cutile-to-triton`](skills/tilegym-converting-cutile-to-triton), [`tilegym-cutile-autotuning`](skills/tilegym-cutile-autotuning), [`tilegym-cutile-python`](skills/tilegym-cutile-python), [`tilegym-improve-cutile-kernel-perf`](skills/tilegym-improve-cutile-kernel-perf), [`tilegym-monkey-patch-kernels-to-transformers`](skills/tilegym-monkey-patch-kernels-to-transformers) |
+| **Transformer Engine** | Adapt Hugging Face PyTorch models for training with Transformer Engine. | [`convert-hf-to-te`](skills/convert-hf-to-te) |
+| **Triton Inference Server** | Agent skills for serving ONNX and PyTorch models on NVIDIA Triton Inference Server — config.pbtxt generation, naming rules, version policy, datatype crosswalk, dynamic batching, sequence batching, and client-side HTTP / gRPC usage. | [`triton-onnx-model-repository`](skills/triton-onnx-model-repository), [`triton-pytorch-model-repository`](skills/triton-pytorch-model-repository) |
+| **Video Search and Summarization** | VSS Blueprint — build and deploy a vision AI stack (dense captioning, detection, search, alerting, summarization) and operate deployed stacks for video Q&A, archive search, summarization, report generation, and analytics. | [`vss-build-vision-ai`](skills/vss-build-vision-ai), [`vss-ask-video`](skills/vss-ask-video), [`vss-generate-video-report`](skills/vss-generate-video-report), [`vss-generate-video-report-rag`](skills/vss-generate-video-report-rag), [`vss-query-analytics`](skills/vss-query-analytics), [`vss-search-archive`](skills/vss-search-archive), [`vss-summarize-video`](skills/vss-summarize-video) |
+| **Warp** | GPU-accelerated simulation, robotics, and machine learning — evaluate Warp candidates, optimize compile times, and debug gradients. | [`warp-compile-time-optimizer`](skills/warp-compile-time-optimizer), [`warp-debug-gradients`](skills/warp-debug-gradients), [`warp-eval`](skills/warp-eval) |
+<!-- skills-table-end -->
+
+---
+
+## Plugin Catalog
+
+Plugins bundle a product's skills, plus a local MCP server where the product needs one, into a single install. Each plugin is maintained in its product team's repo, signed there, and mirrored here, and each one meets the bar described in [Verifying Plugins](#verifying-plugins). Install any of them with the commands in the [Quickstart](#quickstart); the **Plugin** column is the install name. This table is regenerated automatically whenever a plugin is added or updated.
+
+The `nvidia-skills` discovery plugin is the one exception: it is built in this repo from [`plugins.d/`](plugins.d/) rather than mirrored. See [`plugins/README.md`](plugins/README.md).
+
+<!-- plugins-table-start -->
+| Plugin | Description | Version | Skills | Source |
+|--------|-------------|---------|--------|--------|
+| `nvidia-bionemo` | NVIDIA BioNeMo skills for biomolecular research: structure prediction, docking, generative chemistry, genomics, protein design, and workflow validation. | `0.2.7` | 43 | [BioNeMo](https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit) |
+| `nvidia-doca` | NVIDIA DOCA skills for developing, deploying, operating, and debugging applications on BlueField DPUs and ConnectX networking devices. | `1.0.1` | 53 | [DOCA](https://github.com/NVIDIA-DOCA/doca-skills) |
+| `nvidia-nvflare` | NVIDIA FLARE skills for federated learning conversion, job diagnosis, federated statistics, and Auto-FL optimization and reporting. | `1.0.2` | 9 | [NVIDIA FLARE](https://github.com/NVIDIA/NVFlare) |
+| `nvidia-skills` | Find the right NVIDIA skill for GPU acceleration, CUDA, AI agents, data loading, training, inference, robotics, Physical AI, Omniverse, simulation, and other NVIDIA-powered workflows. | `2.0.1` | 1 | This repo (built from `plugins.d/`) |
+| `nvidia-tao-toolkit` | NVIDIA TAO skill bank with generated capability discovery for model training, data processing, application workflows, AutoML, and platform execution. | `0.1.21` | 82 | [TAO Toolkit](https://github.com/NVIDIA-TAO/tao-skill-bank) |
+<!-- plugins-table-end -->
+
+---
+
+## Getting Help & Contributing
+
+**Where to file an issue depends on what's broken:**
+
+- **Skill content issues** (a specific skill has a bug, missing functionality, or incorrect content) — file in the **source repo** for that product, using the per-product table below.
+- **Plugin issues** (a Verified Plugin misbehaves, is missing a skill, or its bundled MCP server fails) — file with the **owning product team**. The plugin's **Source** link in the [Plugin Catalog](#plugin-catalog) points to that team's repo, and its row in the table below has the team's issue and security links.
+- **Catalog issues** (catalog README errors, sync workflow problems, plugin packaging and marketplace listings, distribution channels, signing/verification flow, docs in this repo) — file [here](../../issues/new/choose) using the catalog issue templates: **Bug Report**, **Feature Request**, or **Documentation Request or Correction**.
+- **Questions or general discussion** — use [Discussions](../../discussions). The issue tracker is reserved for bug reports, feature proposals with a design, and documentation issues.
+- **Security vulnerabilities** — follow the disclosure process in [SECURITY.md](SECURITY.md); do not open a public issue.
+
+Per-product source repo links for skills:
+
+<!-- help-table-start -->
+| Product | Issues | Discussions | Contributing | Security |
+|---------|--------|-------------|--------------|----------|
+| **AISim** | [Issues](https://github.com/ai-dynamo/aisim/issues) | — | [Contributing](https://github.com/ai-dynamo/aisim/blob/main/CONTRIBUTING.md) | [Security](https://github.com/ai-dynamo/aisim/blob/main/SECURITY.md) |
+| **ALCHEMI Toolkit** | [Issues](https://github.com/NVIDIA/nvalchemi-toolkit/issues) | [Discussions](https://github.com/NVIDIA/nvalchemi-toolkit/discussions) | [Contributing](https://github.com/NVIDIA/nvalchemi-toolkit/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/nvalchemi-toolkit/blob/main/SECURITY.md) |
+| **Auto Ontology** | [Issues](https://github.com/NVIDIA/auto-ontology/issues) | — | [Contributing](https://github.com/NVIDIA/auto-ontology/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/auto-ontology/blob/main/SECURITY.md) |
+| **BioNeMo Libraries** | [Issues](https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit/issues) | — | [Contributing](https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit/blob/main/SECURITY.md) |
+| **BioNeMo NIMs** | [Issues](https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit/issues) | — | [Contributing](https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit/blob/main/SECURITY.md) |
+| **BioNeMo Open Models** | [Issues](https://github.com/NVIDIA-BioNeMo/CodonFM/issues) | — | [Contributing](https://github.com/NVIDIA-BioNeMo/CodonFM/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-BioNeMo/CodonFM/blob/main/SECURITY.md) |
+| **CCCL** | [Issues](https://github.com/NVIDIA/cccl/issues) | [Discussions](https://github.com/NVIDIA/cccl/discussions) | [Contributing](https://github.com/NVIDIA/cccl/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/cccl/blob/main/SECURITY.md) |
+| **CDF AnomalyGen** | [Issues](https://github.com/NVIDIA/cdf-anomalygen/issues) | — | [Contributing](https://github.com/NVIDIA/cdf-anomalygen/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/cdf-anomalygen/blob/main/SECURITY.md) |
+| **CDF Augmentation** | [Issues](https://github.com/NVIDIA/cdf-augmentation/issues) | — | [Contributing](https://github.com/NVIDIA/cdf-augmentation/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/cdf-augmentation/blob/main/SECURITY.md) |
+| **CDF Auto-Labeling** | [Issues](https://github.com/NVIDIA/cdf-auto-labeling/issues) | — | [Contributing](https://github.com/NVIDIA/cdf-auto-labeling/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/cdf-auto-labeling/blob/main/SECURITY.md) |
+| **CDF Curation and Retrieval** | [Issues](https://github.com/NVIDIA/cdf-curation-and-retrieval/issues) | — | [Contributing](https://github.com/NVIDIA/cdf-curation-and-retrieval/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/cdf-curation-and-retrieval/blob/main/SECURITY.md) |
+| **CDF Simulation** | [Issues](https://github.com/NVIDIA/cdf-simulation/issues) | — | [Contributing](https://github.com/NVIDIA/cdf-simulation/blob/main/CONTRIBUTING.md) | — |
+| **CompileIQ** | [Issues](https://github.com/NVIDIA/CompileIQ/issues) | — | [Contributing](https://github.com/NVIDIA/CompileIQ/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/CompileIQ/blob/main/SECURITY.md) |
+| **Cosmos Data Factory Orchestration** | [Issues](https://github.com/NVIDIA/cdf-orchestration/issues) | — | [Contributing](https://github.com/NVIDIA/cdf-orchestration/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/cdf-orchestration/blob/main/SECURITY.md) |
+| **CUDA Python** | [Issues](https://github.com/NVIDIA/cuda-python/issues) | [Discussions](https://github.com/NVIDIA/cuda-python/discussions) | [Contributing](https://github.com/NVIDIA/cuda-python/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/cuda-python/blob/main/SECURITY.md) |
+| **CUDA-Q** | [Issues](https://github.com/NVIDIA/cuda-quantum/issues) | [Discussions](https://github.com/NVIDIA/cuda-quantum/discussions) | [Contributing](https://github.com/NVIDIA/cuda-quantum/blob/main/Contributing.md) | [Security](https://github.com/NVIDIA/cuda-quantum/blob/main/SECURITY.md) |
+| **CUDA-Q Algorithms** | [Issues](https://github.com/NVIDIA/cudaq-algorithms/issues) | — | [Contributing](https://github.com/NVIDIA/cudaq-algorithms/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/cudaq-algorithms/blob/main/SECURITY.md) |
+| **cuDF** | [Issues](https://github.com/rapidsai/cudf/issues) | [Discussions](https://github.com/rapidsai/cudf/discussions) | [Contributing](https://github.com/rapidsai/cudf/blob/main/CONTRIBUTING.md) | [Security](https://github.com/rapidsai/cudf/blob/main/SECURITY.md) |
+| **cuDNN Frontend** | [Issues](https://github.com/NVIDIA/cudnn-frontend/issues) | [Discussions](https://github.com/NVIDIA/cudnn-frontend/discussions) | [Contributing](https://github.com/NVIDIA/cudnn-frontend/blob/develop/CONTRIBUTING.md) | — |
+| **cuGraph** | [Issues](https://github.com/rapidsai/cugraph/issues) | — | [Contributing](https://github.com/rapidsai/cugraph/blob/main/readme_pages/CONTRIBUTING.md) | [Security](https://github.com/rapidsai/cugraph/blob/main/SECURITY.md) |
+| **cuML** | [Issues](https://github.com/NVIDIA/cuml/issues) | — | [Contributing](https://github.com/NVIDIA/cuml/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/cuml/blob/main/SECURITY.md) |
+| **cuOpt** | [Issues](https://github.com/NVIDIA/cuopt/issues) | [Discussions](https://github.com/NVIDIA/cuopt/discussions) | [Contributing](https://github.com/NVIDIA/cuopt/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/cuopt/blob/main/SECURITY.md) |
+| **CUTLASS** | [Issues](https://github.com/NVIDIA/cutlass/issues) | [Discussions](https://github.com/NVIDIA/cutlass/discussions) | [Contributing](https://github.com/NVIDIA/cutlass/blob/main/README.md) | — |
+| **DALI** | [Issues](https://github.com/NVIDIA/DALI/issues) | — | [Contributing](https://github.com/NVIDIA/DALI/blob/main/CONTRIBUTING.md) | — |
+| **DAQIRI** | [Issues](https://github.com/NVIDIA/daqiri/issues) | [Discussions](https://github.com/NVIDIA/daqiri/discussions) | [Contributing](https://github.com/NVIDIA/daqiri/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/daqiri/blob/main/SECURITY.md) |
+| **DeepStream** | [Issues](https://github.com/NVIDIA/DeepStream/issues) | — | [Contributing](https://github.com/NVIDIA/DeepStream/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/DeepStream/blob/main/SECURITY.md) |
+| **DGX Spark Skills** | [Issues](https://github.com/NVIDIA/dgx-spark-skills/issues) | — | [Contributing](https://github.com/NVIDIA/dgx-spark-skills/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/dgx-spark-skills/blob/main/SECURITY.md) |
+| **Digital Health** | [Issues](https://github.com/NVIDIA/digital-health-examples/issues) | — | [Contributing](https://github.com/NVIDIA/digital-health-examples/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/digital-health-examples/blob/main/SECURITY.md) |
+| **DOCA** | [Issues](https://github.com/NVIDIA-DOCA/doca-skills/issues) | — | [Contributing](https://github.com/NVIDIA-DOCA/doca-skills/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-DOCA/doca-skills/blob/main/SECURITY.md) |
+| **Dynamo** | [Issues](https://github.com/ai-dynamo/dynamo/issues) | [Discussions](https://github.com/ai-dynamo/dynamo/discussions) | [Contributing](https://github.com/ai-dynamo/dynamo/blob/main/CONTRIBUTING.md) | [Security](https://github.com/ai-dynamo/dynamo/blob/main/SECURITY.md) |
+| **Earth2Studio** | [Issues](https://github.com/NVIDIA/earth2studio/issues) | [Discussions](https://github.com/NVIDIA/earth2studio/discussions) | [Contributing](https://github.com/NVIDIA/earth2studio/blob/main/CONTRIBUTING.md) | — |
+| **ETHOS.md** | [Issues](https://github.com/NVIDIA-NeMo/eval-author/issues) | — | [Contributing](https://github.com/NVIDIA-NeMo/eval-author/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-NeMo/eval-author/blob/main/SECURITY.md) |
+| **FastGen** | [Issues](https://github.com/NVlabs/FastGen/issues) | — | [Contributing](https://github.com/NVlabs/FastGen/blob/main/CONTRIBUTING.md) | — |
+| **FoundationPose Perception Pipeline** | [Issues](https://github.com/nvidia-isaac/foundationpose_perception_pipeline/issues) | — | [Contributing](https://github.com/nvidia-isaac/foundationpose_perception_pipeline/blob/main/CONTRIBUTING.md) | [Security](https://github.com/nvidia-isaac/foundationpose_perception_pipeline/blob/main/SECURITY.md) |
+| **G-Assist** | [Issues](https://github.com/NVIDIA/G-Assist/issues) | [Discussions](https://github.com/NVIDIA/G-Assist/discussions) | [Contributing](https://github.com/NVIDIA/G-Assist/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/G-Assist/blob/main/SECURITY.md) |
+| **HoloHub** | [Issues](https://github.com/nvidia-holoscan/holoscan-applications/issues) | — | [Contributing](https://github.com/nvidia-holoscan/holoscan-applications/blob/main/CONTRIBUTING.md) | [Security](https://github.com/nvidia-holoscan/holoscan-applications/blob/main/SECURITY.md) |
+| **Holoscan SDK** | [Issues](https://github.com/nvidia-holoscan/holoscan-sdk/issues) | — | [Contributing](https://github.com/nvidia-holoscan/holoscan-sdk/blob/main/CONTRIBUTING.md) | [Security](https://github.com/nvidia-holoscan/holoscan-sdk/blob/main/SECURITY.md) |
+| **Holoscan Sensor Bridge** | [Issues](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/issues) | — | [Contributing](https://github.com/nvidia-holoscan/holoscan-sensor-bridge/blob/main/CONTRIBUTING.md) | — |
+| **Isaac for Healthcare Workflows** | [Issues](https://github.com/isaac-for-healthcare/i4h-workflows/issues) | — | [Contributing](https://github.com/isaac-for-healthcare/i4h-workflows/blob/main/CONTRIBUTING.md) | [Security](https://github.com/isaac-for-healthcare/i4h-workflows/blob/main/SECURITY.md) |
+| **Ising** | [Issues](https://github.com/NVIDIA/Ising/issues) | [Discussions](https://github.com/NVIDIA/Ising/discussions) | [Contributing](https://github.com/NVIDIA/Ising/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/Ising/blob/main/SECURITY.md) |
+| **Jetson BSP** | [Issues](https://github.com/NVIDIA-AI-IOT/jetson-bsp-skills/issues) | — | [Contributing](https://github.com/NVIDIA-AI-IOT/jetson-bsp-skills/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-AI-IOT/jetson-bsp-skills/blob/main/SECURITY.md) |
+| **Jetson Device** | [Issues](https://github.com/NVIDIA-AI-IOT/jetson-device-skills/issues) | — | [Contributing](https://github.com/NVIDIA-AI-IOT/jetson-device-skills/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-AI-IOT/jetson-device-skills/blob/main/SECURITY.md) |
+| **Kumo Engine** | [Issues](https://github.com/NVIDIA/kumo-engine/issues) | [Discussions](https://github.com/NVIDIA/kumo-engine/discussions) | [Contributing](https://github.com/NVIDIA/kumo-engine/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/kumo-engine/blob/main/SECURITY.md) |
+| **Medical AI Skills** | [Issues](https://github.com/NVIDIA-Medtech/medical-AI-skills/issues) | — | [Contributing](https://github.com/NVIDIA-Medtech/medical-AI-skills/blob/dev/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-Medtech/medical-AI-skills/blob/dev/SECURITY.md) |
+| **Megatron-Core** | [Issues](https://github.com/NVIDIA/Megatron-LM/issues) | [Discussions](https://github.com/NVIDIA/Megatron-LM/discussions) | [Contributing](https://github.com/NVIDIA/Megatron-LM/blob/main/CONTRIBUTING.md) | — |
+| **Model Optimizer** | [Issues](https://github.com/NVIDIA/Model-Optimizer/issues) | [Discussions](https://github.com/NVIDIA/Model-Optimizer/discussions) | [Contributing](https://github.com/NVIDIA/Model-Optimizer/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/Model-Optimizer/blob/main/SECURITY.md) |
+| **NCCL** | [Issues](https://github.com/NVIDIA/nccl/issues) | [Discussions](https://github.com/NVIDIA/nccl/discussions) | [Contributing](https://github.com/NVIDIA/nccl/blob/dev/CONTRIBUTING.md) | — |
+| **NeMo AutoModel** | [Issues](https://github.com/NVIDIA-NeMo/Automodel/issues) | [Discussions](https://github.com/NVIDIA-NeMo/Automodel/discussions) | [Contributing](https://github.com/NVIDIA-NeMo/Automodel/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-NeMo/Automodel/blob/main/SECURITY.md) |
+| **NeMo Data Designer** | [Issues](https://github.com/NVIDIA-NeMo/DataDesigner/issues) | [Discussions](https://github.com/NVIDIA-NeMo/DataDesigner/discussions) | [Contributing](https://github.com/NVIDIA-NeMo/DataDesigner/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-NeMo/DataDesigner/blob/main/SECURITY.md) |
+| **NeMo Fabric** | [Issues](https://github.com/NVIDIA/NeMo-Fabric/issues) | — | [Contributing](https://github.com/NVIDIA/NeMo-Fabric/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/NeMo-Fabric/blob/main/SECURITY.md) |
+| **NeMo Gym** | [Issues](https://github.com/NVIDIA-NeMo/Gym/issues) | — | [Contributing](https://github.com/NVIDIA-NeMo/Gym/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-NeMo/Gym/blob/main/SECURITY.md) |
+| **NeMo MBridge** | [Issues](https://github.com/NVIDIA-NeMo/Megatron-Bridge/issues) | [Discussions](https://github.com/NVIDIA-NeMo/Megatron-Bridge/discussions) | [Contributing](https://github.com/NVIDIA-NeMo/Megatron-Bridge/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-NeMo/Megatron-Bridge/blob/main/SECURITY.md) |
+| **NeMo Relay** | [Issues](https://github.com/NVIDIA/NeMo-Relay/issues) | [Discussions](https://github.com/NVIDIA/NeMo-Relay/discussions) | [Contributing](https://github.com/NVIDIA/NeMo-Relay/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/NeMo-Relay/blob/main/SECURITY.md) |
+| **NeMo Retriever** | [Issues](https://github.com/NVIDIA/NeMo-Retriever/issues) | [Discussions](https://github.com/NVIDIA/NeMo-Retriever/discussions) | [Contributing](https://github.com/NVIDIA/NeMo-Retriever/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/NeMo-Retriever/blob/main/SECURITY.md) |
+| **NeMo-RL** | [Issues](https://github.com/NVIDIA-NeMo/RL/issues) | [Discussions](https://github.com/NVIDIA-NeMo/RL/discussions) | [Contributing](https://github.com/NVIDIA-NeMo/RL/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-NeMo/RL/blob/main/SECURITY.md) |
+| **NemoClaw** | [Issues](https://github.com/NVIDIA/NemoClaw/issues) | [Discussions](https://github.com/NVIDIA/NemoClaw/discussions) | [Contributing](https://github.com/NVIDIA/NemoClaw/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/NemoClaw/blob/main/SECURITY.md) |
+| **Nemotron** | [Issues](https://github.com/NVIDIA-NeMo/Nemotron/issues) | [Discussions](https://github.com/NVIDIA-NeMo/Nemotron/discussions) | [Contributing](https://github.com/NVIDIA-NeMo/Nemotron/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-NeMo/Nemotron/blob/main/SECURITY.md) |
+| **Nemotron Speech** | [Issues](https://github.com/nvidia-riva/Nemotron-speech-skills/issues) | — | [Contributing](https://github.com/nvidia-riva/Nemotron-speech-skills/blob/main/CONTRIBUTING.md) | [Security](https://github.com/nvidia-riva/Nemotron-speech-skills/blob/main/SECURITY.md) |
+| **Nemotron Voice Agent** | [Issues](https://github.com/NVIDIA-AI-Blueprints/nemotron-voice-agent/issues) | — | [Contributing](https://github.com/NVIDIA-AI-Blueprints/nemotron-voice-agent/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-AI-Blueprints/nemotron-voice-agent/blob/main/SECURITY.md) |
+| **Newton** | [Issues](https://github.com/NVIDIA/newton-skills/issues) | — | [Contributing](https://github.com/NVIDIA/newton-skills/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/newton-skills/blob/main/SECURITY.md) |
+| **NIM** | — | — | — | — |
+| **NIXL** | [Issues](https://github.com/ai-dynamo/nixl/issues) | — | [Contributing](https://github.com/ai-dynamo/nixl/blob/main/CONTRIBUTING.md) | [Security](https://github.com/ai-dynamo/nixl/blob/main/SECURITY.md) |
+| **Nsight** | [Issues](https://github.com/NVIDIA/nsight/issues) | — | [Contributing](https://github.com/NVIDIA/nsight/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/nsight/blob/main/SECURITY.md) |
+| **NVIDIA App** | [Issues](https://github.com/NVIDIA/nvidia-app-skills/issues) | — | [Contributing](https://github.com/NVIDIA/nvidia-app-skills/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/nvidia-app-skills/blob/main/SECURITY.md) |
+| **NVIDIA Attestation SDK** | [Issues](https://github.com/NVIDIA/attestation-sdk/issues) | [Discussions](https://github.com/NVIDIA/attestation-sdk/discussions) | [Contributing](https://github.com/NVIDIA/attestation-sdk/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/attestation-sdk/blob/main/SECURITY.md) |
+| **NVIDIA Broadcast** | [Issues](https://github.com/NVIDIA/Broadcast-Skills/issues) | [Discussions](https://github.com/NVIDIA/Broadcast-Skills/discussions) | [Contributing](https://github.com/NVIDIA/Broadcast-Skills/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/Broadcast-Skills/blob/main/SECURITY.md) |
+| **NVIDIA FLARE** | [Issues](https://github.com/NVIDIA/NVFlare/issues) | [Discussions](https://github.com/NVIDIA/NVFlare/discussions) | [Contributing](https://github.com/NVIDIA/NVFlare/blob/2.9/CONTRIBUTING.md) | — |
+| **NVSHMEM** | [Issues](https://github.com/NVIDIA/nvshmem/issues) | [Discussions](https://github.com/NVIDIA/nvshmem/discussions) | [Contributing](https://github.com/NVIDIA/nvshmem/blob/devel/CONTRIBUTING.md) | — |
+| **ovnewton** | [Issues](https://github.com/NVIDIA-Omniverse/ovnewton/issues) | — | [Contributing](https://github.com/NVIDIA-Omniverse/ovnewton/blob/main/README.md#contributing) | [Security](https://github.com/NVIDIA-Omniverse/ovnewton/blob/main/SECURITY.md) |
+| **Physical AI** | [Issues](https://github.com/NVIDIA/physical-ai-data-factory/issues) | — | [Contributing](https://github.com/NVIDIA/physical-ai-data-factory/blob/paidf-26.10/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/physical-ai-data-factory/blob/paidf-26.10/SECURITY.md) |
+| **PhysicsNeMo** | [Issues](https://github.com/NVIDIA/physicsnemo/issues) | [Discussions](https://github.com/NVIDIA/physicsnemo/discussions) | [Contributing](https://github.com/NVIDIA/physicsnemo/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/physicsnemo/blob/main/SECURITY.md) |
+| **Portfolio Optimization** | [Issues](https://github.com/NVIDIA-AI-Blueprints/portfolio-optimization/issues) | [Discussions](https://github.com/NVIDIA-AI-Blueprints/portfolio-optimization/discussions) | [Contributing](https://github.com/NVIDIA-AI-Blueprints/portfolio-optimization/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-AI-Blueprints/portfolio-optimization/blob/main/SECURITY.md) |
+| **PVA SDK** | — | — | — | — |
+| **RAG Blueprint** | [Issues](https://github.com/NVIDIA-AI-Blueprints/rag/issues) | [Discussions](https://github.com/NVIDIA-AI-Blueprints/rag/discussions) | [Contributing](https://github.com/NVIDIA-AI-Blueprints/rag/blob/develop/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-AI-Blueprints/rag/blob/develop/SECURITY.md) |
+| **RTX Remix** | [Issues](https://github.com/NVIDIAGameWorks/toolkit-remix/issues) | — | [Contributing](https://github.com/NVIDIAGameWorks/toolkit-remix/blob/main/docs/contributing/contributing-overview.md) | [Security](https://github.com/NVIDIAGameWorks/toolkit-remix/blob/main/SECURITY.md) |
+| **Run:ai** | [Issues](https://github.com/dsx-ai-factory/run-ai/issues) | [Discussions](https://github.com/dsx-ai-factory/run-ai/discussions) | [Contributing](https://github.com/dsx-ai-factory/run-ai/blob/main/CONTRIBUTING.md) | [Security](https://github.com/dsx-ai-factory/run-ai/blob/main/SECURITY.md) |
+| **Sionna** | [Issues](https://github.com/NVlabs/sionna/issues) | [Discussions](https://github.com/NVlabs/sionna/discussions) | [Contributing](https://github.com/NVlabs/sionna/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVlabs/sionna/blob/main/SECURITY.md) |
+| **Sionna Bench** | [Issues](https://github.com/NVlabs/sionna-bench/issues) | [Discussions](https://github.com/NVlabs/sionna-bench/discussions) | [Contributing](https://github.com/NVlabs/sionna-bench/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVlabs/sionna-bench/blob/main/SECURITY.md) |
+| **Sionna RT** | [Issues](https://github.com/NVlabs/sionna-rt/issues) | [Discussions](https://github.com/NVlabs/sionna-rt/discussions) | [Contributing](https://github.com/NVlabs/sionna-rt/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVlabs/sionna-rt/blob/main/SECURITY.md) |
+| **Skill Card Generator** | [Issues](https://github.com/NVIDIA/Trustworthy-AI/issues) | — | [Contributing](https://github.com/NVIDIA/Trustworthy-AI/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/Trustworthy-AI/blob/main/SECURITY.md) |
+| **SkillEvaluator** | [Issues](https://github.com/NVIDIA/SkillEvaluator/issues) | [Discussions](https://github.com/NVIDIA/SkillEvaluator/discussions) | [Contributing](https://github.com/NVIDIA/SkillEvaluator/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/SkillEvaluator/blob/main/SECURITY.md) |
+| **Structured Data Models** | [Issues](https://github.com/NVIDIA/structured-data-models/issues) | — | [Contributing](https://github.com/NVIDIA/structured-data-models/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/structured-data-models/blob/main/SECURITY.md) |
+| **TAO Toolkit** | [Issues](https://github.com/NVIDIA-TAO/tao-skill-bank/issues) | [Discussions](https://github.com/NVIDIA-TAO/tao-skill-bank/discussions) | [Contributing](https://github.com/NVIDIA-TAO/tao-skill-bank/blob/release/latest/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-TAO/tao-skill-bank/blob/release/latest/SECURITY.md) |
+| **TensorRT-LLM** | [Issues](https://github.com/NVIDIA/TensorRT-LLM/issues) | [Discussions](https://github.com/NVIDIA/TensorRT-LLM/discussions) | [Contributing](https://github.com/NVIDIA/TensorRT-LLM/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/TensorRT-LLM/blob/main/SECURITY.md) |
+| **TileGym** | [Issues](https://github.com/NVIDIA/TileGym/issues) | — | [Contributing](https://github.com/NVIDIA/TileGym/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/TileGym/blob/main/SECURITY.md) |
+| **Transformer Engine** | [Issues](https://github.com/NVIDIA/TransformerEngine/issues) | [Discussions](https://github.com/NVIDIA/TransformerEngine/discussions) | [Contributing](https://github.com/NVIDIA/TransformerEngine/blob/main/CONTRIBUTING.rst) | [Security](https://github.com/NVIDIA/TransformerEngine/blob/main/SECURITY.md) |
+| **Triton Inference Server** | [Issues](https://github.com/triton-inference-server/server/issues) | [Discussions](https://github.com/triton-inference-server/server/discussions) | [Contributing](https://github.com/triton-inference-server/server/blob/main/CONTRIBUTING.md) | [Security](https://github.com/triton-inference-server/server/blob/main/SECURITY.md) |
+| **Video Search and Summarization** | [Issues](https://github.com/NVIDIA-AI-Blueprints/video-search-and-summarization/issues) | [Discussions](https://github.com/NVIDIA-AI-Blueprints/video-search-and-summarization/discussions) | [Contributing](https://github.com/NVIDIA-AI-Blueprints/video-search-and-summarization/blob/release/3.3.0/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-AI-Blueprints/video-search-and-summarization/blob/release/3.3.0/SECURITY.md) |
+| **Warp** | [Issues](https://github.com/NVIDIA/warp/issues) | [Discussions](https://github.com/NVIDIA/warp/discussions) | [Contributing](https://github.com/NVIDIA/warp/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/warp/blob/main/SECURITY.md) |
+<!-- help-table-end -->
+
+For issues with **this catalog repo itself** (README, structure, listing a new product or plugin): [open an issue here](../../issues).
+
+---
+
+## Verifying Skills
+
+Every published skill ships with a detached OMS signature (`skill.oms.sig`). The sync pipeline drops any skill missing the required artifacts before publishing, so every skill in the catalog carries:
+
+- `SKILL.md` — the skill instructions consumed by the agent
+- `skill-card.md` — skill identity and governance card
+- `skill.oms.sig` — detached OMS signature (verifiable against `nv-agent-root-cert.pem`)
+- A Tier-3 evaluation dataset — accepted at `evals/evals.json`, `evals/*.json`, `eval/*.json`, or `benchmark/evals.json`
+- `BENCHMARK.md` — generated benchmark report capturing verifiable uplift data
+
+Verify a skill against the NVIDIA trust anchor [`nv-agent-root-cert.pem`](nv-agent-root-cert.pem):
+
+```bash
+pip install model-signing pyopenssl certifi
+model_signing verify certificate SKILL_DIR \
+  --signature SKILL_DIR/skill.oms.sig \
+  --certificate_chain nv-agent-root-cert.pem \
+  --ignore_unsigned_files
+```
+
+A successful verification confirms that the skill contents have not been modified since signing by NVIDIA.
+
+See [Verify Signed Agent Skills](docs/signing-agent-skills.mdx) for signature layout, the trust pipeline, and policy options.
+
+---
+
+## Verifying Plugins
+
+NVIDIA Verified Plugins carry the catalog's trust guarantees at the bundle level:
+
+| Guarantee | What it means |
+|-----------|---------------|
+| **Signed** | A detached NVIDIA signature covers the plugin's contents, including its bundled skills. |
+| **Verified** | NVSkills CI checks the plugin's files and evaluation results before signing it, and the catalog sync drops any plugin whose signature does not match its files. |
+| **Evaluated** | Each plugin publishes its evaluation results in a signed `BENCHMARK.md`, generated from its eval data. |
+| **Plugin Card** | A machine-readable card covers identity, provenance, contents, evaluation results, and behavioral boundaries. |
+| **Owned** | Each plugin is maintained in its NVIDIA product team's repo, and issues route there. |
+
+Every Verified Plugin under `plugins/<plugin>/` ships with:
+
+- Per-agent manifests (`.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`) and a portable `plugin.json`
+- `skills/` — the bundled skills, covered by `plugin.oms.sig`
+- `plugin-card.md` — plugin identity and governance card
+- `plugin.oms.sig` — detached signature over the whole plugin bundle
+- `BENCHMARK.md` — evaluation results, generated by NVSkills CI from the eval data (`evals.json`) and covered by `plugin.oms.sig`
+
+Verify a plugin against the same NVIDIA trust anchor:
+
+```bash
+pip install model-signing pyopenssl certifi
+model_signing verify certificate plugins/<plugin> \
+  --signature plugins/<plugin>/plugin.oms.sig \
+  --certificate_chain nv-agent-root-cert.pem \
+  --ignore_unsigned_files
+```
+
+A successful verification confirms that no file in the plugin, including its bundled skills and any local MCP server, has been modified since NVIDIA signed it. A bundled skill that carries its own `skill.oms.sig` can also be verified on its own, as described in [Verifying Skills](#verifying-skills).
+
+**What "Verified" requires.** A plugin earns the Verified mark when NVSkills CI has signed it, its evaluation results are published in a signed `BENCHMARK.md`, and its Plugin Card is complete. A bundled MCP server must run locally (stdio); remote MCP servers are not supported yet. The plugin sync mirrors a plugin only when its signature matches its files, and every sync is reviewed before it merges.
+
+---
+
+## Roadmap
+
+- ✅ Public skills catalog with NVIDIA-verified skills across multiple products
+- ✅ Automated sync pipeline with skills mirrored from product repos daily
+- ✅ Security scanning for all published skills covering instruction safety and supply-chain integrity
+- ✅ Skills signing so every published skill carries a verifiable NVIDIA signature
+- ✅ Skills universal evaluation criteria and task-specific criteria
+- ✅ Skill Card with machine-readable metadata for identity, provenance, quality, and behavioral boundaries
+- ✅ Sync-time compliance gates — signature drift detection and missing-artifact enforcement
+- ✅ Syndication to external marketplaces — Skills.sh, Codex plugin, Claude Code plugin, ClawHub, Hermes Hub
+- ✅ NVIDIA Verified Plugins — signed, evaluated, product-owned plugin bundles with Plugin Cards for Claude Code, Codex, Cursor, OpenClaw, and Hermes
+- 🔲 Syndication to additional MCP hubs and partner channels
+
+---
+
+## Repository Structure
+
+```
+NVIDIA/skills/
+├── skills/                      # NVIDIA-verified skills, synced daily from product repos
+│   ├── README.md                 # Browser-facing install guidance
+│   ├── <product-prefix>-*/       # Flat layout: one dir per skill, product-prefixed
+│   │                             # (e.g. tao-*, doca-*, bionemo-*, nvflare-*, cuopt-*)
+│   ├── omniverse-*/              # Physical AI — manually staged (see manual-components.yml)
+│   └── physical-ai-*/            # Physical AI — manually staged
+├── components.d/                # Skill registry: one YAML per product; teams onboard here
+│   ├── README.md                 # Schema and onboarding instructions
+│   └── <product>.yml
+├── plugins/                     # Plugin bundles: mirrored from product repos, or built from plugins.d/ (do not edit)
+│   ├── README.md
+│   ├── nvidia-skills/            # Discovery plugin, built from plugins.d/: finds skills, recommends Verified Plugins
+│   └── <plugin>/                 # One folder per Verified Plugin, mirrored from its product repo
+│       ├── .claude-plugin/        # Claude Code manifest
+│       ├── .codex-plugin/         # Codex manifest
+│       ├── .cursor-plugin/        # Cursor manifest
+│       ├── plugin.json            # Portable Agent Plugins manifest (Hermes and others)
+│       ├── skills/                # Bundled skills, signed in the product repo
+│       ├── plugin-card.md         # Plugin identity and governance card
+│       ├── plugin.oms.sig         # Detached signature over the whole bundle
+│       ├── BENCHMARK.md           # Signed evaluation results, generated by NVSkills CI
+│       └── assets/                # Logo and marketplace images
+├── plugins.d/                   # Catalog-built plugins (nvidia-skills), read by build-plugins.py
+│   ├── README.md                 # Authoring workflow
+│   ├── _defaults.yml             # Shared defaults for every plugin
+│   └── <plugin>.yml
+├── .claude-plugin/              # Claude Code marketplace (lists every plugin)
+│   └── marketplace.json
+├── .agents/plugins/             # Codex marketplace (lists every plugin)
+│   └── marketplace.json
+├── .cursor-plugin/              # Cursor marketplace (lists every plugin)
+│   └── marketplace.json
+├── docs/                        # Long-form documentation (published via Fern)
+│   ├── README.md                 # How to build the docs locally
+│   ├── index.mdx
+│   ├── advanced-install.mdx
+│   ├── agent-skill-trust-pipeline.mdx
+│   ├── evaluating-agent-skills.mdx
+│   ├── scanning-agent-skills.mdx
+│   ├── signing-agent-skills.mdx
+│   ├── skill-cards.mdx
+│   └── release-checklist.mdx
+├── fern/                        # Fern docs site configuration
+├── .github/
+│   ├── workflows/                # Skill and plugin syncs, plugin validation, content integrity,
+│   │                             # ClawHub publishing, DCO and author checks
+│   └── scripts/                  # regenerate-readme.sh (skill tables),
+│                                 # regenerate-plugins-readme.sh (plugin table),
+│                                 # build-plugins.py, version-plugins.py,
+│                                 # verify_content_integrity.py, prune-orphans.sh,
+│                                 # manual-components.yml (manually staged skills)
+├── benchmarks.json              # Aggregated evaluation results for catalog skills
+├── versions.json                # Skill and plugin versions
+├── skills.sh.json               # Skills.sh marketplace grouping config
+├── catalog-exceptions.yml       # skills/ dirs allowed without a components.d entry
+├── nv-agent-root-cert.pem       # Trust anchor for skill and plugin signature verification
+├── CHANGELOG.md
+├── CONTRIBUTING.md              # Contribution guidelines
+├── SECURITY.md                  # Security reporting policy
+├── CODE_OF_CONDUCT.md           # Community code of conduct
+├── LICENSE-APACHE               # Apache 2.0 (source code)
+└── LICENSE-CC-BY-4.0            # CC BY 4.0 (documentation/skills)
+```
+
+**Skills** are maintained in their respective product repos (see the [Skill Catalog](#skill-catalog)) and synced to this repo daily. Products only appear under `skills/` after the sync pipeline confirms each skill carries:
+
+- `skill.oms.sig` — detached OMS-format signature (verifiable against `nv-agent-root-cert.pem`)
+- `skill-card.md` — skill identity and governance card
+- A Tier-3 evaluation dataset — accepted at `evals/evals.json`, `evals/*.json`, `eval/*.json`, or `benchmark/evals.json`
+
+When evaluation runs produce a `BENCHMARK.md`, it ships alongside the skill so consumers can see verifiable benchmark uplift data.
+
+**Plugins** are maintained in their product teams' repos and registered under `plugins:` in that product's `components.d/<product>.yml`. An hourly plugin sync mirrors each one into `plugins/<name>/`, applies the same signature and compliance gates as the skills sync, and regenerates the marketplace registries and the [Plugin Catalog](#plugin-catalog). Catalog-built plugins such as `nvidia-skills` are defined in `plugins.d/` instead. See [`components.d/README.md`](components.d/README.md) for registering a plugin, [`plugins.d/README.md`](plugins.d/README.md) for catalog-built plugins, and [Verifying Plugins](#verifying-plugins) for what each plugin must carry before it is published.
+
+---
+
+## Standards & Compatibility
+
+This repository adheres to the [Agent Skills specification](https://agentskills.io/specification):
+
+- Skills are portable directories with a `SKILL.md` file at their root.
+- Metadata uses YAML frontmatter with required `name` and `description` fields.
+- Skills follow a progressive disclosure model — lightweight metadata loads at startup, full instructions load on activation.
+- Validate your skill using the [`skills-ref`](https://github.com/agentskills/agentskills/tree/main/skills-ref) reference library.
+
+Plugins follow the [Agent Plugins specification](https://agent-plugins.org) and each agent's native plugin format, such as the [Claude Code plugins reference](https://code.claude.com/docs/en/plugins-reference), so they install the same way as any other plugin for that agent:
+
+- Each plugin ships a Claude Code manifest (`.claude-plugin/plugin.json`), a Codex manifest (`.codex-plugin/plugin.json`), and a Cursor manifest (`.cursor-plugin/plugin.json`), plus a portable [Agent Plugins](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json) manifest (`plugin.json`) for compatible clients such as Hermes.
+- Self-hosted marketplace registries for Claude Code, Codex, and Cursor live at the repo root and list every plugin.
+- Skills inside a plugin are copies of catalog skills and follow the same Agent Skills specification, so every bundled skill can also be installed on its own.
+
+---
+
+## License
+
+Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This code is dual-licensed with documentation/skills under the CC-BY-4.0 AND source code under Apache-2.0 license terms. The full license texts can be found in [LICENSE-APACHE](LICENSE-APACHE) and [LICENSE-CC-BY-4.0](LICENSE-CC-BY-4.0) respectively.
+
+## External Materials
+
+NOTICE AND DISCLAIMER: This software automatically retrieves, accesses or interacts with external materials.  Those retrieved materials are not distributed with this software and are governed solely by separate terms, conditions and licenses.  You are solely responsible for finding, reviewing and complying with all applicable terms, conditions, and licenses, and for verifying the security, integrity and suitability of any retrieved materials for your specific use case. This software is provided "AS IS", without warranty of any kind. The author makes no representations or warranties regarding any retrieved materials, and assumes no liability for any losses, damages, liabilities or legal consequences from your use or inability to use this software or any retrieved materials. Use this software and the retrieved materials at your own risk.

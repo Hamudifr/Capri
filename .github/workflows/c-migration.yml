@@ -1,0 +1,42 @@
+name: Native C migration checks
+
+on:
+  push:
+    branches: ["main", "migration/gnu11-posix-runtime-2026-11-25"]
+    paths:
+      - "c/**"
+      - ".github/workflows/c-migration.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "c/**"
+      - ".github/workflows/c-migration.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c-migration-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gnu11:
+    name: GNU11 build and regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install native SQLite development headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsqlite3-dev
+      - name: Verify optimized build and tests
+        run: |
+          make -C c clean all test
+      - name: Verify AddressSanitizer and UndefinedBehaviorSanitizer
+        run: |
+          make -C c clean test CFLAGS="-std=gnu11 -O1 -g -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-omit-frame-pointer" LDLIBS="-lm -lsqlite3 -pthread -fsanitize=address,undefined"
