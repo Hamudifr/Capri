@@ -43,8 +43,11 @@ class TestCipherClassification(unittest.TestCase):
         self.assertTrue(verdict.evidence)
 
     def test_stream_detected(self) -> None:
-        import os
-        blob = os.urandom(2048)
+        # A fixed seed keeps this statistical fixture reproducible. os.urandom
+        # made the test itself flaky because finite random samples can
+        # occasionally correlate with the English-frequency heuristic.
+        import random
+        blob = random.Random(0).randbytes(2048)
         verdict = classify_cipher(blob)
         self.assertEqual(verdict.kind, "stream")
 
