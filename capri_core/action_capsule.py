@@ -15,6 +15,8 @@ from enum import Enum
 from typing import Iterable, Mapping
 from uuid import uuid4
 
+from .canonical_json import content_digest as _content_digest
+
 
 ZERO_HASH = "0" * 64
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
