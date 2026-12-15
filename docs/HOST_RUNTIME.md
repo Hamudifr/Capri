@@ -75,6 +75,8 @@ The SQLite session store's `max_output_chars` must be at least the greater of th
 
 The default `security_mode="required"` fails closed if any of the provenance or input-guard components are missing or inconsistent. The explicit `security_mode="compatibility"` opt-out exists only for isolated tests and legacy migrations; do not use it for production hosts.
 
+For every proposed tool call, the host reauthenticates the same credential and issues a fresh signed seal bound to a bridge-generated operation ID. The bridge preflights all per-call contexts before any handler runs, rejects principal changes and permission expansion relative to the authenticated turn, and never uses the model's call ID as an authority identifier. This avoids reusing a one-time replay-protected seal across multiple tool calls.
+
 The instruction-override guard is defense-in-depth over tool-argument strings. It is not a semantic classifier and does not provide complete protection against indirect prompt injection in retrieved memory or knowledge-graph content. Host permissions remain the authority boundary: untrusted context cannot add permissions. Higher-risk tools still require host-side resource authorization and any required owner approval policy.
 
 Example:
