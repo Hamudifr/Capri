@@ -328,6 +328,7 @@ def validate_skill_tree(repository_root: Path) -> dict[str, Any]:
             return failure("skills registry is unreadable or invalid JSON")
         if (
             type(registry) is not dict
+            or type(registry.get("schema_version")) is not int
             or registry.get("schema_version") != 1
             or type(registry.get("packages")) is not list
         ):
