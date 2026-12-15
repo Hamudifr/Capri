@@ -38,6 +38,9 @@ from capri_runtime import (
     UntrustedKnowledgeContext,
 )
 from capri_runtime.host_runtime import CapriHostRuntime, HostRuntimeError, HostWorkerReservation
+from capri_runtime.instruction_override_guard import InstructionOverrideGuard
+from capri_runtime.testing import make_authority
+from capri_runtime.trust_boundary import FileReplayStore
 from capri_runtime.security_store import SQLiteSecurityStore
 from capri_runtime.tools import AuditSink
 from capri_runtime.tasks import TaskNotFoundError, TaskValidationError
@@ -99,10 +102,54 @@ class CapriHostRuntimeTests(unittest.TestCase):
             permissions_for=lambda principal_id: (),
         )
 
+    def test_default_host_runtime_requires_provenance_and_input_guard(self):
+        with self.assertRaisesRegex(HostRuntimeError, "secure host runtime"):
+            CapriHostRuntime(self.authority, self.store, self.orchestrator)
+
+    def test_secure_host_runtime_accepts_durable_provenance_and_enabled_guard(self):
+        issuer, verifier = make_authority(
+            enforce_lifecycle=True,
+            replay_store=FileReplayStore(os.path.join(self.temp.name, "provenance-replay.store")),
+        )
+        authority = HostAuthorityResolver(
+            authenticate=lambda credential: "alice" if credential == "alice-token" else None,
+            permissions_for=lambda _principal: (),
+            provenance_issuer=issuer,
+        )
+        executor = ToolExecutor(
+            ToolRegistry(), InMemoryAuditSink(),
+            provenance_verifier=verifier,
+            input_guard=InstructionOverrideGuard(),
+        )
+        orchestrator = ToolOrchestrator(self.adapter, ToolExecutionBridge(executor))
+        host = CapriHostRuntime(authority, self.store, orchestrator)
+        self.assertIsInstance(host, CapriHostRuntime)
+
+    def test_secure_host_runtime_rejects_disabled_input_guard(self):
+        issuer, verifier = make_authority(
+            enforce_lifecycle=True,
+            replay_store=FileReplayStore(os.path.join(self.temp.name, "disabled-guard-replay.store")),
+        )
+        authority = HostAuthorityResolver(
+            authenticate=lambda credential: "alice" if credential == "alice-token" else None,
+            permissions_for=lambda _principal: (),
+            provenance_issuer=issuer,
+        )
+        from capri_runtime.instruction_override_guard import InstructionOverrideConfig
+        executor = ToolExecutor(
+            ToolRegistry(), InMemoryAuditSink(),
+            provenance_verifier=verifier,
+            input_guard=InstructionOverrideGuard(InstructionOverrideConfig(enabled=False)),
+        )
+        orchestrator = ToolOrchestrator(self.adapter, ToolExecutionBridge(executor))
+        with self.assertRaisesRegex(HostRuntimeError, "enabled InstructionOverrideGuard"):
+            CapriHostRuntime(authority, self.store, orchestrator)
+
     def tearDown(self):
         self.temp.cleanup()
 
     def make_host(self, **kwargs):
+        kwargs.setdefault("security_mode", "compatibility")
         if kwargs.get("worker_registry") is not None:
             kwargs.setdefault("worker_lifecycle_audit_sink", InMemoryAuditSink())
         return CapriHostRuntime(
@@ -1403,6 +1450,7 @@ class CapriHostRuntimeTests(unittest.TestCase):
                 authority,
                 self.store,
                 self.orchestrator,
+                security_mode="compatibility",
                 task_store=self.task_store,
                 strategy_store=untrusted_store,
                 strategy_evidence_authority=evidence_authority,
@@ -1412,6 +1460,7 @@ class CapriHostRuntimeTests(unittest.TestCase):
             authority,
             self.store,
             self.orchestrator,
+            security_mode="compatibility",
             task_worker=worker,
             task_store=self.task_store,
             execution_evidence_journal=journal,
