@@ -25,7 +25,7 @@ class ExtractionProposalTests(unittest.TestCase):
         source = "A woman with violet hair stands beside a red car."
         candidate = ExtractionCandidate(
             "c1", "entity", "person",
-            (EvidenceSpan(0, 6, "A woman"),),
+            (EvidenceSpan(0, 7, "A woman"),),
         )
         proposal = ExtractionProposal(source, (candidate,))
         self.assertEqual(proposal.unresolved, (candidate,))
