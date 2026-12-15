@@ -44,7 +44,32 @@ class SelfImprovementOrchestratorPersistenceTests(unittest.TestCase):
             self.assertEqual(len(lines), 1)
             stored = json.loads(lines[0])
             self.assertEqual(stored["health"], "healthy")
+            self.assertEqual(
+                stored["receipt_persistence"]["status"], "written"
+            )
+            self.assertEqual(stored, report)
             self.assertEqual(len(stored["stages"]), 8)
+
+    def test_receipt_serialization_failure_downgrades_health(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "results.jsonl"
+            orchestrator = self._orchestrator(path)
+            orchestrator._stage_registry = lambda: {
+                "skills_loaded": 1,
+                "not_json_serializable": object(),
+            }
+
+            report = orchestrator.run()
+
+            self.assertEqual(report["health"], "degraded")
+            self.assertEqual(
+                report["receipt_persistence"]["status"], "unconfirmed"
+            )
+            self.assertEqual(
+                report["receipt_persistence"]["error_type"], "TypeError"
+            )
+            self.assertEqual(len(report["stages"]), 8)
+            self.assertEqual(path.read_text(encoding="utf-8"), "")
 
     def test_receipt_write_failure_downgrades_health(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

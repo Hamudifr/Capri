@@ -240,6 +240,9 @@ class SelfImprovementOrchestrator:
                 f"{bughunt.get('findings', 0)} bug-hunt finding(s), "
                 f"{bughunt.get('high_severity', 0)} high"),
         }
+        # The durable receipt must describe its own successful persistence.
+        # If the write fails, the returned report is downgraded below.
+        report["receipt_persistence"] = {"status": "written"}
         try:
             self._persist(report)
         except (OSError, TypeError, ValueError) as exc:
@@ -256,8 +259,6 @@ class SelfImprovementOrchestrator:
                 "DEGRADED — receipt persistence could not be confirmed; "
                 + report["verdict"]
             )
-        else:
-            report["receipt_persistence"] = {"status": "written"}
         return report
 
     def _persist(self, report: dict) -> None:
