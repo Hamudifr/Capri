@@ -807,14 +807,18 @@ class ToolExecutor:
         if idempotency_key is not None and not isinstance(idempotency_key, str):
             raise ToolValidationError("idempotency_key must be a string when provided")
         spec, handler = self.registry.resolve(name)
-        if spec.permission not in context.permissions:
-            raise PermissionDeniedError("host context lacks the required tool permission")
         encoded, raw = _canonical_json(arguments, max_bytes=self.max_argument_bytes, label="arguments")
         if not isinstance(arguments, dict):
             raise ToolValidationError("tool arguments must be a JSON object")
         _assert_json_object_keys(arguments)
-        _validate_value(json.loads(encoded), spec.schema())
         digest = hashlib.sha256(raw).hexdigest()
+        if spec.permission not in context.permissions:
+            self._audit(
+                context.principal_id, spec.name, digest,
+                "permission_denied", "tool_permission_denied",
+            )
+            raise PermissionDeniedError("host context lacks the required tool permission")
+        _validate_value(json.loads(encoded), spec.schema())
         if self.provenance_verifier is not None:
             try:
                 provenance_valid = self.provenance_verifier.verify(
