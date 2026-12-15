@@ -34,18 +34,15 @@ execution authority. Deterministic, offline, stdlib-only.
 from __future__ import annotations
 
 import hashlib
-import json
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Callable, Sequence
 
-from capri_core.validation import contains_surrogate
 from .proof import REFUTED, VERIFIED, ProofClaim, ProofReport
 from .swarm import (
     SWARM_FAILED,
     SWARM_MAX_AGENTS,
-    SWARM_MAX_CAPABILITIES,
     SWARM_MAX_TASKS,
     SWARM_PARTIAL,
     SWARM_STATUSES,
@@ -71,6 +68,18 @@ MAX_PARALLEL_WORKERS = 64
 
 # Max-mode batch mode: the hard cap on how many goals one batch may run.
 MAX_BATCH_GOALS = 50
+
+__all__ = [
+    "MAX_PARALLEL_WORKERS",
+    "MAX_BATCH_GOALS",
+    "SWARM_MAX_AGENTS",
+    "SWARM_MAX_CAPABILITIES",
+    "SWARM_MAX_TASKS",
+    "SwarmHarnessConfig",
+    "SwarmHarnessReceipt",
+    "SwarmBatchReceipt",
+    "SwarmHarness",
+]
 
 
 @dataclass(frozen=True, slots=True)
