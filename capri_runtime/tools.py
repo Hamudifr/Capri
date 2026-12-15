@@ -60,6 +60,15 @@ class PermissionDeniedError(ToolBoundaryError):
 class InputBlockedError(ToolBoundaryError):
     """Untrusted tool input was blocked by the instruction-override guard."""
 
+    def __init__(self, error_code: str = "instruction_override_detected") -> None:
+        if error_code not in {
+            "instruction_override_detected",
+            "instruction_override_guard_failed",
+        }:
+            raise ValueError("unsupported input-block reason")
+        self.error_code = error_code
+        super().__init__("tool input was blocked by the instruction-override guard")
+
 
 class AuditError(ToolBoundaryError):
     """Audit persistence failed; execution is blocked or its outcome is uncertain."""
@@ -868,7 +877,8 @@ class ToolExecutor:
                     else "instruction_override_detected",
                 )
                 raise InputBlockedError(
-                    "tool input was blocked by the instruction-override guard"
+                    "instruction_override_guard_failed" if guard_failed
+                    else "instruction_override_detected"
                 ) from None
         # Idempotency must be evaluated before any side effect: budget reservation,
         # resource authorization, and the handler itself. A live completed record
