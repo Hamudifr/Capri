@@ -1292,7 +1292,9 @@ class CapriHostRuntime:
                         )
                     else:
                         released = self._worker_registry.release_reservation(
-                            stored.reservation, authenticated_worker_id=worker_id,
+                            stored.reservation,
+                            authenticated_worker_id=worker_id,
+                            observed_unreserved_in_flight=observed_in_flight,
                         )
             except WorkerRegistryError:
                 self._finish_worker_audit_operation()
