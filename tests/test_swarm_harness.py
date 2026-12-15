@@ -5,6 +5,8 @@ ordering, verified aggregation (weakest evidence, never inflated), fail-closed
 behavior on refuted/unassigned tasks, receipt integrity, and the sequential
 fallback. Stdlib-only unittest, deterministic, offline.
 """
+import threading
+import time
 import unittest
 
 from capri_runtime.proof import ProofClaim, ProofReport, REFUTED, VERIFIED
@@ -99,6 +101,45 @@ class SwarmHarnessTests(unittest.TestCase):
             harness.register_agent(make_agent(f"a{i}", ["cap"]))
         with self.assertRaises(SwarmError):
             harness.register_agent(make_agent("overflow", ["cap"]))
+
+    def test_concurrent_registration_respects_configured_fleet_limit(self):
+        harness = SwarmHarness(config=SwarmHarnessConfig(max_agents=1))
+        original_register = harness.dispatcher.register_agent
+        start = threading.Barrier(8)
+        outcomes = []
+        outcomes_lock = threading.Lock()
+
+        def delayed_register(agent):
+            # Widen the check/register window. Without one atomic critical
+            # section, every thread can pass the same capacity check.
+            time.sleep(0.05)
+            return original_register(agent)
+
+        harness.dispatcher.register_agent = delayed_register
+
+        def register(index):
+            start.wait(timeout=5)
+            try:
+                harness.register_agent(make_agent(f"racer-{index}", ["cap"]))
+                outcome = "registered"
+            except SwarmError:
+                outcome = "rejected"
+            with outcomes_lock:
+                outcomes.append(outcome)
+
+        threads = [
+            threading.Thread(target=register, args=(index,))
+            for index in range(8)
+        ]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=5)
+
+        self.assertTrue(all(not thread.is_alive() for thread in threads))
+        self.assertEqual(outcomes.count("registered"), 1)
+        self.assertEqual(outcomes.count("rejected"), 7)
+        self.assertEqual(len(harness.agents()), 1)
 
     def test_tasks_over_max_rejected(self):
         harness = SwarmHarness()

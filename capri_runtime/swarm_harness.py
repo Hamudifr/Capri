@@ -219,7 +219,7 @@ class SwarmHarness:
         with self._lock:
             if len(self.dispatcher.agents()) >= self.config.max_agents:
                 raise SwarmError("max swarm fleet size reached")
-        return self.dispatcher.register_agent(agent)
+            return self.dispatcher.register_agent(agent)
 
     def register_fleet(self, agents: Sequence[SwarmAgent]) -> tuple[SwarmAgent, ...]:
         """Register a batch of sub-agents (capped at the max fleet size)."""
@@ -231,7 +231,8 @@ class SwarmHarness:
         return tuple(registered)
 
     def agents(self) -> tuple[SwarmAgent, ...]:
-        return self.dispatcher.agents()
+        with self._lock:
+            return self.dispatcher.agents()
 
     def _dispatch_one(
         self,
@@ -250,7 +251,8 @@ class SwarmHarness:
             task.description, task.required_capability,
             task.task_id or task_id_for(goal_id, index, task.required_capability),
         )
-        agent = self.dispatcher._best_agent(task)
+        with self._lock:
+            agent = self.dispatcher._best_agent(task)
         if agent is None:
             return SwarmResult(task, None, "", None)
         raw = handler(task, agent)
@@ -342,7 +344,7 @@ class SwarmHarness:
 
         return SwarmHarnessReceipt(
             goal_id=goal_id,
-            fleet_size=len(self.dispatcher.agents()),
+            fleet_size=len(self.agents()),
             task_count=len(tasks),
             dispatch_mode=mode,
             outcome=outcome,
