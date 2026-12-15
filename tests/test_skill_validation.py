@@ -28,6 +28,7 @@ class SkillValidationTests(unittest.TestCase):
         self.assertEqual(report["status"], "pass", report)
         self.assertEqual(report["summary"]["skills"], 2)
         self.assertEqual(report["summary"]["valid"], 2)
+        self.assertEqual({item["directory"] for item in report["skills"]}, {"capri-github", "capri-notion"})
 
 
     def test_ignores_skill_collection_directories_without_a_direct_manifest(self):
@@ -36,8 +37,8 @@ class SkillValidationTests(unittest.TestCase):
             write_skill(
                 root,
                 "sample-skill",
-                "name: sample-skill\\n"
-                "description: Use when validating a sample skill package.\\n",
+                "name: sample-skill\n"
+                "description: Use when validating a sample skill package.\n",
             )
             (root / "skills" / "vendor-collection").mkdir()
             (root / "skills" / "vendor-collection" / "nested-skill").mkdir()
