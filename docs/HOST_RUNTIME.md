@@ -73,7 +73,7 @@ The SQLite session store's `max_output_chars` must be at least the greater of th
 8. Optionally, a `SQLiteTaskStore` for authenticated task creation/read/cancellation.
 9. Optionally, a `TaskWorker`. The host explicitly runs it through `run_task_worker(stop_event)` under its own process supervisor. If both are supplied, they must point to the same database.
 
-The default `security_mode="required"` fails closed if any of the provenance or input-guard components are missing or inconsistent. The explicit `security_mode="compatibility"` opt-out exists only for isolated tests and legacy migrations; do not use it for production hosts.
+The default `security_mode="required"` fails closed if any of the provenance or input-guard components are missing or inconsistent. The issuer, verifier, and guard references are read-only after construction, and the guard policy object is immutable. The explicit `security_mode="compatibility"` opt-out exists only for isolated tests and legacy migrations; do not use it for production hosts.
 
 For every proposed tool call, the host reauthenticates the same credential and issues a fresh signed seal bound to a bridge-generated operation ID. The bridge preflights all per-call contexts before any handler runs, rejects principal changes and permission expansion relative to the authenticated turn, and never uses the model's call ID as an authority identifier. This avoids reusing a one-time replay-protected seal across multiple tool calls.
 
