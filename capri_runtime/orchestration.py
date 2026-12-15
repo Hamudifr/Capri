@@ -629,6 +629,7 @@ class SessionTurnCoordinator:
         *,
         memory_context: UntrustedMemoryContext | None = None,
         knowledge_context: UntrustedKnowledgeContext | None = None,
+        operation_context_factory: Callable[[str], ExecutionContext] | None = None,
     ) -> CommittedOrchestration:
         """Run and persist one turn under local and available durable lease locks."""
         if not callable(getattr(orchestrator, "run", None)):
@@ -639,6 +640,8 @@ class SessionTurnCoordinator:
             raise ToolOrchestrationError("store must support complete-turn commits")
         if not isinstance(session_id, str) or not session_id.strip() or len(session_id) > 256:
             raise ToolOrchestrationError("session_id must be bounded non-empty text")
+        if operation_context_factory is not None and not callable(operation_context_factory):
+            raise ToolOrchestrationError("operation_context_factory must be callable")
 
         lease_methods = (
             "claim_turn_lease",
@@ -714,6 +717,7 @@ class SessionTurnCoordinator:
                     cancellation_event=lease_lost,
                     memory_context=memory_context,
                     knowledge_context=knowledge_context,
+                    operation_context_factory=operation_context_factory,
                 )
                 prefix_length = len(snapshot.messages)
                 if result.messages[:prefix_length] != snapshot.messages:
