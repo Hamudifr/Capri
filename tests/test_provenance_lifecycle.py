@@ -201,6 +201,8 @@ class ReplayStoreTests(unittest.TestCase):
                     # Both children have announced immediately before consume().
                     # Keep the parent lock held briefly so both contend on flock.
                     time.sleep(0.05)
+                    if any(p.poll() is not None for p in processes):
+                        self.fail("a consumer bypassed the held interprocess lock")
                 finally:
                     fcntl.flock(held_lock, fcntl.LOCK_UN)
 
