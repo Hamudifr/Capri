@@ -968,6 +968,10 @@ def validate_provenance_configuration(
         raise HostAuthorityError("provenance issuer and verifier do not share the same trust root")
     if not verifier.replay_protection_enabled:
         raise HostAuthorityError("provenance verifier must enforce replay protection")
+    if getattr(verifier.replay_store, "durable", False) is not True:
+        raise HostAuthorityError(
+            "production provenance verifier must use a durable shared replay store"
+        )
     max_age = verifier.max_age_seconds
     if max_age is None or max_age > ttl:
         raise HostAuthorityError("provenance verifier max age must be set and no longer than issuer TTL")
