@@ -106,6 +106,24 @@ class ToolExecutionTests(unittest.TestCase):
         self.assertEqual(self.calls, [])
         self.assertEqual([event.status for event in audit.events()], ["input_blocked"])
 
+        class BrokenGuard:
+            def inspect(self, _value):
+                raise RuntimeError("private detector failure")
+
+        failed_audit = InMemoryAuditSink()
+        failed_executor = ToolExecutor(
+            self.registry, failed_audit, clock=lambda: self.now,
+            input_guard=BrokenGuard(),
+        )
+        failed_outcome = ToolExecutionBridge(failed_executor).execute_batch(
+            [ToolCallRequest("call-detector-failed", "search", {"query": "ordinary query"})],
+            self.context,
+        )[0]
+        self.assertEqual(failed_outcome.status, "input_blocked")
+        self.assertEqual(failed_outcome.error_code, "instruction_override_guard_failed")
+        self.assertEqual(self.calls, [])
+        self.assertEqual([event.status for event in failed_audit.events()], ["input_blocked"])
+
     def test_instruction_override_guard_errors_fail_closed(self):
         class BrokenGuard:
             def inspect(self, _value):
