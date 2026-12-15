@@ -96,11 +96,17 @@ def classify_cipher(data: bytes) -> CipherVerdict:
       (high frequency score on ASCII text).
     - Transposition ciphers preserve frequency but scramble order
       (high frequency score + low bigram diversity).
-    - Stream/encrypted blobs have flat distributions (low score).
+    - Stream/encrypted blobs have flat distributions or binary output.
+
+    The English-frequency heuristic is meaningful only for text-like
+    input. Reject binary bytes before decoding so random binary samples
+    cannot accidentally correlate with English letter frequencies.
     """
     if not data:
         return CipherVerdict("unknown", ["empty input"])
-    text = data.decode("latin-1")
+    if any(not (32 <= byte <= 126 or byte in (9, 10, 13)) for byte in data):
+        return CipherVerdict("stream", ["non-text binary data"])
+    text = data.decode("ascii")
     score = frequency_score(text)
     if score >= 0.85:
         return CipherVerdict("substitution",
