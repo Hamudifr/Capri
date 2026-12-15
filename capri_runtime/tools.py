@@ -367,7 +367,12 @@ class HostAuthorityResolver:
             raise HostAuthorityError("provenance_issuer must be a trusted ProvenanceIssuer")
         self._authenticate = authenticate
         self._permissions_for = permissions_for
-        self.provenance_issuer = provenance_issuer
+        self._provenance_issuer = provenance_issuer
+
+    @property
+    def provenance_issuer(self) -> ProvenanceIssuer | None:
+        """Return the immutable issuer selected by the trusted host at startup."""
+        return self._provenance_issuer
 
     def for_operation(
         self, context: ExecutionContext, operation_id: str
@@ -704,8 +709,18 @@ class ToolExecutor:
         self.budget_store = budget_store
         self.idempotency_store = idempotency_store
         self.idempotency_ttl_seconds = idempotency_ttl_seconds
-        self.provenance_verifier = provenance_verifier
-        self.input_guard = input_guard
+        self._provenance_verifier = provenance_verifier
+        self._input_guard = input_guard
+
+    @property
+    def provenance_verifier(self) -> ProvenanceVerifier | None:
+        """Return the verifier fixed at executor construction."""
+        return self._provenance_verifier
+
+    @property
+    def input_guard(self) -> InstructionOverrideGuard | None:
+        """Return the guard fixed at executor construction."""
+        return self._input_guard
 
     def set_budget_store(self, budget_store: SQLiteBudgetStore) -> None:
         if not isinstance(budget_store, SQLiteBudgetStore):
