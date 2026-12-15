@@ -350,15 +350,40 @@ class FileReplayStore(ReplayStore):
     __slots__ = ("_path", "_lock_path", "_epoch_path")
     _HEADER = "#CAPRI-REPLAY-STORE"
 
+    @staticmethod
+    def _fsync_directory(directory: str) -> None:
+        """Persist directory-entry changes on POSIX filesystems."""
+        flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+        fd = os.open(directory, flags)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
     def __init__(self, path) -> None:
-        os.makedirs(os.path.dirname(os.path.abspath(path)) or ".", exist_ok=True)
-        self._path = str(path)
-        self._lock_path = self._path + ".lock"
-        self._epoch_path = self._path + ".epoch"
         if fcntl is None:  # pragma: no cover - non-POSIX
             raise TrustBoundaryError(
                 "FileReplayStore requires fcntl (POSIX); use a shared "
                 "database-backed ReplayStore on non-POSIX systems")
+        directory = os.path.dirname(os.path.abspath(path)) or "."
+        missing_directories = []
+        current = directory
+        while not os.path.exists(current):
+            missing_directories.append(current)
+            parent = os.path.dirname(current)
+            if parent == current:
+                break
+            current = parent
+        os.makedirs(directory, exist_ok=True)
+        # Persist newly-created directory entries from the nearest existing
+        # ancestor downwards. A file fsync alone does not persist its parent
+        # directory entry across a power loss.
+        for created_directory in reversed(missing_directories):
+            parent = os.path.dirname(created_directory) or "."
+            self._fsync_directory(parent)
+        self._path = str(path)
+        self._lock_path = self._path + ".lock"
+        self._epoch_path = self._path + ".epoch"
 
     def _read_epoch(self) -> str | None:
         try:
@@ -376,6 +401,7 @@ class FileReplayStore(ReplayStore):
             f.flush()
             os.fsync(f.fileno())
         os.replace(tmp, self._epoch_path)
+        self._fsync_directory(os.path.dirname(os.path.abspath(self._epoch_path)) or ".")
 
     def consume(self, issuer_id: str, nonce: str) -> bool:
         key = issuer_id + "\x00" + nonce
@@ -395,6 +421,7 @@ class FileReplayStore(ReplayStore):
                         store.write((self._HEADER + " " + epoch + "\n").encode())
                         store.flush()
                         os.fsync(store.fileno())
+                    self._fsync_directory(os.path.dirname(os.path.abspath(self._path)) or ".")
                 # Verify the store header matches the sidecar epoch.
                 with open(self._path, "a+b") as store:
                     store.seek(0)
