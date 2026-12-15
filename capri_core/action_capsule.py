@@ -15,6 +15,11 @@ from enum import Enum
 from typing import Iterable, Mapping
 from uuid import uuid4
 
+from .canonical_json import content_digest as _content_digest
+
+# Preserve the historical private import while exposing the shared public name.
+content_digest = _content_digest
+
 
 ZERO_HASH = "0" * 64
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -649,5 +654,5 @@ def verify_action_capsule_history(
 __all__ = [
     "ZERO_HASH", "ActionCapsuleError", "CapsuleIntegrityError", "CapsuleState",
     "ActionCapsule", "CapsuleEvent", "create_action_capsule",
-    "transition_action_capsule", "verify_action_capsule_history",
+    "transition_action_capsule", "verify_action_capsule_history", "content_digest", "_content_digest",
 ]

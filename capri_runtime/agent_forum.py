@@ -153,6 +153,7 @@ class Proposal:
     version: int
     created_at: str
     updated_at: str
+    eligible_voter_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -299,8 +300,16 @@ class SQLiteAgentForum:
                     state TEXT NOT NULL,
                     version INTEGER NOT NULL,
                     created_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
+                    updated_at TEXT NOT NULL,
+                    eligible_voter_ids_json TEXT NOT NULL DEFAULT '[]'
                 )""")
+                proposal_columns = {
+                    row[1] for row in connection.execute("PRAGMA table_info(proposals)")
+                }
+                if "eligible_voter_ids_json" not in proposal_columns:
+                    connection.execute(
+                        "ALTER TABLE proposals ADD COLUMN eligible_voter_ids_json TEXT NOT NULL DEFAULT '[]'"
+                    )
                 connection.execute("""CREATE TABLE IF NOT EXISTS proposal_votes (
                     vote_id INTEGER PRIMARY KEY AUTOINCREMENT,
                     proposal_id TEXT NOT NULL REFERENCES proposals(proposal_id) ON DELETE RESTRICT,
@@ -432,7 +441,9 @@ class SQLiteAgentForum:
 
     def propose(
         self, author_id: str, title: str, body: dict[str, Any], *,
-        rationale: str = "", profound: bool = False, now: datetime | None = None,
+        rationale: str = "", profound: bool = False,
+        eligible_voter_ids: list[str] | tuple[str, ...] | None = None,
+        now: datetime | None = None,
     ) -> Proposal:
         author_id = _text(author_id, "author_id", 128)
         title = _text(title, "title", 200)
@@ -440,6 +451,15 @@ class SQLiteAgentForum:
         rationale = _text(rationale, "rationale", 2_000) if rationale else ""
         if type(profound) is not bool:
             raise ForumValidationError("profound must be a boolean")
+        if eligible_voter_ids is not None:
+            if type(eligible_voter_ids) not in (list, tuple) or not eligible_voter_ids or len(eligible_voter_ids) > 128:
+                raise ForumValidationError("eligible_voter_ids must contain 1–128 agent IDs")
+            eligible_voter_ids = tuple(
+                _text(voter_id, "eligible voter ID", 128)
+                for voter_id in eligible_voter_ids
+            )
+            if len(set(eligible_voter_ids)) != len(eligible_voter_ids):
+                raise ForumValidationError("eligible_voter_ids must not contain duplicates")
         stamp = _stamp(now)
         proposal_id = str(uuid4())
         with self._lock:
@@ -448,10 +468,21 @@ class SQLiteAgentForum:
                 connection.execute("BEGIN IMMEDIATE")
                 if not self._agent_exists(connection, author_id):
                     raise ForumNotFoundError("author agent does not exist")
+                if eligible_voter_ids is None:
+                    eligible_voter_ids = tuple(
+                        row[0] for row in connection.execute(
+                            "SELECT agent_id FROM agents ORDER BY agent_id"
+                        ).fetchall()
+                    )
+                if any(not self._agent_exists(connection, voter_id) for voter_id in eligible_voter_ids):
+                    raise ForumNotFoundError("eligible voter does not exist")
+                eligible_json = json.dumps(
+                    list(eligible_voter_ids), ensure_ascii=False, separators=(",", ":"),
+                )
                 connection.execute(
-                    """INSERT INTO proposals(proposal_id,author_id,title,body_json,rationale,profound,state,version,created_at,updated_at)
-                    VALUES(?,?,?,?,?,?, 'open', 1, ?, ?)""",
-                    (proposal_id, author_id, title, body_json, rationale, 1 if profound else 0, stamp, stamp),
+                    """INSERT INTO proposals(proposal_id,author_id,title,body_json,rationale,profound,state,version,created_at,updated_at,eligible_voter_ids_json)
+                    VALUES(?,?,?,?,?,?, 'open', 1, ?, ?, ?)""",
+                    (proposal_id, author_id, title, body_json, rationale, 1 if profound else 0, stamp, stamp, eligible_json),
                 )
                 connection.execute(
                     "INSERT INTO proposal_events(proposal_id,timestamp,state,version,event_type) VALUES(?,?,'open',1,'created')",
@@ -472,7 +503,12 @@ class SQLiteAgentForum:
     def _proposal_row(row: tuple[Any, ...]) -> Proposal:
         try:
             body = json.loads(row[3])
-            if type(body) is not dict:
+            eligible_voter_ids = json.loads(row[10])
+            if type(body) is not dict or type(eligible_voter_ids) is not list:
+                raise ValueError
+            if any(type(voter_id) is not str or not voter_id for voter_id in eligible_voter_ids):
+                raise ValueError
+            if len(set(eligible_voter_ids)) != len(eligible_voter_ids) or len(eligible_voter_ids) > 128:
                 raise ValueError
             if row[6] not in _PROPOSAL_STATES or type(row[7]) is not int or row[7] < 1:
                 raise ValueError
@@ -481,6 +517,7 @@ class SQLiteAgentForum:
             raise ForumValidationError("persisted proposal is corrupt") from None
         return Proposal(
             row[0], row[1], row[2], body, row[4], bool(row[5]), row[6], row[7], row[8], row[9],
+            tuple(eligible_voter_ids),
         )
 
     def get_proposal(self, proposal_id: str) -> Proposal:
@@ -489,7 +526,7 @@ class SQLiteAgentForum:
             connection = self._connect()
             try:
                 row = connection.execute(
-                    "SELECT proposal_id,author_id,title,body_json,rationale,profound,state,version,created_at,updated_at FROM proposals WHERE proposal_id=?",
+                    "SELECT proposal_id,author_id,title,body_json,rationale,profound,state,version,created_at,updated_at,eligible_voter_ids_json FROM proposals WHERE proposal_id=?",
                     (proposal_id,),
                 ).fetchone()
             finally:
@@ -504,14 +541,14 @@ class SQLiteAgentForum:
             try:
                 if state is None:
                     rows = connection.execute(
-                        "SELECT proposal_id,author_id,title,body_json,rationale,profound,state,version,created_at,updated_at FROM proposals ORDER BY created_at, proposal_id"
+                        "SELECT proposal_id,author_id,title,body_json,rationale,profound,state,version,created_at,updated_at,eligible_voter_ids_json FROM proposals ORDER BY created_at, proposal_id"
                     ).fetchall()
                 else:
                     state = _text(state, "state", 32)
                     if state not in _PROPOSAL_STATES:
                         raise ForumValidationError("proposal state is unsupported")
                     rows = connection.execute(
-                        """SELECT proposal_id,author_id,title,body_json,rationale,profound,state,version,created_at,updated_at
+                        """SELECT proposal_id,author_id,title,body_json,rationale,profound,state,version,created_at,updated_at,eligible_voter_ids_json
                         FROM proposals WHERE state=? ORDER BY created_at, proposal_id""",
                         (state,),
                     ).fetchall()
@@ -537,7 +574,7 @@ class SQLiteAgentForum:
             try:
                 connection.execute("BEGIN IMMEDIATE")
                 proposal = connection.execute(
-                    "SELECT state,version FROM proposals WHERE proposal_id=?", (proposal_id,),
+                    "SELECT state,version,eligible_voter_ids_json FROM proposals WHERE proposal_id=?", (proposal_id,),
                 ).fetchone()
                 if proposal is None:
                     raise ForumNotFoundError("proposal does not exist")
@@ -545,6 +582,16 @@ class SQLiteAgentForum:
                     raise ForumConflictError("proposal is not open and cannot accept votes")
                 if not self._agent_exists(connection, agent_id):
                     raise ForumNotFoundError("voting agent does not exist")
+                try:
+                    eligible_voters = json.loads(proposal[2])
+                except (TypeError, ValueError):
+                    raise ForumValidationError("persisted proposal voter roster is corrupt") from None
+                if not isinstance(eligible_voters, list):
+                    raise ForumValidationError("persisted proposal voter roster is corrupt")
+                if not eligible_voters:
+                    eligible_voters = [row[0] for row in connection.execute("SELECT agent_id FROM agents").fetchall()]
+                if agent_id not in eligible_voters:
+                    raise ForumNotFoundError("voting agent is not eligible for this proposal")
                 existing = connection.execute(
                     "SELECT vote_id,decision,rationale FROM proposal_votes WHERE proposal_id=? AND agent_id=?",
                     (proposal_id, agent_id),
@@ -625,14 +672,22 @@ class SQLiteAgentForum:
             connection = self._connect()
             try:
                 row = connection.execute(
-                    "SELECT state,version FROM proposals WHERE proposal_id=?", (proposal_id,),
+                    "SELECT state,version,eligible_voter_ids_json FROM proposals WHERE proposal_id=?", (proposal_id,),
                 ).fetchone()
                 if row is None:
                     raise ForumNotFoundError("proposal does not exist")
                 if row[0] != "open":
                     return self.get_proposal(proposal_id)
                 agree, disagree, abstain = self._tally(connection, proposal_id)
-                eligible = connection.execute("SELECT COUNT(*) FROM agents").fetchone()[0]
+                try:
+                    eligible_voters = json.loads(row[2])
+                except (TypeError, ValueError):
+                    raise ForumValidationError("persisted proposal voter roster is corrupt") from None
+                if not isinstance(eligible_voters, list):
+                    raise ForumValidationError("persisted proposal voter roster is corrupt")
+                eligible = len(eligible_voters) if eligible_voters else connection.execute(
+                    "SELECT COUNT(*) FROM agents"
+                ).fetchone()[0]
                 decided = self.consensus.decide(agree, disagree, abstain, eligible)
                 if decided is None or decided not in {"agreed", "rejected"}:
                     return self.get_proposal(proposal_id)
@@ -823,19 +878,24 @@ class SQLiteAgentForum:
             except (TypeError, ValueError, ForumValidationError):
                 raise ForumValidationError("agent backup capabilities are corrupt") from None
         proposals = connection.execute(
-            "SELECT proposal_id,author_id,title,body_json,rationale,profound,state,version,created_at,updated_at FROM proposals"
+            "SELECT proposal_id,author_id,title,body_json,rationale,profound,state,version,created_at,updated_at,eligible_voter_ids_json FROM proposals"
         ).fetchall()
         agent_ids = {row[0] for row in agents}
-        for proposal_id, author_id, title, body_json, rationale, profound, state, version, created_at, updated_at in proposals:
+        for proposal_id, author_id, title, body_json, rationale, profound, state, version, created_at, updated_at, eligible_json in proposals:
             if author_id not in agent_ids:
                 raise ForumValidationError("proposal backup references an unknown author")
             if state not in _PROPOSAL_STATES:
                 raise ForumValidationError("proposal backup contains an invalid state")
             try:
                 body = json.loads(body_json)
+                eligible_voters = json.loads(eligible_json)
                 _json_value(body)
+                if type(eligible_voters) is not list or any(voter_id not in agent_ids for voter_id in eligible_voters):
+                    raise ValueError
+                if len(set(eligible_voters)) != len(eligible_voters) or len(eligible_voters) > 128:
+                    raise ValueError
             except (TypeError, ValueError, ForumValidationError):
-                raise ForumValidationError("proposal backup body is corrupt") from None
+                raise ForumValidationError("proposal backup body or voter roster is corrupt") from None
         votes = connection.execute("SELECT proposal_id,agent_id FROM proposal_votes").fetchall()
         proposal_ids = {row[0] for row in proposals}
         for proposal_id, agent_id in votes:

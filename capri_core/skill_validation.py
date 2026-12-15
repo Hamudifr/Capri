@@ -295,29 +295,66 @@ def _validate_skill_directory(skill_dir: Path) -> dict[str, Any]:
 
 
 def validate_skill_tree(repository_root: Path) -> dict[str, Any]:
-    """Validate all direct child skill packages under repository_root/skills."""
+    """Validate the explicitly registered first-party skill packages.
+
+    When no registry exists (for example, in isolated tests or external roots),
+    discover direct child directories that contain SKILL.md. Grouping folders
+    and vendored collections without a direct manifest are not packages.
+    """
     root = Path(repository_root)
     skills_root = root / "skills"
-    if not skills_root.exists() or not skills_root.is_dir() or skills_root.is_symlink():
+
+    def failure(message: str) -> dict[str, Any]:
         return {
             "schema_version": 1,
             "tool": "capri-skill-validator",
             "status": "fail",
             "summary": {"skills": 0, "valid": 0, "invalid": 0, "errors": 1, "warnings": 0},
             "skills": [],
-            "errors": [f"skills directory is missing or invalid: {skills_root}"],
+            "errors": [message],
         }
 
-    directories = sorted(path for path in skills_root.iterdir() if path.is_dir() and not path.name.startswith("."))
+    if not skills_root.exists() or not skills_root.is_dir() or skills_root.is_symlink():
+        return failure(f"skills directory is missing or invalid: {skills_root}")
+
+    registry_path = skills_root / "registry.json"
+    if registry_path.is_symlink():
+        return failure("skills registry must not be a symbolic link")
+
+    if registry_path.exists():
+        try:
+            registry = json.loads(registry_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            return failure("skills registry is unreadable or invalid JSON")
+        if (
+            type(registry) is not dict
+            or type(registry.get("schema_version")) is not int
+            or registry.get("schema_version") != 1
+            or type(registry.get("packages")) is not list
+        ):
+            return failure("skills registry must contain schema_version 1 and a packages array")
+        package_names = registry["packages"]
+        if not package_names:
+            return failure("skills registry must list at least one package")
+        if any(
+            type(name) is not str
+            or not _NAME_PATTERN.fullmatch(name)
+            for name in package_names
+        ):
+            return failure("skills registry package names must be direct-child lowercase kebab-case names")
+        if len(set(package_names)) != len(package_names):
+            return failure("skills registry package names must be unique")
+        directories = [skills_root / name for name in sorted(package_names)]
+    else:
+        directories = sorted(
+            path for path in skills_root.iterdir()
+            if not path.name.startswith(".")
+            and path.is_dir()
+            and (path.is_symlink() or (path / "SKILL.md").is_file())
+        )
+
     if not directories:
-        return {
-            "schema_version": 1,
-            "tool": "capri-skill-validator",
-            "status": "fail",
-            "summary": {"skills": 0, "valid": 0, "invalid": 0, "errors": 1, "warnings": 0},
-            "skills": [],
-            "errors": ["no skill package directories found"],
-        }
+        return failure("no skill package directories found")
 
     results = [_validate_skill_directory(path) for path in directories]
     names: dict[str, list[dict[str, Any]]] = {}

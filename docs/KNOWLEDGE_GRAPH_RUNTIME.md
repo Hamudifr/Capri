@@ -58,6 +58,8 @@ host = CapriHostRuntime(
 
 The provider reads `NOTION_API_TOKEN` from the host environment by default. The data-source IDs are configuration, not secrets. Do not place credentials in code, graph records, or prompts.
 
+The composition example assumes `authority` and `orchestrator` already satisfy the default required security contract in [HOST_RUNTIME.md](HOST_RUNTIME.md): matching signed provenance with durable replay protection and an enabled instruction-override guard. Do not use compatibility mode for production.
+
 ## Security properties and limitations
 
 - Graph text, tags, titles, sources, and relationship rationales are untrusted data.

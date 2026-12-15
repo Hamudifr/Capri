@@ -24,6 +24,9 @@ from capri_runtime import (
     ToolRegistry,
 )
 from capri_runtime.budgets import SQLiteBudgetStore
+from capri_runtime.instruction_override_guard import InstructionOverrideGuard
+from capri_runtime.testing import make_authority
+from capri_runtime.trust_boundary import FileReplayStore
 
 
 class OfflineAdapter:
@@ -43,13 +46,24 @@ class HostServiceTests(unittest.TestCase):
         self.task_store = SQLiteTaskStore(
             os.path.join(self.temp.name, "tasks.sqlite3")
         )
+        issuer, verifier = make_authority(
+            enforce_lifecycle=True,
+            replay_store=FileReplayStore(
+                os.path.join(self.temp.name, "provenance-replay.store")
+            ),
+        )
         self.authority = HostAuthorityResolver(
             authenticate=lambda credential: (
                 {"alice-token": "alice", "bob-token": "bob"}.get(credential)
             ),
             permissions_for=lambda principal_id: (),
+            provenance_issuer=issuer,
         )
-        executor = ToolExecutor(ToolRegistry(), InMemoryAuditSink())
+        executor = ToolExecutor(
+            ToolRegistry(), InMemoryAuditSink(),
+            provenance_verifier=verifier,
+            input_guard=InstructionOverrideGuard(),
+        )
         self.orchestrator = ToolOrchestrator(
             OfflineAdapter(), ToolExecutionBridge(executor),
         )

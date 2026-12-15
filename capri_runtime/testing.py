@@ -19,7 +19,7 @@ from __future__ import annotations
 from nacl.signing import SigningKey
 
 from .tools import ExecutionContext, ToolExecutor
-from .trust_boundary import ProvenanceIssuer, ProvenanceVerifier, TrustLevel
+from .trust_boundary import ProvenanceIssuer, ProvenanceVerifier, ReplayStore, TrustLevel
 
 __all__ = ["make_authority", "trusted_context", "trusted_executor"]
 
@@ -28,6 +28,7 @@ def make_authority(
     *,
     issuer_id: str = "test-authority",
     enforce_lifecycle: bool = False,
+    replay_store: ReplayStore | None = None,
 ) -> tuple[ProvenanceIssuer, ProvenanceVerifier]:
     """Create a matched issuer + verifier pair with a process-local Ed25519 keypair.
 
@@ -51,7 +52,8 @@ def make_authority(
             private_seed, issuer_id=issuer_id, default_ttl_seconds=ttl)
         verifier = ProvenanceVerifier(
             public_key, expected_issuer_id=issuer_id,
-            replay_protection=True, max_age_seconds=ttl)
+            replay_protection=True, max_age_seconds=ttl,
+            replay_store=replay_store)
     else:
         issuer = ProvenanceIssuer(private_seed, issuer_id=issuer_id)
         verifier = ProvenanceVerifier(public_key, expected_issuer_id=issuer_id)

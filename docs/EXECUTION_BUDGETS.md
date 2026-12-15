@@ -2,6 +2,8 @@
 
 Capri's optional `SQLiteBudgetStore` enforces conservative per-principal quotas before provider, tool, and durable task-step execution. Pass one shared store to `CapriHostRuntime(budget_store=...)`; the host wires that same ledger into the orchestrator, tool executor, and task engine. Supplying different ledgers is rejected.
 
+Budget-store configuration is additive: the runtime must still use the default required provenance and input-guard composition described in [HOST_RUNTIME.md](HOST_RUNTIME.md). Do not use compatibility mode to bypass those checks in production.
+
 ## Default policy
 
 The default policy is persisted in the budget database so a restart cannot silently change the active window or reset limits.

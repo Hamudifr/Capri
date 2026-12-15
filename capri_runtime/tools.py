@@ -20,7 +20,13 @@ from uuid import uuid4
 
 from capri_core.validation import contains_surrogate as _contains_surrogate
 from .instruction_override_guard import InstructionOverrideGuard
-from .trust_boundary import ProvenanceIssuer, ProvenanceSeal, ProvenanceVerifier, TrustLevel
+from .trust_boundary import (
+    OPERATION_ID_RE,
+    ProvenanceIssuer,
+    ProvenanceSeal,
+    ProvenanceVerifier,
+    TrustLevel,
+)
 
 from .budgets import BudgetExceededError, SQLiteBudgetStore
 from .idempotency import (
@@ -54,6 +60,15 @@ class PermissionDeniedError(ToolBoundaryError):
 class InputBlockedError(ToolBoundaryError):
     """Untrusted tool input was blocked by the instruction-override guard."""
 
+    def __init__(self, error_code: str = "instruction_override_detected") -> None:
+        if error_code not in {
+            "instruction_override_detected",
+            "instruction_override_guard_failed",
+        }:
+            raise ValueError("unsupported input-block reason")
+        self.error_code = error_code
+        super().__init__("tool input was blocked by the instruction-override guard")
+
 
 class AuditError(ToolBoundaryError):
     """Audit persistence failed; execution is blocked or its outcome is uncertain."""
@@ -81,7 +96,6 @@ _SCHEMA_KEYS = {
 }
 _TYPES = {"object", "array", "string", "integer", "number", "boolean", "null"}
 _NAME_RE = re.compile(r"^[a-z][a-z0-9_.-]{0,63}$")
-_OPERATION_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
 
 
 def _canonical_json(value: Any, *, max_bytes: int, label: str) -> tuple[str, bytes]:
@@ -353,7 +367,12 @@ class HostAuthorityResolver:
             raise HostAuthorityError("provenance_issuer must be a trusted ProvenanceIssuer")
         self._authenticate = authenticate
         self._permissions_for = permissions_for
-        self.provenance_issuer = provenance_issuer
+        self._provenance_issuer = provenance_issuer
+
+    @property
+    def provenance_issuer(self) -> ProvenanceIssuer | None:
+        """Return the immutable issuer selected by the trusted host at startup."""
+        return self._provenance_issuer
 
     def for_operation(
         self, context: ExecutionContext, operation_id: str
@@ -368,7 +387,7 @@ class HostAuthorityResolver:
                 or any(not isinstance(item, str) or not item or len(item) > 128
                        or _contains_surrogate(item) for item in context.permissions)):
             raise HostAuthorityError("trusted execution context is invalid")
-        if not isinstance(operation_id, str) or not _OPERATION_RE.fullmatch(operation_id):
+        if not isinstance(operation_id, str) or not OPERATION_ID_RE.fullmatch(operation_id):
             raise HostAuthorityError("host operation identity is invalid")
         if context.operation_id is not None and context.operation_id != operation_id:
             raise HostAuthorityError("execution context belongs to a different operation")
@@ -414,7 +433,7 @@ class HostAuthorityResolver:
         to that trusted operation identity.
         """
         if operation_id is not None and (
-            not isinstance(operation_id, str) or not _OPERATION_RE.fullmatch(operation_id)
+            not isinstance(operation_id, str) or not OPERATION_ID_RE.fullmatch(operation_id)
         ):
             raise HostAuthorityError("host operation identity is invalid")
         try:
@@ -690,8 +709,18 @@ class ToolExecutor:
         self.budget_store = budget_store
         self.idempotency_store = idempotency_store
         self.idempotency_ttl_seconds = idempotency_ttl_seconds
-        self.provenance_verifier = provenance_verifier
-        self.input_guard = input_guard
+        self._provenance_verifier = provenance_verifier
+        self._input_guard = input_guard
+
+    @property
+    def provenance_verifier(self) -> ProvenanceVerifier | None:
+        """Return the verifier fixed at executor construction."""
+        return self._provenance_verifier
+
+    @property
+    def input_guard(self) -> InstructionOverrideGuard | None:
+        """Return the guard fixed at executor construction."""
+        return self._input_guard
 
     def set_budget_store(self, budget_store: SQLiteBudgetStore) -> None:
         if not isinstance(budget_store, SQLiteBudgetStore):
@@ -797,7 +826,7 @@ class ToolExecutor:
                        for x in context.permissions)):
             raise ToolValidationError("host permissions must be a frozenset of bounded valid strings")
         if context.operation_id is not None and (
-            not isinstance(context.operation_id, str) or not _OPERATION_RE.fullmatch(context.operation_id)
+            not isinstance(context.operation_id, str) or not OPERATION_ID_RE.fullmatch(context.operation_id)
         ):
             raise ToolValidationError("host operation_id must be a bounded trusted identifier")
         if not isinstance(context.trust_level, TrustLevel):
@@ -863,7 +892,8 @@ class ToolExecutor:
                     else "instruction_override_detected",
                 )
                 raise InputBlockedError(
-                    "tool input was blocked by the instruction-override guard"
+                    "instruction_override_guard_failed" if guard_failed
+                    else "instruction_override_detected"
                 ) from None
         # Idempotency must be evaluated before any side effect: budget reservation,
         # resource authorization, and the handler itself. A live completed record
@@ -963,6 +993,18 @@ def validate_provenance_configuration(
         raise HostAuthorityError("provenance issuer and verifier do not share the same trust root")
     if not verifier.replay_protection_enabled:
         raise HostAuthorityError("provenance verifier must enforce replay protection")
+    try:
+        replay_store = verifier.replay_store
+        replay_store_is_durable = getattr(replay_store, "durable", False) is True
+        replay_store_can_consume = callable(getattr(replay_store, "consume", None))
+    except Exception:
+        raise HostAuthorityError(
+            "production provenance verifier must use a durable shared replay store"
+        ) from None
+    if not replay_store_is_durable or not replay_store_can_consume:
+        raise HostAuthorityError(
+            "production provenance verifier must use a durable shared replay store"
+        )
     max_age = verifier.max_age_seconds
     if max_age is None or max_age > ttl:
         raise HostAuthorityError("provenance verifier max age must be set and no longer than issuer TTL")

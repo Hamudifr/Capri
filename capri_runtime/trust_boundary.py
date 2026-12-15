@@ -47,6 +47,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import threading
 
 try:
@@ -59,7 +60,10 @@ from enum import IntEnum
 from nacl.signing import SigningKey, VerifyKey
 from typing import Any
 
+OPERATION_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
+
 __all__ = [
+    "OPERATION_ID_RE",
     "TrustLevel",
     "TrustBoundaryConfig",
     "TrustBoundaryError",
@@ -300,7 +304,13 @@ def authorize_scoped(
 
 
 class ReplayStore:
-    """Protocol for durable, atomic nonce-consumption tracking."""
+    """Protocol for nonce-consumption tracking.
+
+    Implementations must explicitly advertise `durable = True` before they
+    can be used by a production provenance verifier.
+    """
+
+    durable = False
 
     def consume(self, issuer_id: str, nonce: str) -> bool:
         raise NotImplementedError
@@ -325,37 +335,63 @@ class InMemoryReplayStore(ReplayStore):
 
 
 class FileReplayStore(ReplayStore):
-    """Durable, atomic, tamper-evident, process-coordinating replay store.
+    """Durable, atomic, process-coordinating replay store.
 
     Backed by a file guarded by ``flock``. A header epoch is written both to
     the store file and to a separate ``.epoch`` sidecar on first creation. If
-    the store file is deleted or truncated while the sidecar remains, or the
-    header epoch does not match the sidecar, consumption **fails closed**
-    rather than treating the store as empty — so deleting the file cannot
-    silently reset replay protection. An attacker would need to delete both
-    the store file and the sidecar (and forge a matching header) to reset it.
+    one component is deleted or truncated, or the header epoch does not match
+    the sidecar, consumption **fails closed** rather than treating the store
+    as empty. This detects accidental single-file loss and corruption, but it
+    is not a cryptographic integrity anchor: a local actor able to rewrite
+    both files can reset it. The storage directory must therefore be owned
+    and protected by the trusted host. Use a keyed/shared database store when
+    that local-writer threat is in scope.
     """
 
+    durable = True
     __slots__ = ("_path", "_lock_path", "_epoch_path")
     _HEADER = "#CAPRI-REPLAY-STORE"
 
+    @staticmethod
+    def _fsync_directory(directory: str) -> None:
+        """Persist directory-entry changes on POSIX filesystems."""
+        flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+        fd = os.open(directory, flags)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
     def __init__(self, path) -> None:
-        os.makedirs(os.path.dirname(os.path.abspath(path)) or ".", exist_ok=True)
-        self._path = str(path)
-        self._lock_path = self._path + ".lock"
-        self._epoch_path = self._path + ".epoch"
         if fcntl is None:  # pragma: no cover - non-POSIX
             raise TrustBoundaryError(
                 "FileReplayStore requires fcntl (POSIX); use a shared "
                 "database-backed ReplayStore on non-POSIX systems")
+        directory = os.path.dirname(os.path.abspath(path)) or "."
+        missing_directories = []
+        current = directory
+        while not os.path.exists(current):
+            missing_directories.append(current)
+            parent = os.path.dirname(current)
+            if parent == current:
+                break
+            current = parent
+        os.makedirs(directory, exist_ok=True)
+        # Persist newly-created directory entries from the nearest existing
+        # ancestor downwards. A file fsync alone does not persist its parent
+        # directory entry across a power loss.
+        for created_directory in reversed(missing_directories):
+            parent = os.path.dirname(created_directory) or "."
+            self._fsync_directory(parent)
+        self._path = str(path)
+        self._lock_path = self._path + ".lock"
+        self._epoch_path = self._path + ".epoch"
 
     def _read_epoch(self) -> str | None:
         try:
             with open(self._epoch_path, "rb") as f:
                 return f.read().decode("utf-8", "replace").strip()
         except FileNotFoundError:
-            return None
-        except OSError:
             return None
 
     def _write_epoch(self, epoch: str) -> None:
@@ -365,6 +401,7 @@ class FileReplayStore(ReplayStore):
             f.flush()
             os.fsync(f.fileno())
         os.replace(tmp, self._epoch_path)
+        self._fsync_directory(os.path.dirname(os.path.abspath(self._epoch_path)) or ".")
 
     def consume(self, issuer_id: str, nonce: str) -> bool:
         key = issuer_id + "\x00" + nonce
@@ -384,6 +421,7 @@ class FileReplayStore(ReplayStore):
                         store.write((self._HEADER + " " + epoch + "\n").encode())
                         store.flush()
                         os.fsync(store.fileno())
+                    self._fsync_directory(os.path.dirname(os.path.abspath(self._path)) or ".")
                 # Verify the store header matches the sidecar epoch.
                 with open(self._path, "a+b") as store:
                     store.seek(0)
@@ -615,8 +653,8 @@ class ProvenanceIssuer:
             perms.add(p)
         perms_tuple = tuple(sorted(perms))
         if operation_id is not None:
-            if not isinstance(operation_id, str) or len(operation_id) > 128:
-                raise TrustBoundaryError("operation_id must be a bounded string")
+            if not isinstance(operation_id, str) or not OPERATION_ID_RE.fullmatch(operation_id):
+                raise TrustBoundaryError("operation_id must match the bounded identifier format")
         # Determine expiration.
         if expires_at is None:
             if ttl_seconds is None:
@@ -689,9 +727,9 @@ class ProvenanceIssuer:
             raise TrustBoundaryError(
                 "delegated permissions must be a subset of the parent's permissions")
         if operation_id is not None and (
-            not isinstance(operation_id, str) or len(operation_id) > 128
+            not isinstance(operation_id, str) or not OPERATION_ID_RE.fullmatch(operation_id)
         ):
-            raise TrustBoundaryError("operation_id must be a bounded string")
+            raise TrustBoundaryError("operation_id must match the bounded identifier format")
         # Consume the parent only after all request-side validation succeeds.
         # A malformed delegation must not burn otherwise-valid authority.
         if not self._verifier.consume(parent_seal):

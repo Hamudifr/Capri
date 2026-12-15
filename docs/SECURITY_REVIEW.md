@@ -128,3 +128,23 @@ Residual risks: the database is not encrypted; SQLite durability is limited by t
 PR #18 integrated `SQLiteSecurityStore`. Exact-head PR run [42286374983](https://github.com/Hamudifr/Capri/actions/runs/42286374983) and post-merge main run [42286526969](https://github.com/Hamudifr/Capri/actions/runs/42286526969) both passed compileall, Capri Doctor 6/6, operational health 7/7, and 141 tests on each actual Python 3.11/3.12/3.13 interpreter. All six job logs were inspected.
 
 SQLite now provides durable local audit events and atomic cross-executor/process grant-ID consumption. It is not encrypted; the host still owns backups, retention, restore drills, monitoring, cryptographic approval issuance, identity, and handler isolation.
+
+
+## 2026-12-15: required host provenance and operation-scoped execution
+
+The host/tool boundary has been hardened in the stacked integration branch. This is an implementation update, not a production approval or security certification.
+
+- `CapriHostRuntime` defaults to `security_mode="required"`. Construction fails closed unless the host authority and the exact executor used by the orchestrator have a matching issuer/verifier configuration, bounded expiry, replay protection, a durable replay-store contract, and an enabled `InstructionOverrideGuard`.
+- Production replay stores must explicitly set `durable = True` and implement callable atomic `consume`. The built-in POSIX `FileReplayStore` advertises this; custom database-backed stores are trusted host implementations and their durability is not independently proven by the flag.
+- A single one-time provenance seal must not be reused across multiple tool calls. The host now reauthenticates the same opaque credential per proposed tool operation, issues a fresh signed seal bound to a bridge-generated random operation ID, and preflights all contexts before any handler runs. The bridge rejects principal changes, permission expansion relative to the authenticated turn, missing seals, and factory failures. The model's call ID is never used as the authority operation ID.
+- A provenance-enabled orchestrator fails before model invocation if no host operation-context factory is supplied. This prevents a direct integration from accidentally reusing a one-time seal.
+- Tool-input guard blocks now become bounded `input_blocked` outcomes rather than crashing the orchestration loop. Detector failures retain a distinct error code and fail closed. Guard policy configuration is immutable and bounded; the authority issuer and executor verifier/guard references are read-only after construction.
+- Regression coverage includes: secure host default rejection; valid durable host composition; disabled guard rejection; in-memory and malformed durable replay-store rejection; tool argument blocking before handler invocation; guard failure; bridge outcome mapping; and multi-call/multi-round fresh-seal execution with host reauthentication. The existing hostile-memory test also verifies that retrieved instructions cannot grant host tool permissions.
+- The compatibility mode is an explicit opt-out used by isolated legacy fixtures only. Production documentation now shows the required composition and labels extension examples accordingly.
+
+### Residual risks and non-claims
+
+- The instruction-override guard is a pattern-based defense over tool argument strings. It is not a semantic defense against every indirect prompt injection in retrieved memory or knowledge-graph content. A malicious document may still influence an already-authorized tool proposal; resource-level authorization and any owner-approval policy remain host responsibilities.
+- The runtime is not a sandbox and this update does not supply filesystem/network/CPU/memory isolation, a built-in owner-approval UX, complete crash recovery, or multi-tenant production certification.
+- `durable = True` is an explicit custom-store contract, not a proof of implementation correctness. FileReplayStore is POSIX-specific.
+- Exact integration branch head and CI results must be recorded only after the current full repository-quality, workflow-lint, and CodeQL runs finish. Earlier run results are stale after subsequent code changes.

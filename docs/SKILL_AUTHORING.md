@@ -2,7 +2,7 @@
 
 ## Scope
 
-This pipeline validates repository-local Agent Skills packages under `skills/<skill-name>/SKILL.md`. It does not create or enable Notion skills, change the live Notion enabled-skills registry, modify installed ChatGPT plugin skills, or execute skill instructions or bundled scripts. Those are separate systems with separate lifecycle and permissions.
+This pipeline validates the first-party repository skill packages explicitly listed in `skills/registry.json`. The registry currently contains `capri-github` and `capri-notion`, the two canonical operational skills routed by `AGENTS.md`. Other directories under `skills/` include imported skill collections, nested vendor packages, experiments, and generated proposals; they are not silently treated as first-party packages. Third-party packages should be checked with a full Agent Skills specification validator such as `skills-ref validate`. When validating an isolated root without a registry, this validator discovers direct child directories that contain `SKILL.md`; grouping directories without a direct manifest are ignored. It does not create or enable Notion skills, change the live Notion enabled-skills registry, modify installed ChatGPT plugin skills, or execute skill instructions or bundled scripts. Those are separate systems with separate lifecycle and permissions.
 
 The file layout follows the [Agent Skills specification](https://agentskills.io/specification): a skill is a directory containing `SKILL.md`, YAML frontmatter, and Markdown instructions. Required discovery metadata is `name` and `description`; optional standard fields include `license`, `compatibility`, `metadata`, and experimental `allowed-tools`.
 

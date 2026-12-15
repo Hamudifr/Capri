@@ -34,13 +34,11 @@ execution authority. Deterministic, offline, stdlib-only.
 from __future__ import annotations
 
 import hashlib
-import json
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Callable, Sequence
 
-from capri_core.validation import contains_surrogate
 from .proof import REFUTED, VERIFIED, ProofClaim, ProofReport
 from .swarm import (
     SWARM_FAILED,
@@ -71,6 +69,18 @@ MAX_PARALLEL_WORKERS = 64
 
 # Max-mode batch mode: the hard cap on how many goals one batch may run.
 MAX_BATCH_GOALS = 50
+
+__all__ = [
+    "MAX_PARALLEL_WORKERS",
+    "MAX_BATCH_GOALS",
+    "SWARM_MAX_AGENTS",
+    "SWARM_MAX_CAPABILITIES",
+    "SWARM_MAX_TASKS",
+    "SwarmHarnessConfig",
+    "SwarmHarnessReceipt",
+    "SwarmBatchReceipt",
+    "SwarmHarness",
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -219,7 +229,7 @@ class SwarmHarness:
         with self._lock:
             if len(self.dispatcher.agents()) >= self.config.max_agents:
                 raise SwarmError("max swarm fleet size reached")
-        return self.dispatcher.register_agent(agent)
+            return self.dispatcher.register_agent(agent)
 
     def register_fleet(self, agents: Sequence[SwarmAgent]) -> tuple[SwarmAgent, ...]:
         """Register a batch of sub-agents (capped at the max fleet size)."""
@@ -231,7 +241,8 @@ class SwarmHarness:
         return tuple(registered)
 
     def agents(self) -> tuple[SwarmAgent, ...]:
-        return self.dispatcher.agents()
+        with self._lock:
+            return self.dispatcher.agents()
 
     def _dispatch_one(
         self,
@@ -250,7 +261,8 @@ class SwarmHarness:
             task.description, task.required_capability,
             task.task_id or task_id_for(goal_id, index, task.required_capability),
         )
-        agent = self.dispatcher._best_agent(task)
+        with self._lock:
+            agent = self.dispatcher._best_agent(task)
         if agent is None:
             return SwarmResult(task, None, "", None)
         raw = handler(task, agent)
@@ -342,7 +354,7 @@ class SwarmHarness:
 
         return SwarmHarnessReceipt(
             goal_id=goal_id,
-            fleet_size=len(self.dispatcher.agents()),
+            fleet_size=len(self.agents()),
             task_count=len(tasks),
             dispatch_mode=mode,
             outcome=outcome,

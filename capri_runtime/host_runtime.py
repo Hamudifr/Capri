@@ -18,6 +18,7 @@ from uuid import uuid4
 from capri_core.validation import contains_surrogate
 from capri_core.strategy import StrategyEvaluation, StrategyObservation
 
+from .instruction_override_guard import InstructionOverrideGuard
 from .memory import UntrustedMemoryContext
 from .knowledge_graph import UntrustedKnowledgeContext
 from .orchestration import (
@@ -40,7 +41,10 @@ from .strategy_store import (
 )
 from .execution_evidence import SQLiteExecutionEvidenceJournal
 from .strategy_evidence import HostStrategyEvidenceAuthority
-from .tools import AuditEvent, AuditSink, ExecutionContext, HostAuthorityResolver
+from .tools import (
+    AuditEvent, AuditSink, ExecutionContext, HostAuthorityError,
+    HostAuthorityResolver, validate_provenance_configuration,
+)
 from .worker_registry import (
     WorkerRegistry, WorkerDescriptor, WorkerRegistryError, WorkerReservation, WorkerSnapshot,
 )
@@ -169,6 +173,11 @@ class CapriHostRuntime:
     The optional Nexus registry gateway requires separate worker-identity,
     descriptor, supervisor-observation, host-load and task-policy resolvers.
     It returns advisory candidates only and never dispatches work or grants permissions.
+
+    Production composition requires signed provenance with durable replay
+    protection and an enabled instruction-override guard. The explicit
+    security_mode="compatibility" opt-out exists for legacy integrations and
+    isolated tests; it must not be used for a production host.
     """
 
     def __init__(
@@ -177,6 +186,7 @@ class CapriHostRuntime:
         session_store: SQLiteSessionStore,
         orchestrator: ToolOrchestrator,
         *,
+        security_mode: str = "required",
         coordinator: SessionTurnCoordinator | None = None,
         memory_context_resolver: Callable[
             [str, str, str], UntrustedMemoryContext | None
@@ -207,6 +217,25 @@ class CapriHostRuntime:
             raise HostRuntimeError("a durable SQLiteSessionStore is required")
         if not isinstance(orchestrator, ToolOrchestrator):
             raise HostRuntimeError("a configured ToolOrchestrator is required")
+        if type(security_mode) is not str or security_mode not in {"required", "compatibility"}:
+            raise HostRuntimeError("security_mode must be 'required' or the explicit 'compatibility' opt-out")
+        if security_mode == "required":
+            executor = orchestrator.bridge.executor
+            try:
+                validate_provenance_configuration(authority, executor)
+            except HostAuthorityError:
+                raise HostRuntimeError(
+                    "secure host runtime requires a matching issuer/verifier pair, bounded expiry, "
+                    "durable replay protection, and replay-age validation"
+                ) from None
+            guard = executor.input_guard
+            if (
+                not isinstance(guard, InstructionOverrideGuard)
+                or guard.config.enabled is not True
+            ):
+                raise HostRuntimeError(
+                    "secure host runtime requires an enabled InstructionOverrideGuard"
+                )
         required_assistant_chars = max(
             orchestrator.max_output_chars,
             orchestrator.max_tool_message_bytes,
@@ -330,6 +359,7 @@ class CapriHostRuntime:
         ):
             raise HostRuntimeError("task_store and task_worker must use the same database")
         self._authority = authority
+        self._security_mode = security_mode
         self._session_store = session_store
         self._orchestrator = orchestrator
         self._coordinator = coordinator
@@ -1605,6 +1635,14 @@ class CapriHostRuntime:
         bound_store = PrincipalBoundSessionStore(
             self._session_store, context.principal_id
         )
+        operation_context_factory = None
+        if self._orchestrator.bridge.executor.provenance_verifier is not None:
+            # Each proposed tool operation gets a fresh nonce and signed operation ID.
+            # Reauthenticate the same credential per call; the bridge rejects any
+            # principal change or permission expansion relative to this turn.
+            operation_context_factory = lambda operation_id: self._authority.resolve(
+                credential, operation_id=operation_id,
+            )
         return self._coordinator.run_and_commit(
             self._orchestrator,
             bound_store,
@@ -1613,6 +1651,7 @@ class CapriHostRuntime:
             context,
             memory_context=memory_context,
             knowledge_context=knowledge_context,
+            operation_context_factory=operation_context_factory,
         )
 
     @property

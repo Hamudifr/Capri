@@ -66,14 +66,24 @@ The SQLite session store's `max_output_chars` must be at least the greater of th
 1. A trusted `HostAuthorityResolver` whose authentication callback maps opaque credentials to stable principal IDs and whose permission callback returns current least-privilege grants.
 2. A private `SQLiteSessionStore`.
 3. A configured `ToolOrchestrator`, including the model adapter and `ToolExecutionBridge`.
-4. Optionally, a memory resolver with signature `(principal_id, session_id, user_text) -> UntrustedMemoryContext | None`. It must enforce principal-scoped memory access. The resolver runs only after authentication, session ownership, and input validation succeed.
-5. Optionally, a knowledge-graph resolver with signature `(principal_id, session_id, user_text) -> UntrustedKnowledgeContext | None`. It must enforce principal-scoped graph access and return only bounded, untrusted context. It runs only after authentication, session ownership, and input validation succeed.
-6. Optionally, a `SQLiteTaskStore` for authenticated task creation/read/cancellation.
-7. Optionally, a `TaskWorker`. The host explicitly runs it through `run_task_worker(stop_event)` under its own process supervisor. If both are supplied, they must point to the same database.
+4. A matching `ProvenanceIssuer` and `ProvenanceVerifier` configured with bounded expiry, replay protection, and a durable replay store. The verifier must use the exact trust root of the issuer, and its maximum age cannot exceed the issuer TTL. The built-in `FileReplayStore` is durable on supported POSIX hosts; a custom shared database store must explicitly advertise `durable = True`.
+5. An enabled `InstructionOverrideGuard` on the exact `ToolExecutor` used by the orchestrator's bridge. The host runtime validates this composition at construction.
+6. Optionally, a memory resolver with signature `(principal_id, session_id, user_text) -> UntrustedMemoryContext | None`. It must enforce principal-scoped memory access. The resolver runs only after authentication, session ownership, and input validation succeed.
+7. Optionally, a knowledge-graph resolver with signature `(principal_id, session_id, user_text) -> UntrustedKnowledgeContext | None`. It must enforce principal-scoped graph access and return only bounded, untrusted context. It runs only after authentication, session ownership, and input validation succeed.
+8. Optionally, a `SQLiteTaskStore` for authenticated task creation/read/cancellation.
+9. Optionally, a `TaskWorker`. The host explicitly runs it through `run_task_worker(stop_event)` under its own process supervisor. If both are supplied, they must point to the same database.
+
+The default `security_mode="required"` fails closed if any of the provenance or input-guard components are missing or inconsistent. The issuer, verifier, and guard references are read-only after construction, and the guard policy object is immutable. The explicit `security_mode="compatibility"` opt-out exists only for isolated tests and legacy migrations; do not use it for production hosts.
+
+For every proposed tool call, the host reauthenticates the same credential and issues a fresh signed seal bound to a bridge-generated operation ID. The bridge preflights all per-call contexts before any handler runs, rejects principal changes and permission expansion relative to the authenticated turn, and never uses the model's call ID as an authority identifier. This avoids reusing a one-time replay-protected seal across multiple tool calls.
+
+The instruction-override guard is defense-in-depth over tool-argument strings. It is not a semantic classifier and does not provide complete protection against indirect prompt injection in retrieved memory or knowledge-graph content. Host permissions remain the authority boundary: untrusted context cannot add permissions. Higher-risk tools still require host-side resource authorization and any required owner approval policy.
 
 Example:
 
 ```python
+from nacl.signing import SigningKey
+
 from capri_runtime import (
     CapriHostRuntime,
     HostAuthorityResolver,
@@ -84,14 +94,34 @@ from capri_runtime import (
     ToolOrchestrator,
     ToolRegistry,
 )
+from capri_runtime.instruction_override_guard import InstructionOverrideGuard
+from capri_runtime.trust_boundary import FileReplayStore, ProvenanceIssuer, ProvenanceVerifier
 
+# Replace this placeholder with the host's secret-manager integration.
+# Reuse a stable, host-held key; do not generate a new key on each restart.
+signing_key: SigningKey = load_host_held_provenance_signing_key()
+issuer = ProvenanceIssuer(
+    bytes(signing_key), issuer_id="capri-host", default_ttl_seconds=900,
+)
+verifier = ProvenanceVerifier(
+    bytes(signing_key.verify_key),
+    expected_issuer_id="capri-host",
+    replay_protection=True,
+    max_age_seconds=900,
+    replay_store=FileReplayStore("/private/capri/provenance-replay.store"),
+)
 authority = HostAuthorityResolver(
     authenticate=authenticate_opaque_credential,
     permissions_for=load_current_permissions,
+    provenance_issuer=issuer,
 )
 sessions = SQLiteSessionStore("/private/capri/sessions.sqlite3", max_output_chars=131072)
 adapter = OpenAIResponsesAdapter.from_environment()
-bridge = ToolExecutionBridge(ToolExecutor(ToolRegistry(), audit_sink))
+bridge = ToolExecutionBridge(ToolExecutor(
+    ToolRegistry(), audit_sink,
+    provenance_verifier=verifier,
+    input_guard=InstructionOverrideGuard(),
+))
 orchestrator = ToolOrchestrator(adapter, bridge)
 host = CapriHostRuntime(authority, sessions, orchestrator)
 
@@ -100,6 +130,9 @@ result = host.run_turn(request_credential, session.session_id, "Hello")
 ```
 
 The OpenAI adapter reads `OPENAI_API_KEY` and `CAPRI_OPENAI_MODEL` only when explicitly constructed from the environment. Its first model call can incur separate API charges. This documentation and test suite make no provider request and do not provision credentials.
+
+
+`FileReplayStore` relies on POSIX file locking. On platforms where it is unavailable, supply a shared database-backed replay store that implements atomic nonce consumption and explicitly sets `durable = True`. That flag is a host implementation contract, not a runtime proof that a custom store is correctly durable. Keep its storage private and shared by every host process that verifies provenance.
 
 ## Execution and worker boundaries
 

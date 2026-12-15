@@ -38,6 +38,9 @@ from capri_runtime import (
     UntrustedKnowledgeContext,
 )
 from capri_runtime.host_runtime import CapriHostRuntime, HostRuntimeError, HostWorkerReservation
+from capri_runtime.instruction_override_guard import InstructionOverrideGuard
+from capri_runtime.testing import make_authority
+from capri_runtime.trust_boundary import FileReplayStore
 from capri_runtime.security_store import SQLiteSecurityStore
 from capri_runtime.tools import AuditSink
 from capri_runtime.tasks import TaskNotFoundError, TaskValidationError
@@ -99,10 +102,149 @@ class CapriHostRuntimeTests(unittest.TestCase):
             permissions_for=lambda principal_id: (),
         )
 
+    def test_default_host_runtime_requires_provenance_and_input_guard(self):
+        with self.assertRaisesRegex(HostRuntimeError, "secure host runtime"):
+            CapriHostRuntime(self.authority, self.store, self.orchestrator)
+
+    def test_secure_host_runtime_accepts_durable_provenance_and_enabled_guard(self):
+        issuer, verifier = make_authority(
+            enforce_lifecycle=True,
+            replay_store=FileReplayStore(os.path.join(self.temp.name, "provenance-replay.store")),
+        )
+        authority = HostAuthorityResolver(
+            authenticate=lambda credential: "alice" if credential == "alice-token" else None,
+            permissions_for=lambda _principal: (),
+            provenance_issuer=issuer,
+        )
+        executor = ToolExecutor(
+            ToolRegistry(), InMemoryAuditSink(),
+            provenance_verifier=verifier,
+            input_guard=InstructionOverrideGuard(),
+        )
+        orchestrator = ToolOrchestrator(self.adapter, ToolExecutionBridge(executor))
+        host = CapriHostRuntime(authority, self.store, orchestrator)
+        self.assertIsInstance(host, CapriHostRuntime)
+
+    def test_host_security_dependencies_cannot_be_disabled_after_construction(self):
+        issuer, verifier = make_authority(
+            enforce_lifecycle=True,
+            replay_store=FileReplayStore(os.path.join(self.temp.name, "immutable-security-replay.store")),
+        )
+        authority = HostAuthorityResolver(
+            authenticate=lambda credential: "alice" if credential == "alice-token" else None,
+            permissions_for=lambda _principal: (),
+            provenance_issuer=issuer,
+        )
+        executor = ToolExecutor(
+            ToolRegistry(), InMemoryAuditSink(),
+            provenance_verifier=verifier,
+            input_guard=InstructionOverrideGuard(),
+        )
+        with self.assertRaises(AttributeError):
+            executor.provenance_verifier = None
+        with self.assertRaises(AttributeError):
+            executor.input_guard = None
+        with self.assertRaises(AttributeError):
+            authority.provenance_issuer = None
+
+    def test_secure_host_runtime_issues_fresh_provenance_for_each_tool_operation(self):
+        from capri_runtime.tool_bridge import ToolCallRequest
+        from capri_runtime.tools import ToolSpec
+
+        issuer, verifier = make_authority(
+            enforce_lifecycle=True,
+            replay_store=FileReplayStore(os.path.join(self.temp.name, "multi-operation-replay.store")),
+        )
+        authentication_calls = []
+        permission_calls = []
+
+        def authenticate(credential):
+            authentication_calls.append(credential)
+            return "alice" if credential == "alice-token" else None
+
+        def permissions_for(principal_id):
+            permission_calls.append(principal_id)
+            return ("tools:echo",)
+
+        authority = HostAuthorityResolver(
+            authenticate=authenticate,
+            permissions_for=permissions_for,
+            provenance_issuer=issuer,
+        )
+        calls = []
+        registry = ToolRegistry()
+        registry.register(
+            ToolSpec(
+                "echo", "tools:echo",
+                {
+                    "type": "object",
+                    "properties": {"value": {"type": "string", "minLength": 1, "maxLength": 20}},
+                    "required": ["value"],
+                    "additionalProperties": False,
+                },
+            ),
+            lambda arguments: calls.append(arguments) or {"echo": arguments["value"]},
+        )
+
+        class MultiToolAdapter:
+            def __init__(inner):
+                inner.responses = [
+                    AssistantTurn(tool_calls=(
+                        ToolCallRequest("first", "echo", {"value": "one"}),
+                        ToolCallRequest("second", "echo", {"value": "two"}),
+                    )),
+                    AssistantTurn(content="both operations completed"),
+                ]
+
+            def complete_with_tools(inner, session_id, history, tools):
+                return inner.responses.pop(0)
+
+        adapter = MultiToolAdapter()
+        executor = ToolExecutor(
+            registry, InMemoryAuditSink(),
+            provenance_verifier=verifier,
+            input_guard=InstructionOverrideGuard(),
+        )
+        orchestrator = ToolOrchestrator(adapter, ToolExecutionBridge(executor))
+        host = CapriHostRuntime(authority, self.store, orchestrator)
+        session = host.create_session("alice-token")
+        committed = host.run_turn("alice-token", session.session_id, "perform both operations")
+
+        self.assertEqual(committed.result.final_text, "both operations completed")
+        self.assertEqual(
+            [item.status for item in committed.result.tool_outcomes],
+            ["succeeded", "succeeded"],
+        )
+        self.assertEqual(calls, [{"value": "one"}, {"value": "two"}])
+        self.assertEqual(len(authentication_calls), 4)
+        self.assertEqual(len(permission_calls), 4)
+        self.assertEqual(adapter.responses, [])
+
+    def test_secure_host_runtime_rejects_disabled_input_guard(self):
+        issuer, verifier = make_authority(
+            enforce_lifecycle=True,
+            replay_store=FileReplayStore(os.path.join(self.temp.name, "disabled-guard-replay.store")),
+        )
+        authority = HostAuthorityResolver(
+            authenticate=lambda credential: "alice" if credential == "alice-token" else None,
+            permissions_for=lambda _principal: (),
+            provenance_issuer=issuer,
+        )
+        from capri_runtime.instruction_override_guard import InstructionOverrideConfig
+        executor = ToolExecutor(
+            ToolRegistry(), InMemoryAuditSink(),
+            provenance_verifier=verifier,
+            input_guard=InstructionOverrideGuard(InstructionOverrideConfig(enabled=False)),
+        )
+        orchestrator = ToolOrchestrator(self.adapter, ToolExecutionBridge(executor))
+        with self.assertRaisesRegex(HostRuntimeError, "enabled InstructionOverrideGuard"):
+            CapriHostRuntime(authority, self.store, orchestrator)
+
     def tearDown(self):
         self.temp.cleanup()
 
     def make_host(self, **kwargs):
+        kwargs.setdefault("security_mode", "compatibility")
         if kwargs.get("worker_registry") is not None:
             kwargs.setdefault("worker_lifecycle_audit_sink", InMemoryAuditSink())
         return CapriHostRuntime(
@@ -1403,6 +1545,7 @@ class CapriHostRuntimeTests(unittest.TestCase):
                 authority,
                 self.store,
                 self.orchestrator,
+                security_mode="compatibility",
                 task_store=self.task_store,
                 strategy_store=untrusted_store,
                 strategy_evidence_authority=evidence_authority,
@@ -1412,6 +1555,7 @@ class CapriHostRuntimeTests(unittest.TestCase):
             authority,
             self.store,
             self.orchestrator,
+            security_mode="compatibility",
             task_worker=worker,
             task_store=self.task_store,
             execution_evidence_journal=journal,
