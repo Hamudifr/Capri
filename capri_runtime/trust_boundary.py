@@ -335,15 +335,17 @@ class InMemoryReplayStore(ReplayStore):
 
 
 class FileReplayStore(ReplayStore):
-    """Durable, atomic, tamper-evident, process-coordinating replay store.
+    """Durable, atomic, process-coordinating replay store.
 
     Backed by a file guarded by ``flock``. A header epoch is written both to
     the store file and to a separate ``.epoch`` sidecar on first creation. If
-    the store file is deleted or truncated while the sidecar remains, or the
-    header epoch does not match the sidecar, consumption **fails closed**
-    rather than treating the store as empty — so deleting the file cannot
-    silently reset replay protection. An attacker would need to delete both
-    the store file and the sidecar (and forge a matching header) to reset it.
+    one component is deleted or truncated, or the header epoch does not match
+    the sidecar, consumption **fails closed** rather than treating the store
+    as empty. This detects accidental single-file loss and corruption, but it
+    is not a cryptographic integrity anchor: a local actor able to rewrite
+    both files can reset it. The storage directory must therefore be owned
+    and protected by the trusted host. Use a keyed/shared database store when
+    that local-writer threat is in scope.
     """
 
     durable = True
@@ -390,8 +392,6 @@ class FileReplayStore(ReplayStore):
             with open(self._epoch_path, "rb") as f:
                 return f.read().decode("utf-8", "replace").strip()
         except FileNotFoundError:
-            return None
-        except OSError:
             return None
 
     def _write_epoch(self, epoch: str) -> None:
