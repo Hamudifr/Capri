@@ -29,6 +29,7 @@ upper bounds on the max clique of a candidate set.
 Honesty: every discovered idea is proven correct against brute force
 and measured. Nothing is fabricated.
 """
+import hashlib
 import time
 import random
 from typing import Callable, List, Dict, Set, FrozenSet
@@ -134,19 +135,29 @@ def bound_coloring(P: List[int], adj: List[List[bool]],
 
 
 def bound_coloring_randk(P: List[int], adj: List[List[bool]], k: int = 3) -> int:
-    """min over k random-order greedy colorings. min of valid bounds
-    is valid, and this is a genuinely different bound (robust to order
-    choice)."""
+    """Minimum of k deterministic pseudorandom greedy colorings.
+
+    The per-subgraph seed makes measurements reproducible and keeps paired
+    comparisons fair, while retaining distinct pseudorandom vertex orders.
+    The minimum of valid coloring bounds remains a valid upper bound.
+    """
     if not P:
         return 0
-    best = len(P)
+    vertices = sorted(P)
+    digest = hashlib.blake2b(digest_size=8)
+    digest.update(len(vertices).to_bytes(8, "big"))
+    for v in vertices:
+        digest.update(v.to_bytes(8, "big"))
+        digest.update(bytes(1 if adj[v][u] else 0 for u in vertices))
+    rng = random.Random(int.from_bytes(digest.digest(), "big"))
+    best = len(vertices)
     for _ in range(k):
-        vs = list(P)
-        random.shuffle(vs)
+        vs = list(vertices)
+        rng.shuffle(vs)
         color: Dict[int, int] = {}
         maxc = 0
         for v in vs:
-            ncolors = {color[u] for u in P if adj[v][u] and u in color}
+            ncolors = {color[u] for u in vertices if adj[v][u] and u in color}
             c = 1
             while c in ncolors:
                 c += 1
@@ -154,7 +165,6 @@ def bound_coloring_randk(P: List[int], adj: List[List[bool]], k: int = 3) -> int
             maxc = max(maxc, c)
         best = min(best, maxc)
     return best
-
 
 def bound_degree(P: List[int], adj: List[List[bool]]) -> int:
     """1 + max degree in the induced subgraph (valid: w <= d+1)."""

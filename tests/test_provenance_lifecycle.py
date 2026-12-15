@@ -170,6 +170,23 @@ class ReplayToMintHardeningTests(unittest.TestCase):
         with self.assertRaises(TrustBoundaryError):
             self.issuer.delegate(parent, {"tools:read"})
 
+    def test_issue_rejects_invalid_operation_id(self):
+        with self.assertRaises(TrustBoundaryError):
+            self.issuer.issue(
+                "alice", {"tools:read"}, TrustLevel.USER,
+                operation_id="not valid", ttl_seconds=3600)
+
+    def test_invalid_delegate_operation_id_does_not_consume_parent(self):
+        parent = self.issuer.issue(
+            "alice", {"tools:read"}, TrustLevel.USER, ttl_seconds=3600)
+        with self.assertRaises(TrustBoundaryError):
+            self.issuer.delegate(
+                parent, {"tools:read"}, operation_id="not valid")
+        # A rejected request must leave the parent usable for a valid child.
+        child = self.issuer.delegate(
+            parent, {"tools:read"}, operation_id="op-valid")
+        self.assertEqual(child.operation_id, "op-valid")
+
     def test_failed_transformation_does_not_consume_parent(self):
         # A FAILED for_operation (e.g. op-swap) must not burn the parent nonce.
         seal = self.issuer.issue(

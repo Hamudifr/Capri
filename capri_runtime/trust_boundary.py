@@ -47,6 +47,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import threading
 
 try:
@@ -59,7 +60,10 @@ from enum import IntEnum
 from nacl.signing import SigningKey, VerifyKey
 from typing import Any
 
+OPERATION_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
+
 __all__ = [
+    "OPERATION_ID_RE",
     "TrustLevel",
     "TrustBoundaryConfig",
     "TrustBoundaryError",
@@ -615,8 +619,8 @@ class ProvenanceIssuer:
             perms.add(p)
         perms_tuple = tuple(sorted(perms))
         if operation_id is not None:
-            if not isinstance(operation_id, str) or len(operation_id) > 128:
-                raise TrustBoundaryError("operation_id must be a bounded string")
+            if not isinstance(operation_id, str) or not OPERATION_ID_RE.fullmatch(operation_id):
+                raise TrustBoundaryError("operation_id must match the bounded identifier format")
         # Determine expiration.
         if expires_at is None:
             if ttl_seconds is None:
@@ -689,9 +693,9 @@ class ProvenanceIssuer:
             raise TrustBoundaryError(
                 "delegated permissions must be a subset of the parent's permissions")
         if operation_id is not None and (
-            not isinstance(operation_id, str) or len(operation_id) > 128
+            not isinstance(operation_id, str) or not OPERATION_ID_RE.fullmatch(operation_id)
         ):
-            raise TrustBoundaryError("operation_id must be a bounded string")
+            raise TrustBoundaryError("operation_id must match the bounded identifier format")
         # Consume the parent only after all request-side validation succeeds.
         # A malformed delegation must not burn otherwise-valid authority.
         if not self._verifier.consume(parent_seal):

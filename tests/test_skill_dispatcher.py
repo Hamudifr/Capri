@@ -591,6 +591,19 @@ class DispatcherTest(unittest.TestCase):
         self.assertTrue(rep["certificate"]["optimal"])
         self.assertIn("GENERALIZES", rep["action"])
 
+    def test_meta_invention_randk_bound_is_deterministic_and_rng_isolated(self):
+        import random
+        import meta_invention as mi
+
+        adj = mi.gen_graph(26, 0.5, 12345)
+        vertices = list(range(26))
+        state = random.getstate()
+        first = mi.bound_coloring_randk(vertices, adj)
+        self.assertEqual(random.getstate(), state)
+        second = mi.bound_coloring_randk(vertices, adj)
+        self.assertEqual(first, second)
+        self.assertEqual(random.getstate(), state)
+
     def test_meta_invention_engine_invents_its_own_primitives(self):
         # LAYER 9: META-INVENTION ENGINE — no longer composes a fixed
         # hand-designed space. It autonomously generates new bound ideas

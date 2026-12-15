@@ -20,7 +20,13 @@ from uuid import uuid4
 
 from capri_core.validation import contains_surrogate as _contains_surrogate
 from .instruction_override_guard import InstructionOverrideGuard
-from .trust_boundary import ProvenanceIssuer, ProvenanceSeal, ProvenanceVerifier, TrustLevel
+from .trust_boundary import (
+    OPERATION_ID_RE,
+    ProvenanceIssuer,
+    ProvenanceSeal,
+    ProvenanceVerifier,
+    TrustLevel,
+)
 
 from .budgets import BudgetExceededError, SQLiteBudgetStore
 from .idempotency import (
@@ -81,7 +87,6 @@ _SCHEMA_KEYS = {
 }
 _TYPES = {"object", "array", "string", "integer", "number", "boolean", "null"}
 _NAME_RE = re.compile(r"^[a-z][a-z0-9_.-]{0,63}$")
-_OPERATION_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
 
 
 def _canonical_json(value: Any, *, max_bytes: int, label: str) -> tuple[str, bytes]:
@@ -368,7 +373,7 @@ class HostAuthorityResolver:
                 or any(not isinstance(item, str) or not item or len(item) > 128
                        or _contains_surrogate(item) for item in context.permissions)):
             raise HostAuthorityError("trusted execution context is invalid")
-        if not isinstance(operation_id, str) or not _OPERATION_RE.fullmatch(operation_id):
+        if not isinstance(operation_id, str) or not OPERATION_ID_RE.fullmatch(operation_id):
             raise HostAuthorityError("host operation identity is invalid")
         if context.operation_id is not None and context.operation_id != operation_id:
             raise HostAuthorityError("execution context belongs to a different operation")
@@ -414,7 +419,7 @@ class HostAuthorityResolver:
         to that trusted operation identity.
         """
         if operation_id is not None and (
-            not isinstance(operation_id, str) or not _OPERATION_RE.fullmatch(operation_id)
+            not isinstance(operation_id, str) or not OPERATION_ID_RE.fullmatch(operation_id)
         ):
             raise HostAuthorityError("host operation identity is invalid")
         try:
@@ -797,7 +802,7 @@ class ToolExecutor:
                        for x in context.permissions)):
             raise ToolValidationError("host permissions must be a frozenset of bounded valid strings")
         if context.operation_id is not None and (
-            not isinstance(context.operation_id, str) or not _OPERATION_RE.fullmatch(context.operation_id)
+            not isinstance(context.operation_id, str) or not OPERATION_ID_RE.fullmatch(context.operation_id)
         ):
             raise ToolValidationError("host operation_id must be a bounded trusted identifier")
         if not isinstance(context.trust_level, TrustLevel):
