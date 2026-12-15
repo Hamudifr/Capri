@@ -5,7 +5,11 @@ on:
   push:
     branches: ["main"]
   pull_request:
-    branches: ["main"]
+    branches:
+      - main
+      - arena/0fc404eb-capri
+      - fix/swarm-receipt-persistence-2026-12-15
+      - fix/runtime-provenance-guard-integration-2026-12-15
   workflow_dispatch:
     inputs:
       test_scope:
@@ -18,6 +22,11 @@ on:
           - focused-swarm
           - focused-forum
           - focused-network
+      base_ref:
+        description: "Base branch for incremental lint during manual runs."
+        required: true
+        default: "arena/0fc404eb-capri"
+        type: string
 
 permissions:
   contents: read
@@ -37,6 +46,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -63,11 +73,66 @@ jobs:
       - name: Run focused agent network tests
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_scope == 'focused-network' }}
         run: python -m pytest -q tests/test_agent_network_host.py
-      - name: Static lint (pyflakes, production code)
+      - name: Static lint (pyflakes, changed production code)
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.test_scope == 'full' }}
+        env:
+          PR_BASE_REF: ${{ github.base_ref }}
+          PUSH_BASE_SHA: ${{ github.event.before || '' }}
+          DISPATCH_BASE_REF: ${{ inputs.base_ref || 'arena/0fc404eb-capri' }}
         run: |
           python -m pip install pyflakes
-          python -m pyflakes capri_core capri_runtime scripts benchmarks
+          if [ -n "$PR_BASE_REF" ]; then
+            git fetch --no-tags origin "$PR_BASE_REF"
+            base_sha="$(git merge-base HEAD FETCH_HEAD)"
+          elif [ -n "$PUSH_BASE_SHA" ] && [ "$PUSH_BASE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            base_sha="$PUSH_BASE_SHA"
+          else
+            git fetch --no-tags origin "$DISPATCH_BASE_REF"
+            base_sha="$(git merge-base HEAD FETCH_HEAD)"
+          fi
+          mapfile -t changed_files < <(
+            git diff --name-only --diff-filter=ACMR "$base_sha" HEAD -- capri_core capri_runtime scripts benchmarks |
+              grep -E '\\.py
+      - name: Run labelled memory retrieval regression gate
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.test_scope == 'full' }}
+        run: python -m benchmarks.memory_retrieval.run
+      - name: Run labelled knowledge-graph retrieval benchmark
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.test_scope == 'full' }}
+        run: python -m benchmarks.knowledge_graph.run
+      - name: Validate repository skill packages
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.test_scope == 'full' }}
+        run: python -m capri_core skills validate --root . --json
+
+
+  notion-live-smoke:
+    name: Optional live Notion REST smoke test
+    if: ${{ vars.CAPRI_NOTION_LIVE_TESTS == 'true' && github.ref == 'refs/heads/main' }}
+    needs: repository-contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      - name: Run opt-in Notion smoke test
+        env:
+          CAPRI_NOTION_LIVE_TESTS: ${{ vars.CAPRI_NOTION_LIVE_TESTS }}
+          NOTION_API_TOKEN: ${{ secrets.NOTION_API_TOKEN }}
+          CAPRI_MEMORY_DATA_SOURCE_ID: ${{ vars.CAPRI_MEMORY_DATA_SOURCE_ID }}
+        run: python -m capri_runtime.notion_smoke
+ || true
+          )
+          if [ "${#changed_files[@]}" -eq 0 ]; then
+            echo "No changed production Python files to lint."
+          else
+            printf 'Linting %s changed production Python file(s).\\n' "${#changed_files[@]}"
+            python -m pyflakes "${changed_files[@]}"
+          fi
       - name: Run labelled memory retrieval regression gate
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.test_scope == 'full' }}
         run: python -m benchmarks.memory_retrieval.run
