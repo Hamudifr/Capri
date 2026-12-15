@@ -42,7 +42,7 @@ jobs:
         with:
           python-version: "3.15"
       - name: Build and install the package
-        run: python -m pip install --no-deps .
+        run: python -m pip install '.[test]'
       - name: Verify installed CLI
         run: |
           capri --help
@@ -51,11 +51,9 @@ jobs:
         run: python -m compileall -q capri_core capri_runtime tests
       - name: Run Capri Doctor
         run: python -m capri_core doctor
-      - name: Install test runner
-        run: python -m pip install pytest==9.2.0
       - name: Run full test suite (pytest + unittest)
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.test_scope == 'full' }}
-        run: python -m pytest -q
+        run: python -m pytest -q tests
       - name: Run focused swarm receipt regression tests
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_scope == 'focused-swarm' }}
         run: python -m pytest -q tests/test_swarm_self_improve.py
