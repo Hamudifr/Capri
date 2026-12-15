@@ -228,10 +228,10 @@ class ToolExecutionBridge:
                         call_id, name, "cancelled", error_code="cancelled",
                         argument_digest=digest,
                     ))
-            except InputBlockedError:
+            except InputBlockedError as exc:
                 outcomes.append(ToolCallOutcome(
                     call_id, name, "input_blocked",
-                    error_code="instruction_override_detected",
+                    error_code=exc.error_code,
                     argument_digest=digest,
                 ))
             except PermissionDeniedError:
