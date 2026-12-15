@@ -87,7 +87,46 @@ jobs:
           fi
           mapfile -t changed_files < <(
             git diff --name-only --diff-filter=ACMR "$base_sha" HEAD -- capri_core capri_runtime scripts benchmarks |
-              grep -E '\\.py$' || true
+              grep -E '\.py || true
+          )
+          if [[ "${#changed_files[@]}" -eq 0 ]]; then
+            echo "No changed production Python files to lint."
+          else
+            printf 'Linting %s changed production Python file(s).\n' "${#changed_files[@]}"
+            python -m pyflakes "${changed_files[@]}"
+          fi
+      - name: Run labelled memory retrieval regression gate
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.test_scope == 'full' }}
+        run: python -m benchmarks.memory_retrieval.run
+      - name: Run labelled knowledge-graph retrieval benchmark
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.test_scope == 'full' }}
+        run: python -m benchmarks.knowledge_graph.run
+      - name: Validate repository skill packages
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.test_scope == 'full' }}
+        run: python -m capri_core skills validate --root . --json
+
+  notion-live-smoke:
+    name: Optional live Notion REST smoke test
+    if: ${{ vars.CAPRI_NOTION_LIVE_TESTS == 'true' && github.ref == 'refs/heads/main' }}
+    needs: repository-contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      - name: Run opt-in Notion smoke test
+        env:
+          CAPRI_NOTION_LIVE_TESTS: ${{ vars.CAPRI_NOTION_LIVE_TESTS }}
+          NOTION_API_TOKEN: ${{ secrets.NOTION_API_TOKEN }}
+          CAPRI_MEMORY_DATA_SOURCE_ID: ${{ vars.CAPRI_MEMORY_DATA_SOURCE_ID }}
+        run: python -m capri_runtime.notion_smoke
+ || true
           )
           if [[ "${#changed_files[@]}" -eq 0 ]]; then
             echo "No changed production Python files to lint."
