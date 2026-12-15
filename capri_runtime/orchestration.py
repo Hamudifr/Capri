@@ -280,6 +280,7 @@ class ToolOrchestrator:
         cancellation_event: threading.Event | None = None,
         memory_context: UntrustedMemoryContext | None = None,
         knowledge_context: UntrustedKnowledgeContext | None = None,
+        operation_context_factory: Callable[[str], ExecutionContext] | None = None,
     ) -> OrchestrationResult:
         """Complete one turn, executing at most max_tool_rounds tool batches.
 
@@ -297,6 +298,12 @@ class ToolOrchestrator:
             raise ToolOrchestrationError("user_text must be bounded non-empty valid text")
         if not isinstance(context, ExecutionContext):
             raise ToolOrchestrationError("a trusted host ExecutionContext is required")
+        if operation_context_factory is not None and not callable(operation_context_factory):
+            raise ToolOrchestrationError("operation_context_factory must be callable")
+        if self.bridge.executor.provenance_verifier is not None and operation_context_factory is None:
+            raise ToolOrchestrationError(
+                "provenance-enabled tool execution requires a host operation-context factory"
+            )
         if memory_context is not None and type(memory_context) is not UntrustedMemoryContext:
             raise ToolOrchestrationError("memory_context must be an exact UntrustedMemoryContext")
         if knowledge_context is not None and type(knowledge_context) is not UntrustedKnowledgeContext:
@@ -541,6 +548,7 @@ class ToolOrchestrator:
                     batch_outcomes = self.bridge.execute_batch(
                         list(response.tool_calls), context,
                         cancellation_event=cancellation_event,
+                        operation_context_factory=operation_context_factory,
                     )
                 except ToolBridgeValidationError:
                     raise ToolOrchestrationError("model proposed an invalid tool-call batch") from None
