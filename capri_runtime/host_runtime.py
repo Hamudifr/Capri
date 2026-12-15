@@ -1635,6 +1635,14 @@ class CapriHostRuntime:
         bound_store = PrincipalBoundSessionStore(
             self._session_store, context.principal_id
         )
+        operation_context_factory = None
+        if self._orchestrator.bridge.executor.provenance_verifier is not None:
+            # Each proposed tool operation gets a fresh nonce and signed operation ID.
+            # Reauthenticate the same credential per call; the bridge rejects any
+            # principal change or permission expansion relative to this turn.
+            operation_context_factory = lambda operation_id: self._authority.resolve(
+                credential, operation_id=operation_id,
+            )
         return self._coordinator.run_and_commit(
             self._orchestrator,
             bound_store,
@@ -1643,6 +1651,7 @@ class CapriHostRuntime:
             context,
             memory_context=memory_context,
             knowledge_context=knowledge_context,
+            operation_context_factory=operation_context_factory,
         )
 
     @property
