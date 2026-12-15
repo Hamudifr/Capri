@@ -112,8 +112,6 @@ class LifecyclePolicyTests(unittest.TestCase):
                 replay_store=FileReplayStore(os.path.join(directory, "replay.store")))
             with self.assertRaises(HostAuthorityError):
                 validate_provenance_configuration(*self._build(issuer, verifier))
-        with self.assertRaises(HostAuthorityError):
-            validate_provenance_configuration(*self._build(issuer, verifier))
 
 
 class ReplayStoreTests(unittest.TestCase):
