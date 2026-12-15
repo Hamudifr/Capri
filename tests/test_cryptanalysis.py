@@ -12,7 +12,7 @@ from capri_runtime.cryptanalysis import (
     classify_cipher,
     frequency_score,
     letter_frequencies,
-    test_randomness,
+    test_randomness as analyze_randomness,
 )
 
 ENGLISH = ("the quick brown fox jumps over the lazy dog "
@@ -69,11 +69,11 @@ class TestPaddingOracle(unittest.TestCase):
 class TestRandomness(unittest.TestCase):
     def test_random_blob_looks_random(self) -> None:
         import os
-        report = test_randomness(os.urandom(4096))
+        report = analyze_randomness(os.urandom(4096))
         self.assertIsInstance(report, RandomnessReport)
 
     def test_structured_blob_not_random(self) -> None:
-        report = test_randomness(b"\x00" * 4096)
+        report = analyze_randomness(b"\x00" * 4096)
         self.assertFalse(report.looks_random)
 
 
