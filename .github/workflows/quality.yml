@@ -19,7 +19,7 @@ on:
           - focused-network
       base_ref:
         description: "Base branch for incremental lint during manual runs."
-        required: true
+        required: false
         default: "arena/0fc404eb-capri"
         type: string
 
