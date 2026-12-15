@@ -978,7 +978,15 @@ def validate_provenance_configuration(
         raise HostAuthorityError("provenance issuer and verifier do not share the same trust root")
     if not verifier.replay_protection_enabled:
         raise HostAuthorityError("provenance verifier must enforce replay protection")
-    if getattr(verifier.replay_store, "durable", False) is not True:
+    try:
+        replay_store = verifier.replay_store
+        replay_store_is_durable = getattr(replay_store, "durable", False) is True
+        replay_store_can_consume = callable(getattr(replay_store, "consume", None))
+    except Exception:
+        raise HostAuthorityError(
+            "production provenance verifier must use a durable shared replay store"
+        ) from None
+    if not replay_store_is_durable or not replay_store_can_consume:
         raise HostAuthorityError(
             "production provenance verifier must use a durable shared replay store"
         )
