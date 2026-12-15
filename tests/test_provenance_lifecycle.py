@@ -293,6 +293,25 @@ class FileReplayStoreDirectoryDurabilityTests(unittest.TestCase):
             # established, so a retry must not silently initialize a new store.
             self.assertFalse(store.consume("issuer", "nonce-2"))
 
+    def test_epoch_read_error_does_not_reinitialize_missing_store(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "replay.store")
+            store = FileReplayStore(path)
+            self.assertTrue(store.consume("issuer", "nonce-1"))
+            os.remove(path)  # Keep the epoch sidecar, remove only the store.
+            real_open = open
+
+            def deny_epoch_read(file, *args, **kwargs):
+                if os.fspath(file) == store._epoch_path:
+                    raise PermissionError("epoch sidecar is unreadable")
+                return real_open(file, *args, **kwargs)
+
+            with patch("builtins.open", side_effect=deny_epoch_read):
+                with self.assertRaises(PermissionError):
+                    store.consume("issuer", "nonce-2")
+
+            self.assertFalse(os.path.exists(path))
+
 
 if __name__ == "__main__":
     unittest.main()
