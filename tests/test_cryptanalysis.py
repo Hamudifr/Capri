@@ -43,13 +43,14 @@ class TestCipherClassification(unittest.TestCase):
         self.assertTrue(verdict.evidence)
 
     def test_stream_detected(self) -> None:
-        # A fixed seed keeps this statistical fixture reproducible. os.urandom
-        # made the test itself flaky because finite random samples can
-        # occasionally correlate with the English-frequency heuristic.
+        # Seed the sample so the regression is reproducible across CI runs.
+        # Binary output must be classified before applying a text-frequency
+        # heuristic, which is not meaningful for arbitrary byte sequences.
         import random
         blob = random.Random(0).randbytes(2048)
         verdict = classify_cipher(blob)
         self.assertEqual(verdict.kind, "stream")
+        self.assertIn("non-text binary data", verdict.evidence)
 
     def test_empty(self) -> None:
         verdict = classify_cipher(b"")
