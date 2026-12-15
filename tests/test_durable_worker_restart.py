@@ -61,6 +61,7 @@ class DurableWorkerRestartTests(unittest.TestCase):
         )
         orchestrator = ToolOrchestrator(_Adapter(), bridge)
         return CapriHostRuntime(
+            security_mode="compatibility",
             DurableWorkerRestartTests._authority(),
             sessions,
             orchestrator,
