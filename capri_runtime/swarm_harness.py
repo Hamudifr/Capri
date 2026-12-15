@@ -43,6 +43,7 @@ from .proof import REFUTED, VERIFIED, ProofClaim, ProofReport
 from .swarm import (
     SWARM_FAILED,
     SWARM_MAX_AGENTS,
+    SWARM_MAX_CAPABILITIES,
     SWARM_MAX_TASKS,
     SWARM_PARTIAL,
     SWARM_STATUSES,
