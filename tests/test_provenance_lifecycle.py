@@ -86,6 +86,17 @@ class LifecyclePolicyTests(unittest.TestCase):
         with self.assertRaisesRegex(HostAuthorityError, "durable shared replay store"):
             validate_provenance_configuration(*self._build(issuer, verifier))
 
+    def test_durable_replay_store_must_implement_atomic_consume_contract(self):
+        class BrokenDurableStore:
+            durable = True
+
+        issuer, verifier = make_authority(
+            enforce_lifecycle=True,
+            replay_store=BrokenDurableStore(),
+        )
+        with self.assertRaisesRegex(HostAuthorityError, "durable shared replay store"):
+            validate_provenance_configuration(*self._build(issuer, verifier))
+
     def test_missing_default_ttl_refused(self):
         issuer, verifier = make_authority(enforce_lifecycle=False)
         with self.assertRaises(HostAuthorityError):
