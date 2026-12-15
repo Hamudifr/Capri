@@ -34,6 +34,7 @@ class StrategyHostTests(unittest.TestCase):
 
     def make_host(self, store, tasks=None):
         return CapriHostRuntime(
+            security_mode="compatibility",
             self.authority, self.sessions, self.orchestrator,
             task_store=tasks or self.tasks, strategy_store=store,
         )
