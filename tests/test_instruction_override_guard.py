@@ -14,6 +14,21 @@ from capri_runtime.instruction_override_guard import (
 
 
 class TestInstructionOverrideGuard(unittest.TestCase):
+    def test_policy_configuration_is_immutable_and_bounded(self):
+        from dataclasses import FrozenInstanceError
+
+        config = InstructionOverrideConfig()
+        with self.assertRaises(FrozenInstanceError):
+            config.enabled = False
+        with self.assertRaises(ValueError):
+            InstructionOverrideConfig(max_signals_reported=0)
+        with self.assertRaises(ValueError):
+            InstructionOverrideConfig(max_signals_reported=33)
+        with self.assertRaises(ValueError):
+            InstructionOverrideConfig(enabled=1)
+        with self.assertRaises(TypeError):
+            InstructionOverrideGuard({"enabled": True})
+
     def setUp(self):
         self.guard = InstructionOverrideGuard()
 
