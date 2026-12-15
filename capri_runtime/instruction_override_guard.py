@@ -72,14 +72,25 @@ class OverrideVerdict:
     reason: str = ""
 
 
-@dataclass
+@dataclass(frozen=True)
 class InstructionOverrideConfig:
-    """Policy configuration for :class:`InstructionOverrideGuard`."""
+    """Immutable policy configuration for :class:`InstructionOverrideGuard`."""
 
     enabled: bool = True
     strip_on_high: bool = True
     sanitize_on_medium: bool = True
     max_signals_reported: int = 8
+
+    def __post_init__(self) -> None:
+        for name in ("enabled", "strip_on_high", "sanitize_on_medium"):
+            if type(getattr(self, name)) is not bool:
+                raise ValueError(f"{name} must be a boolean")
+        if (
+            isinstance(self.max_signals_reported, bool)
+            or not isinstance(self.max_signals_reported, int)
+            or not 1 <= self.max_signals_reported <= 32
+        ):
+            raise ValueError("max_signals_reported must be an integer from 1 to 32")
 
 
 # --- signal table -----------------------------------------------------------
@@ -245,7 +256,9 @@ class InstructionOverrideGuard:
     """
 
     def __init__(self, config: InstructionOverrideConfig | None = None) -> None:
-        self._config = config or InstructionOverrideConfig()
+        if config is not None and not isinstance(config, InstructionOverrideConfig):
+            raise TypeError("config must be an InstructionOverrideConfig")
+        self._config = config if config is not None else InstructionOverrideConfig()
 
     @property
     def config(self) -> InstructionOverrideConfig:
