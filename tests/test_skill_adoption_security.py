@@ -80,7 +80,7 @@ class SkillAdoptionSecurityTests(unittest.TestCase):
     def test_rejected_proposal_is_written_to_durable_run_receipt(self) -> None:
         ledger = Path(self.temp.name) / "skill_evolution_results.jsonl"
         ledger.write_text(
-            __import__("json").dumps({"proposals": [proposal("../outside")]}) + "\\n",
+            json.dumps({"proposals": [proposal("../outside")]}) + "\n",
             encoding="utf-8",
         )
         self.engine.ledger_path = str(ledger)
