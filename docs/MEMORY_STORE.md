@@ -28,8 +28,8 @@ SQLite corrections run under `BEGIN IMMEDIATE`, require the predecessor to be Ac
 
 `CompositeMemorySearchProvider` provides a read-only search union over existing providers such as `SQLiteMemoryStore` and `NotionMemoryAdapter`. It requests bounded top-k candidates from each source, merges them, and applies the same deterministic field-weighted scorer used by the built-in providers.
 
-- Duplicate `memory_id` values represent revisions of the same record: the newest `updated_at` wins.
-- If two providers return different payloads for the same ID and timestamp, retrieval raises `MemoryConflictError` rather than silently selecting one.
+- Duplicate `memory_id` values represent revisions of the same record: the newest `updated_at` wins, including non-active revisions that must prevent an older active copy from resurfacing. An active successor also suppresses a retrieved predecessor through `supersedes_id`.
+- If two providers return different payloads for the same ID and timestamp, or multiple active successors for one predecessor, retrieval raises `MemoryConflictError` rather than silently selecting one.
 - Distinct IDs are preserved even when their titles or source URLs match. Similarity alone is not proof that two records are duplicates.
 - Scope and `updated_after` filters are forwarded and checked again at the composition boundary.
 - The provider is read-only. Corrections, archives, deletion and synchronization remain explicit operations on the owning provider.
