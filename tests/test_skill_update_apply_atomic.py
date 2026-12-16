@@ -192,6 +192,35 @@ class SkillUpdateAtomicTests(unittest.TestCase):
         self.assertTrue(second_results[0]["recovered_existing_target"])
         self.assertEqual(self.target.read_text(encoding="utf-8"), self.after)
 
+    def test_applied_archive_preserves_prior_revision_without_collision(self) -> None:
+        applied_dir = self.root / "_applied"
+        applied_dir.mkdir()
+        legacy = applied_dir / f"{self.name}.md"
+        legacy.write_text("older proposal revision\n", encoding="utf-8")
+        pending = self.pending_dir / f"{self.name}.md"
+
+        moved = self.engine._move_pending(self.name)
+
+        revision = self.digest(self.after)
+        expected = applied_dir / f"{self.name}-{revision}.md"
+        self.assertEqual(moved, str(expected.relative_to(self.root)))
+        self.assertEqual(legacy.read_text(encoding="utf-8"), "older proposal revision\n")
+        self.assertEqual(expected.read_text(encoding="utf-8"), self.after)
+        self.assertFalse(pending.exists())
+
+    def test_applied_archive_retry_is_idempotent_for_same_revision(self) -> None:
+        applied_dir = self.root / "_applied"
+        applied_dir.mkdir()
+        legacy = applied_dir / f"{self.name}.md"
+        legacy.write_text(self.after, encoding="utf-8")
+        pending = self.pending_dir / f"{self.name}.md"
+
+        moved = self.engine._move_pending(self.name)
+
+        self.assertEqual(moved, str(legacy.relative_to(self.root)))
+        self.assertEqual(legacy.read_text(encoding="utf-8"), self.after)
+        self.assertFalse(pending.exists())
+
     def test_apply_receipt_is_idempotent_by_transaction_identity(self) -> None:
         receipt = self.engine._apply(self.name, self.after)
         self.engine._persist_apply_receipt(receipt)
