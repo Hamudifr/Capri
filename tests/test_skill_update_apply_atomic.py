@@ -254,6 +254,155 @@ class SkillUpdateAtomicTests(unittest.TestCase):
             self.engine.restore_from_receipt(receipt)
         self.assertEqual(self.target.read_text(encoding="utf-8"), self.after)
 
+    def test_partial_backup_publication_leaves_no_final_or_temp_file(self) -> None:
+        with patch("skill_update_apply.os.write", side_effect=OSError("simulated disk failure")):
+            with self.assertRaisesRegex(OSError, "simulated disk failure"):
+                self.engine._write_backup(
+                    self.name,
+                    self.before.encode("utf-8"),
+                    self.digest(self.before),
+                )
+        backup_dir = self.root / "_backups" / self.name
+        self.assertEqual(list(backup_dir.glob("*.SKILL.md")), [])
+        self.assertEqual(list(backup_dir.glob(".*.tmp")), [])
+
+    def test_backup_creation_refuses_symlink_ancestor_before_touching_target(self) -> None:
+        outside = self.base / "outside"
+        outside.mkdir()
+        (self.root / "_backups").symlink_to(outside, target_is_directory=True)
+        with self.assertRaises(OSError):
+            self.engine._write_backup(
+                self.name,
+                self.before.encode("utf-8"),
+                self.digest(self.before),
+            )
+        self.assertEqual(list(outside.iterdir()), [])
+
+    def test_receipt_ledger_serializes_different_skills(self) -> None:
+        second = SkillUpdateApplier(
+            skills_dir=str(self.root),
+            memory_dir=str(self.base),
+            results_path=str(self.results),
+        )
+        first_entered = threading.Event()
+        release_first = threading.Event()
+        second_entered = threading.Event()
+        first_original = self.engine._persist_unlocked
+        second_original = second._persist_unlocked
+
+        def hold_first(report: dict) -> None:
+            first_entered.set()
+            if not release_first.wait(5):
+                raise TimeoutError("test did not release first ledger writer")
+            first_original(report)
+
+        def observe_second(report: dict) -> None:
+            second_entered.set()
+            second_original(report)
+
+        self.engine._persist_unlocked = hold_first
+        second._persist_unlocked = observe_second
+        errors = []
+
+        def write_first() -> None:
+            try:
+                self.engine._persist_apply_receipt({
+                    "transaction_id": "sample-skill:" + "a" * 64 + ":" + "b" * 64,
+                    "skill": "sample-skill",
+                    "before_sha256": "a" * 64,
+                    "after_sha256": "b" * 64,
+                    "backup_path": "backup-a",
+                })
+            except BaseException as exc:
+                errors.append(exc)
+
+        def write_second() -> None:
+            try:
+                second._persist_apply_receipt({
+                    "transaction_id": "other-skill:" + "c" * 64 + ":" + "d" * 64,
+                    "skill": "other-skill",
+                    "before_sha256": "c" * 64,
+                    "after_sha256": "d" * 64,
+                    "backup_path": "backup-b",
+                })
+            except BaseException as exc:
+                errors.append(exc)
+
+        one = threading.Thread(target=write_first)
+        two = threading.Thread(target=write_second)
+        one.start()
+        self.assertTrue(first_entered.wait(2))
+        two.start()
+        self.assertFalse(second_entered.wait(0.1))
+        release_first.set()
+        one.join(5)
+        two.join(5)
+        self.assertFalse(one.is_alive())
+        self.assertFalse(two.is_alive())
+        self.assertEqual(errors, [])
+        records = [json.loads(line) for line in self.results.read_text().splitlines()]
+        self.assertEqual(len(records), 2)
+
+    def test_run_skips_pending_item_moved_by_another_runner(self) -> None:
+        second = SkillUpdateApplier(
+            skills_dir=str(self.root),
+            memory_dir=str(self.base),
+            results_path=str(self.base / "shared-results.jsonl"),
+        )
+        first_entered_move = threading.Event()
+        release_first_move = threading.Event()
+        second_snapshotted = threading.Event()
+        original_move = self.engine._move_pending
+        original_load = second._load_pending
+
+        def pause_first_move(name: str):
+            first_entered_move.set()
+            if not release_first_move.wait(5):
+                raise TimeoutError("test did not release first pending move")
+            return original_move(name)
+
+        def observe_second_snapshot():
+            items = original_load()
+            second_snapshotted.set()
+            return items
+
+        self.engine._move_pending = pause_first_move
+        second._load_pending = observe_second_snapshot
+        self.engine._loop_recheck = lambda: []
+        second._loop_recheck = lambda: []
+        first_reports = []
+        second_reports = []
+        errors = []
+
+        def run_first() -> None:
+            try:
+                first_reports.append(self.engine.run())
+            except BaseException as exc:
+                errors.append(exc)
+
+        def run_second() -> None:
+            try:
+                second_reports.append(second.run())
+            except BaseException as exc:
+                errors.append(exc)
+
+        one = threading.Thread(target=run_first)
+        two = threading.Thread(target=run_second)
+        one.start()
+        self.assertTrue(first_entered_move.wait(3))
+        two.start()
+        self.assertTrue(second_snapshotted.wait(3))
+        release_first_move.set()
+        one.join(5)
+        two.join(5)
+        self.assertFalse(one.is_alive())
+        self.assertFalse(two.is_alive())
+        self.assertEqual(errors, [])
+        self.assertEqual(len(first_reports[0]["applied"]), 1)
+        self.assertEqual(second_reports[0]["applied"], [])
+        self.assertEqual(second_reports[0]["refused"], [])
+        self.assertFalse((self.pending_dir / f"{self.name}.md").exists())
+
     def test_unsafe_skill_name_is_rejected(self) -> None:
         with self.assertRaisesRegex(ValueError, "invalid skill name"):
             self.engine._apply("../outside", self.after)
