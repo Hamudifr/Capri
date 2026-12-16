@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from skill_adoption import SkillAdoptionEngine
@@ -88,6 +89,19 @@ class SkillAdoptionSecurityTests(unittest.TestCase):
         self.assertEqual(len(report["rejected"]), 1)
         persisted = Path(self.engine.results_path).read_text(encoding="utf-8")
         self.assertIn('"action": "rejected"', persisted)
+
+    def test_pending_directory_symlink_cannot_escape_skills_root(self) -> None:
+        outside = Path(self.temp.name) / "outside"
+        outside.mkdir()
+        (self.root / "_pending_updates").symlink_to(outside, target_is_directory=True)
+        result = self.engine._hold_update(proposal("existing-skill", kind="update"))
+        self.assertEqual(result["action"], "rejected")
+        self.assertEqual(list(outside.iterdir()), [])
+
+    def test_receipt_fsync_failure_is_not_reported_as_success(self) -> None:
+        with patch("skill_adoption.os.fsync", side_effect=OSError("disk flush failed")):
+            with self.assertRaises(OSError):
+                self.engine._persist({"action": "rejected", "skill": "unsafe"})
 
     def test_identical_pending_update_retry_is_idempotent(self) -> None:
         item = proposal("existing-skill", kind="update")
