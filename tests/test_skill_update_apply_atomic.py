@@ -97,7 +97,7 @@ class SkillUpdateAtomicTests(unittest.TestCase):
 
     def test_retry_after_receipt_failure_recovers_original_backup(self) -> None:
         with patch.object(self.engine, "_loop_recheck", return_value=[]):
-            with patch.object(self.engine, "_persist", side_effect=OSError("receipt disk failure")):
+            with patch.object(self.engine, "_persist_unlocked", side_effect=OSError("receipt disk failure")):
                 with self.assertRaises(OSError):
                     self.engine.run()
 
