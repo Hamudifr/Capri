@@ -11,6 +11,7 @@ on:
       - "fix/swarm-receipt-persistence-2026-12-15"
       - "fix/runtime-provenance-guard-integration-2026-12-15"
       - "fix/full-suite-regressions-2026-12-15"
+      - "fix/atomic-skill-updates-rollback-2026-12-16"
   workflow_dispatch:
     inputs:
       test_scope:
