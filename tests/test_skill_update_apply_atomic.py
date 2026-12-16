@@ -196,7 +196,7 @@ class SkillUpdateAtomicTests(unittest.TestCase):
         applied_dir = self.root / "_applied"
         applied_dir.mkdir()
         legacy = applied_dir / f"{self.name}.md"
-        legacy.write_text("older proposal revision\\n", encoding="utf-8")
+        legacy.write_text("older proposal revision\n", encoding="utf-8")
         pending = self.pending_dir / f"{self.name}.md"
 
         moved = self.engine._move_pending(self.name)
@@ -204,7 +204,7 @@ class SkillUpdateAtomicTests(unittest.TestCase):
         revision = self.digest(self.after)
         expected = applied_dir / f"{self.name}-{revision}.md"
         self.assertEqual(moved, str(expected.relative_to(self.root)))
-        self.assertEqual(legacy.read_text(encoding="utf-8"), "older proposal revision\\n")
+        self.assertEqual(legacy.read_text(encoding="utf-8"), "older proposal revision\n")
         self.assertEqual(expected.read_text(encoding="utf-8"), self.after)
         self.assertFalse(pending.exists())
 
