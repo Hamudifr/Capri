@@ -69,10 +69,9 @@ class CompositeMemorySearchProvider:
     """
 
     def __init__(self, providers: Sequence[MemorySearchProvider]) -> None:
-        try:
-            items = tuple(providers)
-        except TypeError:
-            raise MemoryValidationError("providers must be a finite sequence") from None
+        if isinstance(providers, (str, bytes)) or not isinstance(providers, Sequence):
+            raise MemoryValidationError("providers must be a finite sequence")
+        items = tuple(providers)
         if not 1 <= len(items) <= 8:
             raise MemoryValidationError("composite memory requires between one and eight providers")
         if len({id(item) for item in items}) != len(items):
@@ -130,8 +129,6 @@ class CompositeMemorySearchProvider:
                     raise MemoryValidationError("composite provider returned an invalid memory identifier")
                 if type(record.status) is not str or type(record.sensitivity) is not str:
                     raise MemoryValidationError("composite provider returned invalid trust metadata")
-                if record.status != "active" or record.sensitivity != "non_sensitive":
-                    continue
                 if any(type(value) is not str for value in (record.title, record.content, record.scope)):
                     raise MemoryValidationError("composite provider returned invalid searchable text")
                 if type(record.tags) is not tuple or any(type(tag) is not str for tag in record.tags):
@@ -155,7 +152,10 @@ class CompositeMemorySearchProvider:
                         "memory providers disagree about the same record revision"
                     )
 
-        active_records = tuple(candidates.values())
+        active_records = tuple(
+            record for record in candidates.values()
+            if record.status == "active" and record.sensitivity == "non_sensitive"
+        )
         successors: dict[str, str] = {}
         for record in active_records:
             predecessor = record.supersedes_id
