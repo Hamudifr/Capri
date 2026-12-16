@@ -105,6 +105,8 @@ class SkillAdoptionEngine:
         root = os.path.realpath(self.skills_dir)
         if not os.path.isdir(root):
             return self._rejected(name, "skills root is not an existing directory")
+        if any(skill.name == name for skill in SkillRegistry(root).load_all()):
+            return self._rejected(name, "skill name already exists in the registry")
         skill_dir = os.path.join(root, name)
         try:
             # Exclusive directory creation prevents a stale proposal from
