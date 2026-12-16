@@ -155,9 +155,24 @@ class CompositeMemorySearchProvider:
                         "memory providers disagree about the same record revision"
                     )
 
-        ranked = _rank_memory_records(tuple(candidates.values()), query)
+        active_records = tuple(candidates.values())
+        successors: dict[str, str] = {}
+        for record in active_records:
+            predecessor = record.supersedes_id
+            if predecessor is None:
+                continue
+            if type(predecessor) is not str or not predecessor or predecessor == record.memory_id:
+                raise MemoryValidationError("provider returned an invalid supersession reference")
+            existing_successor = successors.get(predecessor)
+            if existing_successor is not None and existing_successor != record.memory_id:
+                raise MemoryConflictError("providers returned multiple active successors for one memory record")
+            successors[predecessor] = record.memory_id
+        superseded_ids = set(successors)
+        current_records = tuple(
+            record for record in active_records if record.memory_id not in superseded_ids
+        )
+        ranked = _rank_memory_records(current_records, query)
         return ranked[offset:offset + limit]
-
 
 ProviderResolver = Callable[[str, str, str], object | None]
 
