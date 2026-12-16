@@ -1,7 +1,6 @@
 """Security regressions for memory-derived skill adoption proposals."""
 from __future__ import annotations
 
-import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -76,6 +75,18 @@ class SkillAdoptionSecurityTests(unittest.TestCase):
         self.assertEqual(accepted["status"], "created")
         self.assertEqual(rejected["action"], "rejected")
         self.assertEqual(pending.read_bytes(), original)
+
+    def test_rejected_proposal_is_written_to_durable_run_receipt(self) -> None:
+        ledger = Path(self.temp.name) / "skill_evolution_results.jsonl"
+        ledger.write_text(
+            __import__("json").dumps({"proposals": [proposal("../outside")]}) + "\\n",
+            encoding="utf-8",
+        )
+        self.engine.ledger_path = str(ledger)
+        report = self.engine.run()
+        self.assertEqual(len(report["rejected"]), 1)
+        persisted = Path(self.engine.results_path).read_text(encoding="utf-8")
+        self.assertIn('"action": "rejected"', persisted)
 
     def test_identical_pending_update_retry_is_idempotent(self) -> None:
         item = proposal("existing-skill", kind="update")
