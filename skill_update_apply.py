@@ -378,9 +378,19 @@ class SkillUpdateApplier:
     def _restore_from_receipt_locked(self, receipt: dict) -> dict:
         root = self._root()
         target = self._target_skill_path(receipt["skill"])
+        before_hash = receipt.get("before_sha256")
+        after_hash = receipt.get("after_sha256")
+        if (
+            type(before_hash) is not str
+            or re.fullmatch(r"[0-9a-f]{64}", before_hash) is None
+            or type(after_hash) is not str
+            or re.fullmatch(r"[0-9a-f]{64}", after_hash) is None
+            or receipt.get("transaction_id")
+            != f"{receipt['skill']}:{before_hash}:{after_hash}"
+        ):
+            raise ValueError("rollback receipt has invalid transaction hashes or identity")
         expected_backup = os.path.join(
-            BACKUP_DIR, receipt["skill"],
-            str(receipt.get("before_sha256", "")) + ".SKILL.md",
+            BACKUP_DIR, receipt["skill"], before_hash + ".SKILL.md",
         )
         if receipt.get("backup_path") != expected_backup:
             raise OSError("rollback backup path does not match the receipt")
