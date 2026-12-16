@@ -10,7 +10,6 @@ from datetime import datetime
 from typing import Protocol
 
 from .knowledge_graph import (
-    KnowledgeGraphProvider,
     UntrustedKnowledgeContext,
     retrieve_knowledge,
 )
@@ -54,8 +53,8 @@ def _bounded_query(value: str, maximum: int) -> str:
         raise MemoryValidationError("retrieval query must be non-empty plain text")
     if len(value) <= maximum:
         return value
-    left = maximum // 2
-    right = maximum - left
+    left = (maximum - 1) // 2
+    right = maximum - left - 1
     return value[:left] + " " + value[-right:]
 
 
