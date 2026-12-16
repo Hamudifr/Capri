@@ -255,7 +255,7 @@ class SkillUpdateAtomicTests(unittest.TestCase):
         self.assertEqual(self.target.read_text(encoding="utf-8"), self.after)
 
     def test_partial_backup_publication_leaves_no_final_or_temp_file(self) -> None:
-        with patch("skill_update_apply.os.write", side_effect=OSError("simulated disk failure")):
+        with patch("skill_update_apply.os.fsync", side_effect=OSError("simulated disk failure")):
             with self.assertRaisesRegex(OSError, "simulated disk failure"):
                 self.engine._write_backup(
                     self.name,
