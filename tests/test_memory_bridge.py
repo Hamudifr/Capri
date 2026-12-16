@@ -120,6 +120,17 @@ class CompositeMemorySearchProviderTests(unittest.TestCase):
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0].content, newer.content)
 
+    def test_newer_review_revision_prevents_stale_active_duplicate(self):
+        memory_id = str(uuid4())
+        active = make_record(memory_id, content="Memory bridge active old copy", updated_at="2026-11-01T00:00:00+00:00")
+        review = make_record(memory_id, content="Memory bridge replacement under review", updated_at="2026-12-01T00:00:00+00:00", status="review")
+        composite = CompositeMemorySearchProvider((
+            FakeMemoryProvider((active,)),
+            FakeMemoryProvider((review,)),
+        ))
+
+        self.assertEqual(composite.search("memory bridge", limit=5), ())
+
     def test_active_successor_suppresses_retrieved_predecessor(self):
         old_id = str(uuid4())
         old = make_record(old_id, content="Memory bridge old project note", updated_at="2026-11-01T00:00:00+00:00")
