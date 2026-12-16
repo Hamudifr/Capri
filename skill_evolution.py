@@ -152,7 +152,13 @@ class SkillEvolutionEngine:
                     continue
                 runs = stats.get("runs", 0)
                 optimal = stats.get("optimal", 0)
-                if runs >= 5 and optimal / runs < 0.7:
+                if (
+                    type(runs) is int
+                    and type(optimal) is int
+                    and runs >= 5
+                    and 0 <= optimal <= runs
+                    and optimal / runs < 0.7
+                ):
                     candidates.append({
                         "name": f"capri-solve-{cls}",
                         "kind": "new",
