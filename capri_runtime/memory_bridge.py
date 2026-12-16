@@ -94,8 +94,8 @@ class CompositeMemorySearchProvider:
             raise MemoryValidationError("query must be non-empty plain text of at most 500 characters")
         if type(limit) is not int or not 1 <= limit <= 20:
             raise MemoryValidationError("limit must be between one and twenty")
-        if type(offset) is not int or not 0 <= offset <= 980:
-            raise MemoryValidationError("offset must be between zero and 980")
+        if type(offset) is not int or not 0 <= offset <= 80:
+            raise MemoryValidationError("offset must be between zero and 80")
         if scope is not None and (type(scope) is not str or not scope.strip() or len(scope) > 100):
             raise MemoryValidationError("scope must be non-empty plain text of at most 100 characters")
         cutoff = None
