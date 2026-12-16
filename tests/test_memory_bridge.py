@@ -34,6 +34,7 @@ def make_record(
     scope="Capri System",
     source="https://github.com/Hamudifr/Capri/blob/main/docs/MEMORY_STORE.md",
     status="active",
+    supersedes_id=None,
 ):
     return MemoryRecord(
         memory_id=memory_id or str(uuid4()),
@@ -49,6 +50,7 @@ def make_record(
         created_at="2026-11-01T00:00:00+00:00",
         updated_at=updated_at,
         status=status,
+        supersedes_id=supersedes_id,
     )
 
 
@@ -117,6 +119,35 @@ class CompositeMemorySearchProviderTests(unittest.TestCase):
 
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0].content, newer.content)
+
+    def test_active_successor_suppresses_retrieved_predecessor(self):
+        old_id = str(uuid4())
+        old = make_record(old_id, content="Memory bridge old project note", updated_at="2026-11-01T00:00:00+00:00")
+        current = make_record(
+            content="Memory bridge corrected project note",
+            updated_at="2026-12-01T00:00:00+00:00",
+            supersedes_id=old_id,
+        )
+        composite = CompositeMemorySearchProvider((
+            FakeMemoryProvider((old,)),
+            FakeMemoryProvider((current,)),
+        ))
+
+        results = composite.search("memory bridge", limit=5)
+
+        self.assertEqual(tuple(item.memory_id for item in results), (current.memory_id,))
+
+    def test_multiple_active_successors_fail_closed(self):
+        old_id = str(uuid4())
+        first = make_record(content="Memory bridge correction one", supersedes_id=old_id)
+        second = make_record(content="Memory bridge correction two", supersedes_id=old_id)
+        composite = CompositeMemorySearchProvider((
+            FakeMemoryProvider((first,)),
+            FakeMemoryProvider((second,)),
+        ))
+
+        with self.assertRaises(MemoryConflictError):
+            composite.search("memory bridge")
 
     def test_same_revision_conflict_fails_closed(self):
         memory_id = str(uuid4())
