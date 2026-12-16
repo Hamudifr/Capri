@@ -140,6 +140,16 @@ class SkillEvolutionEngine:
         candidates = []
         for d in digests:
             for cls, stats in (d.get("class_activity") or {}).items():
+                # Class labels originate in persisted memory. Never let them
+                # become filesystem-facing skill names without strict validation.
+                if (
+                    type(cls) is not str
+                    or not 1 <= len(cls) <= 52
+                    or re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", cls) is None
+                ):
+                    continue
+                if type(stats) is not dict:
+                    continue
                 runs = stats.get("runs", 0)
                 optimal = stats.get("optimal", 0)
                 if runs >= 5 and optimal / runs < 0.7:
@@ -162,7 +172,13 @@ class SkillEvolutionEngine:
     def _validate_candidate(self, name: str, description: str,
                             body: str) -> dict:
         fm, parsed_body = parse_frontmatter(body)
+        safe_name = (
+            type(name) is str
+            and 1 <= len(name) <= 64
+            and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) is not None
+        )
         checks = {
+            "safe_name": safe_name,
             "has_frontmatter": bool(fm),
             "has_name": bool(fm.get("name")),
             "has_description": bool(fm.get("description")),
