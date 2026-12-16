@@ -120,10 +120,15 @@ class SkillUpdateApplier:
             for part in parts:
                 if not part or part in (".", "..") or os.sep in part:
                     raise ValueError("invalid skill-directory component")
+                created = False
                 try:
                     os.mkdir(part, 0o700, dir_fd=descriptor)
+                    created = True
                 except FileExistsError:
                     pass
+                if created:
+                    # Persist the new directory entry before descending into it.
+                    os.fsync(descriptor)
                 child = os.open(part, flags, dir_fd=descriptor)
                 info = os.fstat(child)
                 if not stat.S_ISDIR(info.st_mode):
@@ -536,14 +541,59 @@ class SkillUpdateApplier:
         finally:
             lock.close()
 
+    def _open_results_file(self, flags: int, mode: int = 0o600) -> int:
+        """Open the receipt ledger without following symlinks in any path component."""
+        if os.name != "posix" or not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "supports_dir_fd"):
+            raise OSError("safe receipt-ledger access requires POSIX no-follow directory operations")
+        absolute = os.path.abspath(self.results_path)
+        parent, filename = os.path.split(absolute)
+        if not filename or filename in (".", ".."):
+            raise OSError("receipt ledger path must name a file")
+        directory_flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | os.O_NOFOLLOW
+        directory_fd = os.open(os.path.sep, directory_flags)
+        file_fd = None
+        try:
+            for component in parent.split(os.path.sep):
+                if not component:
+                    continue
+                child_fd = os.open(component, directory_flags, dir_fd=directory_fd)
+                os.close(directory_fd)
+                directory_fd = child_fd
+            open_flags = flags | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0)
+            file_fd = os.open(filename, open_flags, mode, dir_fd=directory_fd)
+            info = os.fstat(file_fd)
+            if (
+                not stat.S_ISREG(info.st_mode)
+                or info.st_uid != os.geteuid()
+                or stat.S_IMODE(info.st_mode) & 0o077
+            ):
+                raise PermissionError("receipt ledger must be an owner-private regular file")
+            path_info = os.stat(filename, dir_fd=directory_fd, follow_symlinks=False)
+            if (
+                not stat.S_ISREG(path_info.st_mode)
+                or (path_info.st_dev, path_info.st_ino) != (info.st_dev, info.st_ino)
+            ):
+                raise OSError("receipt ledger path changed during open")
+            result = file_fd
+            file_fd = None
+            return result
+        finally:
+            if file_fd is not None:
+                os.close(file_fd)
+            os.close(directory_fd)
+
     def _persist_apply_receipt(self, receipt: dict) -> None:
         """Persist one apply receipt per stable transaction identity."""
         transaction_id = receipt.get("transaction_id")
         if type(transaction_id) is not str or not transaction_id:
             raise ValueError("apply receipt has no transaction identity")
         with self._ledger_lock():
-            if os.path.exists(self.results_path):
-                with open(self.results_path, "r", encoding="utf-8") as stream:
+            try:
+                descriptor = self._open_results_file(os.O_RDONLY)
+            except FileNotFoundError:
+                descriptor = None
+            if descriptor is not None:
+                with os.fdopen(descriptor, "r", encoding="utf-8") as stream:
                     for line in stream:
                         if not line.strip():
                             continue
@@ -568,10 +618,9 @@ class SkillUpdateApplier:
     def _persist_unlocked(self, report: dict) -> None:
         payload = (json.dumps(report, sort_keys=True) + "\n").encode("utf-8")
         parent = os.path.dirname(os.path.abspath(self.results_path))
-        os.makedirs(parent, exist_ok=True)
         flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
         flags |= getattr(os, "O_BINARY", 0)
-        descriptor = os.open(self.results_path, flags, 0o600)
+        descriptor = self._open_results_file(flags)
         try:
             offset = 0
             while offset < len(payload):
