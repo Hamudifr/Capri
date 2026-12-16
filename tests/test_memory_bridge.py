@@ -15,7 +15,7 @@ from capri_runtime.memory import (
 )
 from capri_runtime.memory_bridge import CompositeMemorySearchProvider, MemoryBridge
 from capri_runtime.orchestration import AssistantTurn, ToolOrchestrator
-from capri_runtime.runtime import SQLiteSessionStore
+from capri_runtime.sqlite_sessions import SQLiteSessionStore
 from capri_runtime.tools import (
     HostAuthorityResolver,
     InMemoryAuditSink,
