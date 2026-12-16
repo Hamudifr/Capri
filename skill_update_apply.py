@@ -229,6 +229,42 @@ class SkillUpdateApplier:
         return {"passed": all(checks.values()), "checks": checks}
 
     # ---- transaction -------------------------------------------
+    def _find_transaction(self, name: str, after_hash: str) -> tuple[dict, str] | None:
+        """Find the unique durable transaction that can recover this proposal."""
+        root = self._root()
+        transaction_dir = os.path.join(root, TRANSACTION_DIR)
+        if not os.path.isdir(transaction_dir):
+            return None
+        if os.path.islink(transaction_dir) or not self._contained(root, transaction_dir):
+            raise OSError("transaction directory escapes skills root")
+        suffix = "-" + after_hash + ".json"
+        matches = []
+        prefix = name + "-"
+        for filename in os.listdir(transaction_dir):
+            if not filename.startswith(prefix) or not filename.endswith(suffix):
+                continue
+            path = os.path.join(transaction_dir, filename)
+            if os.path.islink(path) or not os.path.isfile(path):
+                raise OSError("transaction marker is not a regular file")
+            record = json.loads(self._read_bytes(path).decode("utf-8"))
+            if record.get("skill") != name or record.get("after_sha256") != after_hash:
+                raise OSError("transaction marker identity mismatch")
+            before_hash = record.get("before_sha256")
+            backup_rel = record.get("backup_path")
+            if type(before_hash) is not str or len(before_hash) != 64:
+                raise OSError("transaction marker has an invalid prior hash")
+            if type(backup_rel) is not str:
+                raise OSError("transaction marker has no backup path")
+            backup = os.path.realpath(os.path.join(root, backup_rel))
+            if not self._contained(root, backup) or os.path.islink(backup):
+                raise OSError("transaction backup path is unsafe")
+            if self._sha256(self._read_bytes(backup)) != before_hash:
+                raise OSError("transaction backup does not match its prior hash")
+            matches.append((record, path))
+        if len(matches) > 1:
+            raise OSError("multiple recovery transactions match this proposal; refusing ambiguity")
+        return matches[0] if matches else None
+
     def _apply(self, name: str, body: str) -> dict:
         """Apply one update atomically, retaining a durable rollback copy."""
         if not self._valid_name(name):
@@ -239,17 +275,24 @@ class SkillUpdateApplier:
         if os.path.islink(target) or not os.path.isfile(target):
             raise OSError("target skill must be an existing regular file")
 
-        before = self._read_bytes(target)
         after = body.encode("utf-8")
-        before_hash = self._sha256(before)
         after_hash = self._sha256(after)
-        backup_path = self._write_backup(name, before, before_hash)
-        transaction_path = self._write_transaction(
-            name, before_hash, after_hash, backup_path
-        )
-
         current = self._read_bytes(target)
         current_hash = self._sha256(current)
+        transaction = self._find_transaction(name, after_hash)
+
+        if transaction is None:
+            before = current
+            before_hash = current_hash
+            backup_path = self._write_backup(name, before, before_hash)
+            transaction_path = self._write_transaction(
+                name, before_hash, after_hash, backup_path
+            )
+        else:
+            record, transaction_path = transaction
+            before_hash = record["before_sha256"]
+            backup_path = os.path.join(self._root(), record["backup_path"])
+
         if current_hash == before_hash:
             self._atomic_write_bytes(target, after)
         elif current_hash != after_hash:
@@ -261,11 +304,15 @@ class SkillUpdateApplier:
         if self._sha256(verified) != after_hash or verified != after:
             raise OSError("target read-back did not match the proposed update")
 
+        backup = self._read_bytes(backup_path)
+        if self._sha256(backup) != before_hash:
+            raise OSError("rollback backup failed final verification")
+
         return {
             "skill": name,
             "action": "applied",
             "before_sha256": before_hash,
-            "before_bytes": len(before),
+            "before_bytes": len(backup),
             "after_sha256": after_hash,
             "after_bytes": len(after),
             "backup_path": os.path.relpath(backup_path, self._root()),
