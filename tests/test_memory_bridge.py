@@ -3,7 +3,7 @@
 import os
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime
 from uuid import uuid4
 
 from capri_runtime.host_runtime import CapriHostRuntime
