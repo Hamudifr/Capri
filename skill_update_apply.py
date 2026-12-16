@@ -120,15 +120,13 @@ class SkillUpdateApplier:
             for part in parts:
                 if not part or part in (".", "..") or os.sep in part:
                     raise ValueError("invalid skill-directory component")
-                created = False
                 try:
                     os.mkdir(part, 0o700, dir_fd=descriptor)
-                    created = True
                 except FileExistsError:
                     pass
-                if created:
-                    # Persist the new directory entry before descending into it.
-                    os.fsync(descriptor)
+                # Sync even pre-existing entries: a previous attempt may have
+                # created this directory but failed before its parent fsync.
+                os.fsync(descriptor)
                 child = os.open(part, flags, dir_fd=descriptor)
                 info = os.fstat(child)
                 if not stat.S_ISDIR(info.st_mode):
@@ -543,7 +541,13 @@ class SkillUpdateApplier:
 
     def _open_results_file(self, flags: int, mode: int = 0o600) -> int:
         """Open the receipt ledger without following symlinks in any path component."""
-        if os.name != "posix" or not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "supports_dir_fd"):
+        if (
+            os.name != "posix"
+            or not hasattr(os, "O_NOFOLLOW")
+            or os.open not in os.supports_dir_fd
+            or os.stat not in os.supports_dir_fd
+            or os.stat not in os.supports_follow_symlinks
+        ):
             raise OSError("safe receipt-ledger access requires POSIX no-follow directory operations")
         absolute = os.path.abspath(self.results_path)
         parent, filename = os.path.split(absolute)
