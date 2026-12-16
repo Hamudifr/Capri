@@ -516,10 +516,20 @@ class SkillUpdateApplier:
     # ---- durable receipts --------------------------------------
     @contextmanager
     def _ledger_lock(self):
-        """Serialize every JSONL ledger read/append across skill names."""
-        parent = os.path.dirname(os.path.abspath(self.results_path))
-        os.makedirs(parent, exist_ok=True)
-        lock = PosixSupervisorLock(self.results_path + ".lock", timeout_seconds=10.0)
+        """Serialize every JSONL ledger read/append across skill names/processes."""
+        root = self._root()
+        lock_dir = self._ensure_directory_chain(root, "_locks")
+        info = os.lstat(lock_dir)
+        if (
+            not stat.S_ISDIR(info.st_mode)
+            or stat.S_ISLNK(info.st_mode)
+            or info.st_uid != os.geteuid()
+            or stat.S_IMODE(info.st_mode) != 0o700
+        ):
+            raise PermissionError("skill lock directory must be owner-private and non-symlink")
+        lock = PosixSupervisorLock(
+            os.path.join(lock_dir, "receipt-ledger.lock"), timeout_seconds=10.0
+        )
         try:
             with lock:
                 yield
