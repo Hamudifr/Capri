@@ -110,6 +110,59 @@ class SkillUpdateApplier:
         except (OSError, ValueError):
             return False
 
+    def _ensure_directory_chain(self, root: str, *parts: str) -> str:
+        """Create/verify descendants without following symlink ancestors."""
+        if os.name != "posix" or not hasattr(os, "O_NOFOLLOW"):
+            raise OSError("safe skill-directory traversal requires POSIX O_NOFOLLOW")
+        flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | os.O_NOFOLLOW
+        descriptor = os.open(root, flags)
+        try:
+            for part in parts:
+                if not part or part in (".", "..") or os.sep in part:
+                    raise ValueError("invalid skill-directory component")
+                try:
+                    os.mkdir(part, 0o700, dir_fd=descriptor)
+                except FileExistsError:
+                    pass
+                child = os.open(part, flags, dir_fd=descriptor)
+                info = os.fstat(child)
+                if not stat.S_ISDIR(info.st_mode):
+                    os.close(child)
+                    raise OSError("skill path component is not a directory")
+                os.close(descriptor)
+                descriptor = child
+        finally:
+            os.close(descriptor)
+        return os.path.join(root, *parts)
+
+    def _write_new_file(self, path: str, data: bytes) -> bool:
+        """Publish complete bytes atomically without replacing an existing path."""
+        directory = os.path.dirname(os.path.abspath(path))
+        if not self._contained(self._root(), directory):
+            raise OSError("metadata directory escapes skills root")
+        descriptor, temporary = tempfile.mkstemp(
+            prefix="." + os.path.basename(path) + ".",
+            suffix=".tmp",
+            dir=directory,
+        )
+        try:
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            try:
+                os.link(temporary, path)
+            except FileExistsError:
+                return False
+            os.unlink(temporary)
+            self._fsync_directory(directory)
+            return True
+        finally:
+            try:
+                os.unlink(temporary)
+            except FileNotFoundError:
+                pass
+
     def _root(self) -> str:
         root = os.path.realpath(self.skills_dir)
         if not os.path.isdir(root) or os.path.islink(self.skills_dir):
@@ -156,32 +209,12 @@ class SkillUpdateApplier:
 
     def _write_backup(self, name: str, before: bytes, before_hash: str) -> str:
         root = self._root()
-        backup_dir = os.path.join(root, BACKUP_DIR, name)
-        os.makedirs(backup_dir, exist_ok=True)
-        if os.path.islink(backup_dir) or not self._contained(root, backup_dir):
-            raise OSError("backup directory escapes skills root")
+        backup_dir = self._ensure_directory_chain(root, BACKUP_DIR, name)
         backup_path = os.path.join(backup_dir, before_hash + ".SKILL.md")
-        try:
-            descriptor = os.open(
-                backup_path,
-                os.O_WRONLY | os.O_CREAT | os.O_EXCL,
-                0o600,
-            )
-        except FileExistsError:
+        if not self._write_new_file(backup_path, before):
             existing = self._read_bytes(backup_path)
             if self._sha256(existing) != before_hash or existing != before:
                 raise OSError("content-addressed backup collision or corruption")
-        else:
-            try:
-                offset = 0
-                while offset < len(before):
-                    written = os.write(descriptor, before[offset:])
-                    if written <= 0:
-                        raise OSError("backup write made no progress")
-                    offset += written
-                os.fsync(descriptor)
-            finally:
-                os.close(descriptor)
         self._fsync_directory(backup_dir)
         self._fsync_directory(os.path.dirname(backup_dir))
         return backup_path
@@ -189,10 +222,7 @@ class SkillUpdateApplier:
     def _write_transaction(self, name: str, before_hash: str,
                            after_hash: str, backup_path: str) -> str:
         root = self._root()
-        transaction_dir = os.path.join(root, TRANSACTION_DIR)
-        os.makedirs(transaction_dir, exist_ok=True)
-        if os.path.islink(transaction_dir) or not self._contained(root, transaction_dir):
-            raise OSError("transaction directory escapes skills root")
+        transaction_dir = self._ensure_directory_chain(root, TRANSACTION_DIR)
         record = {
             "skill": name,
             "before_sha256": before_hash,
@@ -203,22 +233,9 @@ class SkillUpdateApplier:
         path = os.path.join(
             transaction_dir, name + "-" + before_hash + "-" + after_hash + ".json"
         )
-        try:
-            descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        except FileExistsError:
+        if not self._write_new_file(path, payload):
             if self._read_bytes(path) != payload:
                 raise OSError("conflicting transaction marker already exists")
-        else:
-            try:
-                offset = 0
-                while offset < len(payload):
-                    written = os.write(descriptor, payload[offset:])
-                    if written <= 0:
-                        raise OSError("transaction marker write made no progress")
-                    offset += written
-                os.fsync(descriptor)
-            finally:
-                os.close(descriptor)
         self._fsync_directory(transaction_dir)
         return path
 
@@ -443,9 +460,7 @@ class SkillUpdateApplier:
             return None
         if os.path.islink(pending_path) or not self._contained(root, pending_path):
             raise OSError("pending proposal path is unsafe")
-        os.makedirs(applied_dir, exist_ok=True)
-        if os.path.islink(applied_dir) or not self._contained(root, applied_dir):
-            raise OSError("applied directory escapes skills root")
+        applied_dir = self._ensure_directory_chain(root, APPLIED_DIR)
         pending_bytes = self._read_bytes(pending_path)
         destination = os.path.join(applied_dir, name + ".md")
         if os.path.exists(destination) and self._read_bytes(destination) != pending_bytes:
@@ -499,31 +514,48 @@ class SkillUpdateApplier:
         ]
 
     # ---- durable receipts --------------------------------------
+    @contextmanager
+    def _ledger_lock(self):
+        """Serialize every JSONL ledger read/append across skill names."""
+        parent = os.path.dirname(os.path.abspath(self.results_path))
+        os.makedirs(parent, exist_ok=True)
+        lock = PosixSupervisorLock(self.results_path + ".lock", timeout_seconds=10.0)
+        try:
+            with lock:
+                yield
+        finally:
+            lock.close()
+
     def _persist_apply_receipt(self, receipt: dict) -> None:
         """Persist one apply receipt per stable transaction identity."""
         transaction_id = receipt.get("transaction_id")
         if type(transaction_id) is not str or not transaction_id:
             raise ValueError("apply receipt has no transaction identity")
-        if os.path.exists(self.results_path):
-            with open(self.results_path, "r", encoding="utf-8") as stream:
-                for line in stream:
-                    if not line.strip():
-                        continue
-                    try:
-                        existing = json.loads(line)
-                    except json.JSONDecodeError as exc:
-                        raise OSError("cannot reconcile malformed receipt ledger") from exc
-                    if (
-                        existing.get("type") == "skill_update_apply_receipt"
-                        and existing.get("transaction_id") == transaction_id
-                    ):
-                        for key in ("skill", "before_sha256", "after_sha256", "backup_path"):
-                            if existing.get(key) != receipt.get(key):
-                                raise OSError("existing receipt conflicts with transaction identity")
-                        return
-        self._persist({"type": "skill_update_apply_receipt", **receipt})
+        with self._ledger_lock():
+            if os.path.exists(self.results_path):
+                with open(self.results_path, "r", encoding="utf-8") as stream:
+                    for line in stream:
+                        if not line.strip():
+                            continue
+                        try:
+                            existing = json.loads(line)
+                        except json.JSONDecodeError as exc:
+                            raise OSError("cannot reconcile malformed receipt ledger") from exc
+                        if (
+                            existing.get("type") == "skill_update_apply_receipt"
+                            and existing.get("transaction_id") == transaction_id
+                        ):
+                            for key in ("skill", "before_sha256", "after_sha256", "backup_path"):
+                                if existing.get(key) != receipt.get(key):
+                                    raise OSError("existing receipt conflicts with transaction identity")
+                            return
+            self._persist_unlocked({"type": "skill_update_apply_receipt", **receipt})
 
     def _persist(self, report: dict) -> None:
+        with self._ledger_lock():
+            self._persist_unlocked(report)
+
+    def _persist_unlocked(self, report: dict) -> None:
         payload = (json.dumps(report, sort_keys=True) + "\n").encode("utf-8")
         parent = os.path.dirname(os.path.abspath(self.results_path))
         os.makedirs(parent, exist_ok=True)
@@ -559,6 +591,19 @@ class SkillUpdateApplier:
                 })
                 continue
             with self._skill_lock(name):
+                try:
+                    pending_info = os.lstat(pending_path)
+                except FileNotFoundError:
+                    # Another runner completed this queued item while we waited.
+                    continue
+                if not stat.S_ISREG(pending_info.st_mode):
+                    refused.append({
+                        "skill": name,
+                        "action": "refused",
+                        "reason": "pending proposal is not a regular file",
+                        "pending_path": filename,
+                    })
+                    continue
                 body = self._read_bytes(pending_path).decode("utf-8")
                 gates = [
                     self._gate_frontmatter(body, name),
