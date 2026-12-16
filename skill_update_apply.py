@@ -446,11 +446,16 @@ class SkillUpdateApplier:
         os.makedirs(applied_dir, exist_ok=True)
         if os.path.islink(applied_dir) or not self._contained(root, applied_dir):
             raise OSError("applied directory escapes skills root")
-        destination = os.path.join(applied_dir, name + ".md")
         pending_bytes = self._read_bytes(pending_path)
+        destination = os.path.join(applied_dir, name + ".md")
+        if os.path.exists(destination) and self._read_bytes(destination) != pending_bytes:
+            # Keep the legacy first-application name stable, but archive every
+            # later distinct revision under a deterministic content-addressed name.
+            revision = self._sha256(pending_bytes)
+            destination = os.path.join(applied_dir, name + "-" + revision + ".md")
         if os.path.exists(destination):
             if self._read_bytes(destination) != pending_bytes:
-                raise FileExistsError("conflicting applied proposal already exists")
+                raise FileExistsError("content-addressed applied proposal collision")
             os.unlink(pending_path)
         else:
             os.rename(pending_path, destination)
@@ -561,11 +566,15 @@ class SkillUpdateApplier:
                     self._gate_registry_validation(body, name),
                 ]
                 if not all(gate["passed"] for gate in gates):
+                    failure_detail = next(
+                        gate.get("detail", "failed verification gate")
+                        for gate in gates if not gate["passed"]
+                    )
                     refused.append({
                         "skill": name,
                         "action": "refused",
                         "gates": gates,
-                        "reason": "failed verification gate",
+                        "reason": failure_detail,
                         "pending_path": os.path.relpath(pending_path, self._root()),
                     })
                     continue
