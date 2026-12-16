@@ -14,7 +14,6 @@ from capri_runtime.memory import (
     MemoryValidationError,
 )
 from capri_runtime.memory_bridge import CompositeMemorySearchProvider, MemoryBridge
-from capri_runtime.openai_responses import OpenAIResponsesAdapter
 from capri_runtime.orchestration import AssistantTurn, ToolOrchestrator
 from capri_runtime.runtime import SQLiteSessionStore
 from capri_runtime.tools import (
@@ -190,16 +189,16 @@ class MemoryBridgeTests(unittest.TestCase):
             knowledge_provider_for_principal=graph_for,
         )
 
-        memory = bridge.resolve_memory("alice", "session-1", "Explain the memory bridge.")
-        graph = bridge.resolve_knowledge("alice", "session-1", "Explain the memory bridge.")
+        memory = bridge.resolve_memory("alice", "session-1", "memory bridge")
+        graph = bridge.resolve_knowledge("alice", "session-1", "memory bridge")
 
         self.assertEqual(tuple(item.memory_id for item in memory.records), (self.record.memory_id,))
         self.assertEqual(tuple(item.neuron_id for item in graph.neurons), (self.neuron.neuron_id,))
         self.assertEqual(calls[0][:3], ("memory", "alice", "session-1"))
         self.assertEqual(calls[1][:3], ("graph", "alice", "session-1"))
 
-        self.assertIsNone(bridge.resolve_memory("bob", "session-2", "Explain the memory bridge."))
-        self.assertIsNone(bridge.resolve_knowledge("bob", "session-2", "Explain the memory bridge."))
+        self.assertIsNone(bridge.resolve_memory("bob", "session-2", "memory bridge"))
+        self.assertIsNone(bridge.resolve_knowledge("bob", "session-2", "memory bridge"))
 
     def test_host_kwargs_expose_only_configured_resolvers(self):
         memory_only = MemoryBridge(memory_provider_for_principal=lambda *_: self.memory_provider)
@@ -256,7 +255,7 @@ class MemoryBridgeTests(unittest.TestCase):
             )
             session = host.create_session("alice-token")
 
-            result = host.run_turn("alice-token", session.session_id, "Explain the memory bridge.")
+            result = host.run_turn("alice-token", session.session_id, "memory bridge")
 
             self.assertEqual(result.result.final_text, "bridge context received")
             self.assertEqual(tuple(item.memory_id for item in adapter.memory_context.records), (self.record.memory_id,))
