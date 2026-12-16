@@ -484,6 +484,16 @@ class SkillUpdateAtomicTests(unittest.TestCase):
         self.assertLess(first_sync, second_mkdir)
         self.assertLess(second_mkdir, second_sync)
 
+    def test_directory_chain_retry_resyncs_previously_created_entry(self) -> None:
+        with patch("skill_update_apply.os.fsync", side_effect=OSError("simulated parent fsync failure")):
+            with self.assertRaisesRegex(OSError, "simulated parent fsync failure"):
+                self.engine._ensure_directory_chain(str(self.root), "_backups")
+
+        self.assertTrue((self.root / "_backups").is_dir())
+        with patch("skill_update_apply.os.fsync", wraps=__import__("os").fsync) as sync:
+            self.engine._ensure_directory_chain(str(self.root), "_backups")
+        sync.assert_called_once()
+
     def test_receipt_ledger_rejects_symlink_destination(self) -> None:
         outside = self.base / "outside-ledger.jsonl"
         outside.write_text("untouched\\n", encoding="utf-8")
