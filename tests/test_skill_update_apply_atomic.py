@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import multiprocessing
 import tempfile
 import threading
 import unittest
@@ -18,6 +19,23 @@ def skill(name: str, section: str) -> str:
         f"---\nname: {name}\ndescription: A test skill for atomic updates.\n---\n"
         f"## {section}\n\nVerified test content.\n"
     )
+
+
+def _write_receipt_in_child(skills_dir, memory_dir, results_path, started, finished):
+    engine = SkillUpdateApplier(
+        skills_dir=skills_dir,
+        memory_dir=memory_dir,
+        results_path=results_path,
+    )
+    started.set()
+    engine._persist_apply_receipt({
+        "transaction_id": "child-skill:" + "e" * 64 + ":" + "f" * 64,
+        "skill": "child-skill",
+        "before_sha256": "e" * 64,
+        "after_sha256": "f" * 64,
+        "backup_path": "backup-child",
+    })
+    finished.set()
 
 
 class SkillUpdateAtomicTests(unittest.TestCase):
@@ -342,6 +360,38 @@ class SkillUpdateAtomicTests(unittest.TestCase):
         self.assertEqual(errors, [])
         records = [json.loads(line) for line in self.results.read_text().splitlines()]
         self.assertEqual(len(records), 2)
+
+    def test_receipt_ledger_lock_serializes_separate_processes(self) -> None:
+        methods = multiprocessing.get_all_start_methods()
+        if "fork" not in methods:
+            self.skipTest("POSIX fork is required for this lock inheritance test")
+        context = multiprocessing.get_context("fork")
+        started = context.Event()
+        finished = context.Event()
+        with self.engine._ledger_lock():
+            process = context.Process(
+                target=_write_receipt_in_child,
+                args=(
+                    str(self.root),
+                    str(self.base),
+                    str(self.results),
+                    started,
+                    finished,
+                ),
+            )
+            process.start()
+            self.assertTrue(started.wait(3), "child never attempted ledger write")
+            self.assertFalse(
+                finished.wait(0.2),
+                "child wrote receipt while parent held the ledger lock",
+            )
+        process.join(5)
+        self.assertFalse(process.is_alive())
+        self.assertEqual(process.exitcode, 0)
+        self.assertTrue(finished.is_set())
+        records = [json.loads(line) for line in self.results.read_text().splitlines()]
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["skill"], "child-skill")
 
     def test_run_skips_pending_item_moved_by_another_runner(self) -> None:
         second = SkillUpdateApplier(
