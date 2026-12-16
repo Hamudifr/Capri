@@ -26,12 +26,23 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 from datetime import datetime, timezone
 from typing import Any, Dict, List
 
 from skill_registry import SkillRegistry, parse_frontmatter
 
 PENDING_DIR = "_pending_updates"
+_SKILL_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+_MAX_SKILL_NAME = 64
+
+
+def _valid_skill_name(name: Any) -> bool:
+    return (
+        type(name) is str
+        and 1 <= len(name) <= _MAX_SKILL_NAME
+        and _SKILL_NAME.fullmatch(name) is not None
+    )
 
 
 class SkillAdoptionEngine:
@@ -68,46 +79,127 @@ class SkillAdoptionEngine:
         return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
     # ---- adoption --------------------------------------------
+    def _rejected(self, name: Any, reason: str) -> dict:
+        return {
+            "action": "rejected",
+            "skill": name if type(name) is str else None,
+            "reason": reason,
+            "verdict": "rejected",
+        }
+
     def _adopt_new(self, proposal: dict) -> dict:
-        name = proposal["name"]
-        path = os.path.join(self.skills_dir, name, "SKILL.md")
+        name = proposal.get("name")
         body = proposal.get("skill_md", "")
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(body)
-        # validate the written file through the real parser + registry
-        fm, _ = parse_frontmatter(body)
-        reg = SkillRegistry(self.skills_dir)
-        loaded = any(s.name == name for s in reg.load_all())
+        if not _valid_skill_name(name):
+            return self._rejected(name, "invalid skill name; expected a lowercase hyphenated slug")
+        if type(body) is not str:
+            return self._rejected(name, "skill body must be text")
+        fm, parsed_body = parse_frontmatter(body)
+        if (
+            fm.get("name") != name
+            or not fm.get("description")
+            or not parsed_body.strip()
+        ):
+            return self._rejected(name, "skill frontmatter/body failed validation before write")
+
+        root = os.path.realpath(self.skills_dir)
+        if not os.path.isdir(root):
+            return self._rejected(name, "skills root is not an existing directory")
+        skill_dir = os.path.join(root, name)
+        try:
+            # Exclusive directory creation prevents a stale proposal from
+            # replacing an existing skill or following a pre-created symlink.
+            os.mkdir(skill_dir)
+        except FileExistsError:
+            return self._rejected(name, "target skill directory already exists")
+        except OSError:
+            return self._rejected(name, "target skill directory could not be created safely")
+
+        path = os.path.join(skill_dir, "SKILL.md")
+        try:
+            if os.path.islink(skill_dir) or os.path.commonpath(
+                [root, os.path.realpath(skill_dir)]
+            ) != root:
+                raise OSError("skill directory escaped skills root")
+            with open(path, "x", encoding="utf-8") as stream:
+                stream.write(body)
+        except (OSError, ValueError):
+            try:
+                os.rmdir(skill_dir)
+            except OSError:
+                pass
+            return self._rejected(name, "exclusive skill creation failed safely")
+
+        reg = SkillRegistry(root)
+        loaded = any(skill.name == name for skill in reg.load_all())
         return {
             "action": "adopted",
             "skill": name,
-            "path": os.path.relpath(path, self.skills_dir),
+            "path": os.path.relpath(path, root),
             "bytes": len(body.encode("utf-8")),
             "sha256": self._sha256(body),
-            "frontmatter_valid": bool(fm.get("name") and
-                                      fm.get("description")),
+            "frontmatter_valid": True,
             "registry_loaded": loaded,
-            "verdict": ("adopted" if (fm.get("name") == name and loaded)
-                        else "adopted_unverified"),
+            "verdict": "adopted" if loaded else "adopted_unverified",
         }
 
     def _hold_update(self, proposal: dict) -> dict:
-        """An update to an existing skill is held, never overwritten."""
-        name = proposal["name"]
-        pending_dir = os.path.join(self.skills_dir, PENDING_DIR)
-        os.makedirs(pending_dir, exist_ok=True)
+        """Create a pending proposal without replacing any existing proposal."""
+        name = proposal.get("name")
+        body = proposal.get("skill_md", "")
+        if not _valid_skill_name(name):
+            return self._rejected(name, "invalid skill name; expected a lowercase hyphenated slug")
+        if type(body) is not str:
+            return self._rejected(name, "pending skill body must be text")
+        fm, parsed_body = parse_frontmatter(body)
+        if (
+            fm.get("name") != name
+            or not fm.get("description")
+            or not parsed_body.strip()
+        ):
+            return self._rejected(name, "pending skill frontmatter/body failed validation before write")
+
+        root = os.path.realpath(self.skills_dir)
+        if not os.path.isdir(root):
+            return self._rejected(name, "skills root is not an existing directory")
+        pending_dir = os.path.join(root, PENDING_DIR)
+        try:
+            os.makedirs(pending_dir, exist_ok=True)
+            if os.path.islink(pending_dir) or os.path.commonpath(
+                [root, os.path.realpath(pending_dir)]
+            ) != root:
+                return self._rejected(name, "pending directory escapes skills root")
+        except (OSError, ValueError):
+            return self._rejected(name, "pending directory could not be prepared safely")
+
         path = os.path.join(pending_dir, name + ".md")
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(proposal.get("skill_md", ""))
+        expected = body.encode("utf-8")
+        try:
+            with open(path, "xb") as stream:
+                stream.write(expected)
+            status = "created"
+        except FileExistsError:
+            if os.path.islink(path):
+                return self._rejected(name, "existing pending proposal is a symlink")
+            try:
+                with open(path, "rb") as stream:
+                    existing = stream.read()
+            except OSError:
+                return self._rejected(name, "existing pending proposal could not be read safely")
+            if existing != expected:
+                return self._rejected(name, "conflicting pending proposal already exists; existing bytes preserved")
+            status = "already_present_identical"
+        except OSError:
+            return self._rejected(name, "exclusive pending proposal creation failed")
+
         return {
             "action": "held",
             "skill": name,
-            "path": os.path.relpath(path, self.skills_dir),
-            "bytes": len(proposal.get("skill_md", "").encode("utf-8")),
-            "sha256": self._sha256(proposal.get("skill_md", "")),
-            "reason": ("update proposals are applied deliberately by "
-                       "capri-skill-author, never overwritten silently"),
+            "path": os.path.relpath(path, root),
+            "bytes": len(expected),
+            "sha256": self._sha256(body),
+            "status": status,
+            "reason": "update proposal stored without replacing existing pending content",
             "verdict": "held",
         }
 
@@ -149,12 +241,17 @@ class SkillAdoptionEngine:
         proposals = self._load_proposals()
         adoptions: List[dict] = []
         for p in proposals:
+            if not isinstance(p, dict):
+                adoptions.append(self._rejected(None, "proposal record must be an object"))
+                continue
             if p.get("verdict") != "proposed":
                 continue
             if p.get("kind") == "new":
                 adoptions.append(self._adopt_new(p))
             elif p.get("kind") == "update":
                 adoptions.append(self._hold_update(p))
+            else:
+                adoptions.append(self._rejected(p.get("name"), "unsupported proposal kind"))
         adopted_names = [a["skill"] for a in adoptions
                          if a["action"] == "adopted"]
         reverification = self._reverify(adopted_names)
@@ -173,6 +270,7 @@ class SkillAdoptionEngine:
             "adopted": adopted_names,
             "held": [a["skill"] for a in adoptions
                      if a["action"] == "held"],
+            "rejected": [a for a in adoptions if a["action"] == "rejected"],
             "reverification": reverification,
             "loop_recheck": loop_recheck,
             "closed_loop": bool(adopted_names) and adopted_now_dismissed,
