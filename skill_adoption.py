@@ -291,7 +291,7 @@ class SkillAdoptionEngine:
         # A rejection/adoption receipt is part of the safety boundary. Never
         # report a completed run if its audit record could not be made durable.
         with open(self.results_path, "a", encoding="utf-8") as stream:
-            stream.write(json.dumps(report, sort_keys=True) + "\\n")
+            stream.write(json.dumps(report, sort_keys=True) + "\n")
             stream.flush()
             os.fsync(stream.fileno())
 
