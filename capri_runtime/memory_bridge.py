@@ -126,6 +126,16 @@ class CompositeMemorySearchProvider:
             for record in records:
                 if type(record) is not MemoryRecord:
                     raise MemoryValidationError("composite provider returned an invalid memory record")
+                if type(record.memory_id) is not str or not record.memory_id:
+                    raise MemoryValidationError("composite provider returned an invalid memory identifier")
+                if type(record.status) is not str or type(record.sensitivity) is not str:
+                    raise MemoryValidationError("composite provider returned invalid trust metadata")
+                if record.status != "active" or record.sensitivity != "non_sensitive":
+                    continue
+                if any(type(value) is not str for value in (record.title, record.content, record.scope)):
+                    raise MemoryValidationError("composite provider returned invalid searchable text")
+                if type(record.tags) is not tuple or any(type(tag) is not str for tag in record.tags):
+                    raise MemoryValidationError("composite provider returned invalid tags")
                 if scope is not None and record.scope != scope:
                     raise MemoryValidationError("provider returned a record outside the requested scope")
                 updated = _timestamp(record.updated_at, "updated_at")
