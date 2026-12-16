@@ -290,10 +290,27 @@ class SkillAdoptionEngine:
     def _persist(self, report: dict) -> None:
         # A rejection/adoption receipt is part of the safety boundary. Never
         # report a completed run if its audit record could not be made durable.
-        with open(self.results_path, "a", encoding="utf-8") as stream:
-            stream.write(json.dumps(report, sort_keys=True) + "\n")
-            stream.flush()
-            os.fsync(stream.fileno())
+        payload = (json.dumps(report, sort_keys=True) + "\n").encode("utf-8")
+        flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
+        flags |= getattr(os, "O_BINARY", 0)
+        descriptor = os.open(self.results_path, flags, 0o600)
+        try:
+            offset = 0
+            while offset < len(payload):
+                written = os.write(descriptor, payload[offset:])
+                if written <= 0:
+                    raise OSError("adoption receipt write made no progress")
+                offset += written
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+        if os.name == "posix":
+            directory = os.path.dirname(os.path.abspath(self.results_path)) or "."
+            directory_fd = os.open(directory, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+            try:
+                os.fsync(directory_fd)
+            finally:
+                os.close(directory_fd)
 
 
 def run_skill_adoption(skills_dir: str = "skills", memory_dir: str = ".",
