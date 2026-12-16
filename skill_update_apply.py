@@ -1,34 +1,28 @@
 """
 CAPRI — PENDING UPDATE APPLICATION (Layer 28)
 
-Layer 27 held update proposals in skills/_pending_updates/ — never
-overwriting an authored skill silently. Layer 28 applies them, but
-only through verification gates, with a revert path:
+Applies held skill updates through verification gates and a recoverable,
+crash-safe file transaction. The old skill bytes are preserved in a
+content-addressed backup before replacement. The target is replaced
+atomically, re-read and verified, and a durable receipt is written before
+the pending proposal is moved out of the queue.
 
-  GATE 1  frontmatter: the proposed body parses and its name matches
-          the target skill's name.
-  GATE 2  target exists: the skill being updated is in the registry.
-  GATE 3  registry validation: the proposed body passes the same
-          parser the registry uses.
+A transaction marker plus the durable backup lets a retry distinguish:
+  - original target still present: apply the prepared update;
+  - verified new target already present: finish the receipt/move steps;
+  - neither hash present: stop rather than overwrite an unexpected change.
 
-Only a proposal that clears every gate is applied — the previous
-SKILL.md content is preserved as a revert receipt (path + sha256)
-before the write, and the applied proposal moves from the pending
-area to skills/_applied/ so the same update is never applied twice.
-
-After application the applier re-verifies: the updated skill loads in
-the registry, the skill-validity scan reports no findings for it,
-and the evolution loop re-check is recorded honestly (update
-proposals may remain proposed if their underlying findings persist —
-that is reported, not smoothed away).
-
-Every step is a receipt. Nothing is overwritten silently.
+The receipt contains the exact backup path and both hashes. A restore method
+verifies the current target and backup before atomically restoring the old
+bytes. No real skill update is applied unless this module is explicitly run.
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import os
+import re
+import tempfile
 from datetime import datetime, timezone
 from typing import Any, Dict, List
 
@@ -36,10 +30,14 @@ from skill_registry import SkillRegistry, parse_frontmatter
 
 PENDING_DIR = "_pending_updates"
 APPLIED_DIR = "_applied"
+BACKUP_DIR = "_backups"
+TRANSACTION_DIR = "_transactions"
+_SKILL_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+_MAX_SKILL_NAME = 64
 
 
 class SkillUpdateApplier:
-    """Applies held skill updates through verification gates."""
+    """Applies held skill updates through durable, recoverable transactions."""
 
     def __init__(self, skills_dir: str = "skills", memory_dir: str = ".",
                  results_path: str = "skill_update_apply_results.jsonl"
@@ -48,156 +46,401 @@ class SkillUpdateApplier:
         self.memory_dir = memory_dir
         self.results_path = results_path
 
-    # ---- helpers --------------------------------------------
     @staticmethod
-    def _sha256(text: str) -> str:
-        return hashlib.sha256(text.encode("utf-8")).hexdigest()
+    def _sha256(data: bytes | str) -> str:
+        if isinstance(data, str):
+            data = data.encode("utf-8")
+        return hashlib.sha256(data).hexdigest()
 
-    def _read(self, path: str) -> str:
-        with open(path, encoding="utf-8") as f:
-            return f.read()
+    @staticmethod
+    def _valid_name(name: Any) -> bool:
+        return (
+            type(name) is str
+            and 1 <= len(name) <= _MAX_SKILL_NAME
+            and _SKILL_NAME.fullmatch(name) is not None
+        )
 
-    def _load_pending(self) -> List[str]:
-        pending_dir = os.path.join(self.skills_dir, PENDING_DIR)
-        if not os.path.isdir(pending_dir):
-            return []
-        return sorted(f for f in os.listdir(pending_dir)
-                      if f.endswith(".md"))
+    @staticmethod
+    def _fsync_directory(path: str) -> None:
+        if os.name != "posix":
+            return
+        flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+        descriptor = os.open(path, flags)
+        try:
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+
+    @staticmethod
+    def _contained(root: str, path: str) -> bool:
+        try:
+            return os.path.commonpath([root, os.path.realpath(path)]) == root
+        except (OSError, ValueError):
+            return False
+
+    def _root(self) -> str:
+        root = os.path.realpath(self.skills_dir)
+        if not os.path.isdir(root) or os.path.islink(self.skills_dir):
+            raise OSError("skills root must be an existing, non-symlink directory")
+        return root
 
     def _target_skill_path(self, name: str) -> str:
-        return os.path.join(self.skills_dir, name, "SKILL.md")
+        if not self._valid_name(name):
+            raise ValueError("invalid skill name")
+        root = self._root()
+        skill_dir = os.path.join(root, name)
+        if os.path.islink(skill_dir) or not self._contained(root, skill_dir):
+            raise OSError("skill directory escapes skills root")
+        return os.path.join(skill_dir, "SKILL.md")
 
-    # ---- gates --------------------------------------------
+    def _read_bytes(self, path: str) -> bytes:
+        if os.path.islink(path):
+            raise OSError("refusing to read a symlink")
+        with open(path, "rb") as stream:
+            return stream.read()
+
+    def _atomic_write_bytes(self, target: str, data: bytes) -> None:
+        directory = os.path.dirname(os.path.abspath(target))
+        if not self._contained(self._root(), directory):
+            raise OSError("atomic-write directory escapes skills root")
+        descriptor, temporary = tempfile.mkstemp(
+            prefix="." + os.path.basename(target) + ".",
+            suffix=".tmp",
+            dir=directory,
+        )
+        try:
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, target)
+            self._fsync_directory(directory)
+        except BaseException:
+            try:
+                os.unlink(temporary)
+            except OSError:
+                pass
+            raise
+
+    def _write_backup(self, name: str, before: bytes, before_hash: str) -> str:
+        root = self._root()
+        backup_dir = os.path.join(root, BACKUP_DIR, name)
+        os.makedirs(backup_dir, exist_ok=True)
+        if os.path.islink(backup_dir) or not self._contained(root, backup_dir):
+            raise OSError("backup directory escapes skills root")
+        backup_path = os.path.join(backup_dir, before_hash + ".SKILL.md")
+        try:
+            descriptor = os.open(
+                backup_path,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+                0o600,
+            )
+        except FileExistsError:
+            existing = self._read_bytes(backup_path)
+            if self._sha256(existing) != before_hash or existing != before:
+                raise OSError("content-addressed backup collision or corruption")
+        else:
+            try:
+                offset = 0
+                while offset < len(before):
+                    written = os.write(descriptor, before[offset:])
+                    if written <= 0:
+                        raise OSError("backup write made no progress")
+                    offset += written
+                os.fsync(descriptor)
+            finally:
+                os.close(descriptor)
+        self._fsync_directory(backup_dir)
+        self._fsync_directory(os.path.dirname(backup_dir))
+        return backup_path
+
+    def _write_transaction(self, name: str, before_hash: str,
+                           after_hash: str, backup_path: str) -> str:
+        root = self._root()
+        transaction_dir = os.path.join(root, TRANSACTION_DIR)
+        os.makedirs(transaction_dir, exist_ok=True)
+        if os.path.islink(transaction_dir) or not self._contained(root, transaction_dir):
+            raise OSError("transaction directory escapes skills root")
+        record = {
+            "skill": name,
+            "before_sha256": before_hash,
+            "after_sha256": after_hash,
+            "backup_path": os.path.relpath(backup_path, root),
+        }
+        payload = (json.dumps(record, sort_keys=True) + "\n").encode("utf-8")
+        path = os.path.join(
+            transaction_dir, name + "-" + before_hash + "-" + after_hash + ".json"
+        )
+        try:
+            descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            if self._read_bytes(path) != payload:
+                raise OSError("conflicting transaction marker already exists")
+        else:
+            try:
+                offset = 0
+                while offset < len(payload):
+                    written = os.write(descriptor, payload[offset:])
+                    if written <= 0:
+                        raise OSError("transaction marker write made no progress")
+                    offset += written
+                os.fsync(descriptor)
+            finally:
+                os.close(descriptor)
+        self._fsync_directory(transaction_dir)
+        return path
+
+    # ---- gates -------------------------------------------------
     def _gate_frontmatter(self, body: str, name: str) -> dict:
-        fm, _ = parse_frontmatter(body)
-        ok = bool(fm.get("name") and fm.get("description")) and \
+        fm, parsed = parse_frontmatter(body)
+        ok = (
             fm.get("name") == name
-        return {"passed": ok,
-                "detail": (f"frontmatter name '{fm.get('name')}' "
-                           f"matches target '{name}'" if ok else
-                           f"frontmatter invalid or name mismatch: "
-                           f"'{fm.get('name')}' != '{name}'")}
+            and bool(fm.get("description"))
+            and bool(parsed.strip())
+        )
+        return {
+            "passed": ok,
+            "detail": (
+                f"frontmatter name '{fm.get('name')}' matches target '{name}'"
+                if ok else
+                f"frontmatter invalid or name/body mismatch for '{name}'"
+            ),
+        }
 
     def _gate_target_exists(self, name: str) -> dict:
         reg = SkillRegistry(self.skills_dir)
-        exists = any(s.name == name for s in reg.load_all())
-        return {"passed": exists,
-                "detail": (f"skill '{name}' is in the registry"
-                           if exists else
-                           f"skill '{name}' is NOT in the registry")}
+        exists = any(skill.name == name for skill in reg.load_all())
+        return {
+            "passed": exists,
+            "detail": (
+                f"skill '{name}' is in the registry" if exists else
+                f"skill '{name}' is NOT in the registry"
+            ),
+        }
 
     def _gate_registry_validation(self, body: str, name: str) -> dict:
         fm, parsed = parse_frontmatter(body)
         checks = {
             "has_frontmatter": bool(fm),
-            "has_name": bool(fm.get("name")),
+            "has_name": fm.get("name") == name,
             "has_description": bool(fm.get("description")),
             "has_body": bool(parsed.strip()),
         }
-        ok = all(checks.values())
-        return {"passed": ok, "checks": checks}
+        return {"passed": all(checks.values()), "checks": checks}
 
-    # ---- application ----------------------------------------
+    # ---- transaction -------------------------------------------
     def _apply(self, name: str, body: str) -> dict:
-        """Apply one verified update with a revert receipt."""
+        """Apply one update atomically, retaining a durable rollback copy."""
+        if not self._valid_name(name):
+            raise ValueError("invalid skill name")
+        if type(body) is not str:
+            raise TypeError("skill update body must be text")
         target = self._target_skill_path(name)
-        before = None
-        if os.path.exists(target):
-            before = self._read(target)
-        receipt = {
+        if os.path.islink(target) or not os.path.isfile(target):
+            raise OSError("target skill must be an existing regular file")
+
+        before = self._read_bytes(target)
+        after = body.encode("utf-8")
+        before_hash = self._sha256(before)
+        after_hash = self._sha256(after)
+        backup_path = self._write_backup(name, before, before_hash)
+        transaction_path = self._write_transaction(
+            name, before_hash, after_hash, backup_path
+        )
+
+        current = self._read_bytes(target)
+        current_hash = self._sha256(current)
+        if current_hash == before_hash:
+            self._atomic_write_bytes(target, after)
+        elif current_hash != after_hash:
+            raise OSError(
+                "target changed after transaction preparation; refusing overwrite"
+            )
+
+        verified = self._read_bytes(target)
+        if self._sha256(verified) != after_hash or verified != after:
+            raise OSError("target read-back did not match the proposed update")
+
+        return {
             "skill": name,
             "action": "applied",
-            "before_sha256": self._sha256(before) if before else None,
-            "before_bytes": len(before.encode("utf-8")) if before else 0,
-            "after_sha256": self._sha256(body),
-            "after_bytes": len(body.encode("utf-8")),
+            "before_sha256": before_hash,
+            "before_bytes": len(before),
+            "after_sha256": after_hash,
+            "after_bytes": len(after),
+            "backup_path": os.path.relpath(backup_path, self._root()),
+            "transaction_path": os.path.relpath(transaction_path, self._root()),
+            "recovered_existing_target": current_hash == after_hash,
         }
-        os.makedirs(os.path.dirname(target), exist_ok=True)
-        with open(target, "w", encoding="utf-8") as f:
-            f.write(body)
-        # move the applied proposal out of the pending area
-        applied_dir = os.path.join(self.skills_dir, APPLIED_DIR)
-        os.makedirs(applied_dir, exist_ok=True)
-        pending_path = os.path.join(self.skills_dir, PENDING_DIR,
-                                    name + ".md")
-        if os.path.exists(pending_path):
-            os.rename(pending_path,
-                      os.path.join(applied_dir, name + ".md"))
-            receipt["pending_moved_to"] = os.path.join(
-                APPLIED_DIR, name + ".md")
-        return receipt
 
-    # ---- re-verification -------------------------------------
+    def restore_from_receipt(self, receipt: dict) -> dict:
+        """Restore exact prior bytes using only a previously returned receipt."""
+        if not isinstance(receipt, dict) or not self._valid_name(receipt.get("skill")):
+            raise ValueError("invalid update receipt")
+        root = self._root()
+        target = self._target_skill_path(receipt["skill"])
+        backup_path = os.path.realpath(os.path.join(root, receipt["backup_path"]))
+        if not self._contained(root, backup_path) or os.path.islink(backup_path):
+            raise OSError("rollback backup path is unsafe")
+        current = self._read_bytes(target)
+        backup = self._read_bytes(backup_path)
+        if self._sha256(current) != receipt.get("after_sha256"):
+            raise OSError("target no longer matches the applied receipt")
+        if self._sha256(backup) != receipt.get("before_sha256"):
+            raise OSError("rollback backup hash does not match the receipt")
+        self._atomic_write_bytes(target, backup)
+        restored = self._read_bytes(target)
+        if restored != backup:
+            raise OSError("rollback read-back did not match backup bytes")
+        result = {
+            "skill": receipt["skill"],
+            "action": "restored",
+            "restored_sha256": self._sha256(restored),
+            "restored_bytes": len(restored),
+            "source_backup": receipt["backup_path"],
+            "reverted_after_sha256": receipt["after_sha256"],
+        }
+        self._persist({"type": "skill_update_rollback_receipt", **result})
+        return result
+
+    # ---- pending queue -----------------------------------------
+    def _load_pending(self) -> List[str]:
+        root = self._root()
+        pending_dir = os.path.join(root, PENDING_DIR)
+        if not os.path.isdir(pending_dir):
+            return []
+        if os.path.islink(pending_dir) or not self._contained(root, pending_dir):
+            raise OSError("pending directory escapes skills root")
+        return sorted(
+            name for name in os.listdir(pending_dir)
+            if name.endswith(".md") and os.path.isfile(os.path.join(pending_dir, name))
+        )
+
+    def _move_pending(self, name: str) -> str | None:
+        root = self._root()
+        pending_dir = os.path.join(root, PENDING_DIR)
+        applied_dir = os.path.join(root, APPLIED_DIR)
+        pending_path = os.path.join(pending_dir, name + ".md")
+        if not os.path.exists(pending_path):
+            return None
+        if os.path.islink(pending_path) or not self._contained(root, pending_path):
+            raise OSError("pending proposal path is unsafe")
+        os.makedirs(applied_dir, exist_ok=True)
+        if os.path.islink(applied_dir) or not self._contained(root, applied_dir):
+            raise OSError("applied directory escapes skills root")
+        destination = os.path.join(applied_dir, name + ".md")
+        pending_bytes = self._read_bytes(pending_path)
+        if os.path.exists(destination):
+            if self._read_bytes(destination) != pending_bytes:
+                raise FileExistsError("conflicting applied proposal already exists")
+            os.unlink(pending_path)
+        else:
+            os.rename(pending_path, destination)
+        self._fsync_directory(applied_dir)
+        self._fsync_directory(pending_dir)
+        return os.path.relpath(destination, root)
+
+    # ---- re-verification ---------------------------------------
     def _reverify(self, names: List[str]) -> dict:
         reg = SkillRegistry(self.skills_dir)
-        loaded = {s.name for s in reg.load_all()}
-        missing = [n for n in names if n not in loaded]
-        # the skill-validity scan over the updated skills
-        validity_findings = []
-        for n in names:
-            path = self._target_skill_path(n)
+        loaded = {skill.name for skill in reg.load_all()}
+        missing = [name for name in names if name not in loaded]
+        findings = []
+        for name in names:
+            path = self._target_skill_path(name)
             if not os.path.exists(path):
                 continue
-            fm, _ = parse_frontmatter(self._read(path))
-            if not (fm.get("name") and fm.get("description")):
-                validity_findings.append(
-                    f"{n}: frontmatter lacks name or description")
-            if fm.get("name") != n:
-                validity_findings.append(
-                    f"{n}: skill name != directory name")
+            fm, parsed = parse_frontmatter(self._read_bytes(path).decode("utf-8"))
+            if not fm.get("description") or not parsed.strip():
+                findings.append(f"{name}: frontmatter/body invalid")
+            if fm.get("name") != name:
+                findings.append(f"{name}: skill name != directory name")
         return {
             "registry_missing": missing,
-            "validity_findings": validity_findings,
-            "reverified": not missing and not validity_findings,
+            "validity_findings": findings,
+            "reverified": not missing and not findings,
         }
 
     def _loop_recheck(self) -> List[dict]:
         from skill_evolution import run_skill_evolution
-        ledger_abs = os.path.join(self.memory_dir,
-                                  "skill_evolution_results.jsonl")
+        ledger_abs = os.path.join(self.memory_dir, "skill_evolution_results.jsonl")
         report = run_skill_evolution(
-            skills_dir=self.skills_dir, memory_dir=self.memory_dir,
-            results_path=ledger_abs)
-        return [{"name": p["name"], "kind": p["kind"],
-                 "new_verdict": p["verdict"]}
-                for p in report["proposals"]]
+            skills_dir=self.skills_dir,
+            memory_dir=self.memory_dir,
+            results_path=ledger_abs,
+        )
+        return [
+            {"name": proposal["name"], "kind": proposal["kind"],
+             "new_verdict": proposal["verdict"]}
+            for proposal in report["proposals"]
+        ]
 
-    # ---- orchestrate -----------------------------------------
+    # ---- durable receipts --------------------------------------
+    def _persist(self, report: dict) -> None:
+        payload = (json.dumps(report, sort_keys=True) + "\n").encode("utf-8")
+        parent = os.path.dirname(os.path.abspath(self.results_path))
+        os.makedirs(parent, exist_ok=True)
+        flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
+        flags |= getattr(os, "O_BINARY", 0)
+        descriptor = os.open(self.results_path, flags, 0o600)
+        try:
+            offset = 0
+            while offset < len(payload):
+                written = os.write(descriptor, payload[offset:])
+                if written <= 0:
+                    raise OSError("receipt write made no progress")
+                offset += written
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+        self._fsync_directory(parent)
+
+    # ---- orchestrate -------------------------------------------
     def run(self) -> dict:
         pending = self._load_pending()
         applied: List[dict] = []
         refused: List[dict] = []
-        for fname in pending:
-            name = fname[:-3]  # strip .md
-            pending_path = os.path.join(self.skills_dir, PENDING_DIR,
-                                        fname)
-            body = self._read(pending_path)
+        for filename in pending:
+            name = filename[:-3]
+            pending_path = os.path.join(self._root(), PENDING_DIR, filename)
+            if not self._valid_name(name) or os.path.islink(pending_path):
+                refused.append({
+                    "skill": name,
+                    "action": "refused",
+                    "reason": "unsafe pending filename or symlink",
+                    "pending_path": filename,
+                })
+                continue
+            body = self._read_bytes(pending_path).decode("utf-8")
             gates = [
                 self._gate_frontmatter(body, name),
                 self._gate_target_exists(name),
                 self._gate_registry_validation(body, name),
             ]
-            passed = all(g["passed"] for g in gates)
-            if passed:
-                receipt = self._apply(name, body)
-                receipt["gates"] = gates
-                applied.append(receipt)
-            else:
+            if not all(gate["passed"] for gate in gates):
                 refused.append({
                     "skill": name,
                     "action": "refused",
                     "gates": gates,
-                    "reason": "failed verification gate: " + "; ".join(
-                        g["detail"] for g in gates if not g["passed"]),
-                    "pending_path": os.path.relpath(
-                        pending_path, self.skills_dir),
+                    "reason": "failed verification gate",
+                    "pending_path": os.path.relpath(pending_path, self._root()),
                 })
-        applied_names = [a["skill"] for a in applied]
+                continue
+
+            receipt = self._apply(name, body)
+            receipt["gates"] = gates
+            # The durable receipt precedes moving the pending proposal. If this
+            # write fails, the target is still complete, the backup/transaction
+            # marker remain, and the pending proposal is available for recovery.
+            self._persist({"type": "skill_update_apply_receipt", **receipt})
+            receipt["pending_moved_to"] = self._move_pending(name)
+            applied.append(receipt)
+
+        applied_names = [item["skill"] for item in applied]
         reverification = self._reverify(applied_names)
         loop_recheck = self._loop_recheck()
         report = {
-            "generated_at": datetime.now(timezone.utc).strftime(
-                "%Y-%m-%dT%H:%M:%SZ"),
+            "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "pending_considered": len(pending),
             "applied": applied,
             "refused": refused,
@@ -207,26 +450,22 @@ class SkillUpdateApplier:
                 f"{len(applied)} applied, {len(refused)} refused — "
                 + ("re-verification clean" if reverification["reverified"]
                    else "re-verification found issues")
-                if applied or refused else "no pending updates"),
+                if applied or refused else "no pending updates"
+            ),
         }
-        self._persist(report)
+        self._persist({"type": "skill_update_apply_run", **report})
         return report
-
-    def _persist(self, report: dict) -> None:
-        try:
-            with open(self.results_path, "a") as f:
-                f.write(json.dumps(report) + "\n")
-        except OSError:
-            pass
 
 
 def run_skill_update_apply(skills_dir: str = "skills", memory_dir: str = ".",
                            results_path: str = "skill_update_apply_results.jsonl"
                            ) -> dict:
-    """Public API: apply held skill updates through the gates."""
+    """Public API: apply held skill updates through the verification gates."""
     return SkillUpdateApplier(
-        skills_dir=skills_dir, memory_dir=memory_dir,
-        results_path=results_path).run()
+        skills_dir=skills_dir,
+        memory_dir=memory_dir,
+        results_path=results_path,
+    ).run()
 
 
 if __name__ == "__main__":
@@ -235,12 +474,10 @@ if __name__ == "__main__":
         description="CAPRI pending update application (Layer 28)")
     ap.add_argument("--skills-dir", default="skills")
     ap.add_argument("--memory-dir", default=".")
-    ap.add_argument("--results",
-                    default="skill_update_apply_results.jsonl")
+    ap.add_argument("--results", default="skill_update_apply_results.jsonl")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
-    report = run_skill_update_apply(args.skills_dir, args.memory_dir,
-                                    args.results)
+    report = run_skill_update_apply(args.skills_dir, args.memory_dir, args.results)
     if args.json:
         print(json.dumps(report, indent=2, default=str))
     else:
@@ -248,18 +485,15 @@ if __name__ == "__main__":
         print("CAPRI PENDING UPDATE APPLICATION — LAYER 28")
         print("=" * 72)
         print(f"pending considered: {report['pending_considered']}")
-        for a in report["applied"]:
-            print(f"[APPLIED ] {a['skill']} — "
-                  f"before {a['before_bytes']} B "
-                  f"({a['before_sha256'][:12] if a['before_sha256'] else 'new'}) "
-                  f"-> after {a['after_bytes']} B ({a['after_sha256'][:12]})")
-        for r in report["refused"]:
-            print(f"[REFUSED ] {r['skill']} — {r['reason']}")
-        rv = report["reverification"]
-        print(f"re-verification: "
-              f"{'clean' if rv['reverified'] else rv}")
-        print("loop re-check:")
-        for e in report["loop_recheck"]:
-            print(f"  {e['name']} ({e['kind']}) -> {e['new_verdict']}")
-        print(f"\nverdict: {report['verdict']}")
+        for item in report["applied"]:
+            print(
+                f"[APPLIED ] {item['skill']} — "
+                f"before {item['before_bytes']} B ({item['before_sha256'][:12]}) "
+                f"-> after {item['after_bytes']} B ({item['after_sha256'][:12]})"
+            )
+            print(f"           backup={item['backup_path']}")
+        for item in report["refused"]:
+            print(f"[REFUSED ] {item['skill']} — {item['reason']}")
+        print(f"re-verification: {'clean' if report['reverification']['reverified'] else report['reverification']}")
+        print(f"verdict: {report['verdict']}")
         print(f"ledger persisted -> {args.results}")
