@@ -453,6 +453,65 @@ class SkillUpdateAtomicTests(unittest.TestCase):
         self.assertEqual(second_reports[0]["refused"], [])
         self.assertFalse((self.pending_dir / f"{self.name}.md").exists())
 
+    def test_directory_chain_fsyncs_each_parent_after_creation(self) -> None:
+        events = []
+        original_mkdir = __import__("os").mkdir
+        original_fsync = __import__("os").fsync
+
+        def record_mkdir(path, mode=0o777, *, dir_fd=None):
+            parent_inode = __import__("os").fstat(dir_fd).st_ino
+            result = original_mkdir(path, mode, dir_fd=dir_fd)
+            events.append(("mkdir", path, parent_inode))
+            return result
+
+        def record_fsync(descriptor):
+            events.append(("fsync", __import__("os").fstat(descriptor).st_ino))
+            return original_fsync(descriptor)
+
+        with patch("skill_update_apply.os.mkdir", side_effect=record_mkdir):
+            with patch("skill_update_apply.os.fsync", side_effect=record_fsync):
+                self.engine._ensure_directory_chain(
+                    str(self.root), "_backups", self.name
+                )
+
+        root_inode = self.root.stat().st_ino
+        backup_inode = (self.root / "_backups").stat().st_ino
+        first_mkdir = events.index(("mkdir", "_backups", root_inode))
+        first_sync = events.index(("fsync", root_inode))
+        second_mkdir = events.index(("mkdir", self.name, backup_inode))
+        second_sync = events.index(("fsync", backup_inode))
+        self.assertLess(first_mkdir, first_sync)
+        self.assertLess(first_sync, second_mkdir)
+        self.assertLess(second_mkdir, second_sync)
+
+    def test_receipt_ledger_rejects_symlink_destination(self) -> None:
+        outside = self.base / "outside-ledger.jsonl"
+        outside.write_text("untouched\\n", encoding="utf-8")
+        self.results.symlink_to(outside)
+
+        with self.assertRaises(OSError):
+            self.engine._persist({"type": "test_receipt"})
+
+        self.assertEqual(outside.read_text(encoding="utf-8"), "untouched\\n")
+        self.assertTrue(self.results.is_symlink())
+
+    def test_receipt_ledger_rejects_symlink_parent(self) -> None:
+        outside = self.base / "outside-dir"
+        outside.mkdir()
+        target = outside / "ledger.jsonl"
+        parent_link = self.base / "linked-dir"
+        parent_link.symlink_to(outside, target_is_directory=True)
+        engine = SkillUpdateApplier(
+            skills_dir=str(self.root),
+            memory_dir=str(self.base),
+            results_path=str(parent_link / "ledger.jsonl"),
+        )
+
+        with self.assertRaises(OSError):
+            engine._persist({"type": "test_receipt"})
+
+        self.assertFalse(target.exists())
+
     def test_unsafe_skill_name_is_rejected(self) -> None:
         with self.assertRaisesRegex(ValueError, "invalid skill name"):
             self.engine._apply("../outside", self.after)
