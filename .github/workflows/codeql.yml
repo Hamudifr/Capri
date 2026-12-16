@@ -20,6 +20,7 @@ on:
       - fix/swarm-receipt-persistence-2026-12-15
       - fix/runtime-provenance-guard-integration-2026-12-15
       - fix/full-suite-regressions-2026-12-15
+      - fix/skill-adoption-path-safety-2026-12-16
   schedule:
     # Weekly sweep, offset from the keep-alive (04:17) and pg_cron
     # (03:43) windows so free-plan minutes never stack.
