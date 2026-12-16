@@ -22,10 +22,13 @@ import hashlib
 import json
 import os
 import re
+import stat
 import tempfile
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Any, Dict, List
 
+from capri_runtime import PosixSupervisorLock
 from skill_registry import SkillRegistry, parse_frontmatter
 
 PENDING_DIR = "_pending_updates"
@@ -45,6 +48,35 @@ class SkillUpdateApplier:
         self.skills_dir = skills_dir
         self.memory_dir = memory_dir
         self.results_path = results_path
+
+    @contextmanager
+    def _skill_lock(self, name: str):
+        """Fail-closed, cross-process exclusion for one skill on local POSIX storage."""
+        if not self._valid_name(name):
+            raise ValueError("invalid skill name")
+        root = self._root()
+        lock_dir = os.path.join(root, "_locks")
+        try:
+            os.mkdir(lock_dir, 0o700)
+        except FileExistsError:
+            pass
+        info = os.lstat(lock_dir)
+        if (
+            not stat.S_ISDIR(info.st_mode)
+            or stat.S_ISLNK(info.st_mode)
+            or info.st_uid != os.geteuid()
+            or stat.S_IMODE(info.st_mode) != 0o700
+        ):
+            raise PermissionError("skill lock directory must be owner-private and non-symlink")
+        self._fsync_directory(root)
+        lock = PosixSupervisorLock(
+            os.path.join(lock_dir, name + ".lock"), timeout_seconds=10.0
+        )
+        try:
+            with lock:
+                yield
+        finally:
+            lock.close()
 
     @staticmethod
     def _sha256(data: bytes | str) -> str:
@@ -251,12 +283,22 @@ class SkillUpdateApplier:
                 raise OSError("transaction marker identity mismatch")
             before_hash = record.get("before_sha256")
             backup_rel = record.get("backup_path")
-            if type(before_hash) is not str or len(before_hash) != 64:
-                raise OSError("transaction marker has an invalid prior hash")
-            if type(backup_rel) is not str:
-                raise OSError("transaction marker has no backup path")
-            backup = os.path.realpath(os.path.join(root, backup_rel))
-            if not self._contained(root, backup) or os.path.islink(backup):
+            if (
+                type(before_hash) is not str
+                or re.fullmatch(r"[0-9a-f]{64}", before_hash) is None
+                or re.fullmatch(r"[0-9a-f]{64}", after_hash) is None
+            ):
+                raise OSError("transaction marker has an invalid SHA-256 hash")
+            expected_backup = os.path.join(
+                BACKUP_DIR, name, before_hash + ".SKILL.md"
+            )
+            if type(backup_rel) is not str or backup_rel != expected_backup:
+                raise OSError("transaction marker has an invalid backup path")
+            backup_candidate = os.path.join(root, backup_rel)
+            if os.path.islink(backup_candidate):
+                raise OSError("transaction backup path is unsafe")
+            backup = os.path.realpath(backup_candidate)
+            if not self._contained(root, backup):
                 raise OSError("transaction backup path is unsafe")
             if self._sha256(self._read_bytes(backup)) != before_hash:
                 raise OSError("transaction backup does not match its prior hash")
@@ -266,7 +308,12 @@ class SkillUpdateApplier:
         return matches[0] if matches else None
 
     def _apply(self, name: str, body: str) -> dict:
-        """Apply one update atomically, retaining a durable rollback copy."""
+        """Apply one update atomically under its per-skill process lock."""
+        with self._skill_lock(name):
+            return self._apply_locked(name, body)
+
+    def _apply_locked(self, name: str, body: str) -> dict:
+        """Apply one update while the caller holds this skill's lock."""
         if not self._valid_name(name):
             raise ValueError("invalid skill name")
         if type(body) is not str:
@@ -311,6 +358,7 @@ class SkillUpdateApplier:
         return {
             "skill": name,
             "action": "applied",
+            "transaction_id": f"{name}:{before_hash}:{after_hash}",
             "before_sha256": before_hash,
             "before_bytes": len(backup),
             "after_sha256": after_hash,
@@ -321,13 +369,26 @@ class SkillUpdateApplier:
         }
 
     def restore_from_receipt(self, receipt: dict) -> dict:
-        """Restore exact prior bytes using only a previously returned receipt."""
+        """Restore exact prior bytes under the same per-skill process lock."""
         if not isinstance(receipt, dict) or not self._valid_name(receipt.get("skill")):
             raise ValueError("invalid update receipt")
+        with self._skill_lock(receipt["skill"]):
+            return self._restore_from_receipt_locked(receipt)
+
+    def _restore_from_receipt_locked(self, receipt: dict) -> dict:
         root = self._root()
         target = self._target_skill_path(receipt["skill"])
-        backup_path = os.path.realpath(os.path.join(root, receipt["backup_path"]))
-        if not self._contained(root, backup_path) or os.path.islink(backup_path):
+        expected_backup = os.path.join(
+            BACKUP_DIR, receipt["skill"],
+            str(receipt.get("before_sha256", "")) + ".SKILL.md",
+        )
+        if receipt.get("backup_path") != expected_backup:
+            raise OSError("rollback backup path does not match the receipt")
+        backup_candidate = os.path.join(root, expected_backup)
+        if os.path.islink(backup_candidate):
+            raise OSError("rollback backup path is unsafe")
+        backup_path = os.path.realpath(backup_candidate)
+        if not self._contained(root, backup_path):
             raise OSError("rollback backup path is unsafe")
         current = self._read_bytes(target)
         backup = self._read_bytes(backup_path)
@@ -423,6 +484,30 @@ class SkillUpdateApplier:
         ]
 
     # ---- durable receipts --------------------------------------
+    def _persist_apply_receipt(self, receipt: dict) -> None:
+        """Persist one apply receipt per stable transaction identity."""
+        transaction_id = receipt.get("transaction_id")
+        if type(transaction_id) is not str or not transaction_id:
+            raise ValueError("apply receipt has no transaction identity")
+        if os.path.exists(self.results_path):
+            with open(self.results_path, "r", encoding="utf-8") as stream:
+                for line in stream:
+                    if not line.strip():
+                        continue
+                    try:
+                        existing = json.loads(line)
+                    except json.JSONDecodeError as exc:
+                        raise OSError("cannot reconcile malformed receipt ledger") from exc
+                    if (
+                        existing.get("type") == "skill_update_apply_receipt"
+                        and existing.get("transaction_id") == transaction_id
+                    ):
+                        for key in ("skill", "before_sha256", "after_sha256", "backup_path"):
+                            if existing.get(key) != receipt.get(key):
+                                raise OSError("existing receipt conflicts with transaction identity")
+                        return
+        self._persist({"type": "skill_update_apply_receipt", **receipt})
+
     def _persist(self, report: dict) -> None:
         payload = (json.dumps(report, sort_keys=True) + "\n").encode("utf-8")
         parent = os.path.dirname(os.path.abspath(self.results_path))
@@ -458,30 +543,30 @@ class SkillUpdateApplier:
                     "pending_path": filename,
                 })
                 continue
-            body = self._read_bytes(pending_path).decode("utf-8")
-            gates = [
-                self._gate_frontmatter(body, name),
-                self._gate_target_exists(name),
-                self._gate_registry_validation(body, name),
-            ]
-            if not all(gate["passed"] for gate in gates):
-                refused.append({
-                    "skill": name,
-                    "action": "refused",
-                    "gates": gates,
-                    "reason": "failed verification gate",
-                    "pending_path": os.path.relpath(pending_path, self._root()),
-                })
-                continue
+            with self._skill_lock(name):
+                body = self._read_bytes(pending_path).decode("utf-8")
+                gates = [
+                    self._gate_frontmatter(body, name),
+                    self._gate_target_exists(name),
+                    self._gate_registry_validation(body, name),
+                ]
+                if not all(gate["passed"] for gate in gates):
+                    refused.append({
+                        "skill": name,
+                        "action": "refused",
+                        "gates": gates,
+                        "reason": "failed verification gate",
+                        "pending_path": os.path.relpath(pending_path, self._root()),
+                    })
+                    continue
 
-            receipt = self._apply(name, body)
-            receipt["gates"] = gates
-            # The durable receipt precedes moving the pending proposal. If this
-            # write fails, the target is still complete, the backup/transaction
-            # marker remain, and the pending proposal is available for recovery.
-            self._persist({"type": "skill_update_apply_receipt", **receipt})
-            receipt["pending_moved_to"] = self._move_pending(name)
-            applied.append(receipt)
+                receipt = self._apply_locked(name, body)
+                receipt["gates"] = gates
+                # The per-skill lock spans apply, durable receipt reconciliation,
+                # and queue movement. A retry reuses the stable transaction ID.
+                self._persist_apply_receipt(receipt)
+                receipt["pending_moved_to"] = self._move_pending(name)
+                applied.append(receipt)
 
         applied_names = [item["skill"] for item in applied]
         reverification = self._reverify(applied_names)
