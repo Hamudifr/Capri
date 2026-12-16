@@ -218,6 +218,13 @@ class SkillUpdateAtomicTests(unittest.TestCase):
             self.engine.restore_from_receipt(receipt)
         self.assertEqual(self.target.read_bytes(), external)
 
+    def test_rollback_rejects_malformed_hashes_and_receipt_identity(self) -> None:
+        receipt = self.engine._apply(self.name, self.after)
+        receipt["before_sha256"] = "../outside"
+        with self.assertRaisesRegex(ValueError, "invalid transaction hashes or identity"):
+            self.engine.restore_from_receipt(receipt)
+        self.assertEqual(self.target.read_text(encoding="utf-8"), self.after)
+
     def test_unsafe_skill_name_is_rejected(self) -> None:
         with self.assertRaisesRegex(ValueError, "invalid skill name"):
             self.engine._apply("../outside", self.after)
