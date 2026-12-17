@@ -117,7 +117,7 @@ from .research_acquisition import (
 )
 from .research_evidence import (
     ClaimRecord, EvidenceLink, ResearchCheckpoint, ResearchEvidenceError,
-    SourceAssessment, SourceSnapshot, SQLiteResearchEvidenceStore,
+    SourceAssessment, SourceRevision, SourceSnapshot, SQLiteResearchEvidenceStore,
 )
 from .strategy_evidence_store import SQLiteStrategyEvidenceManifestStore
 from .strategy_evidence import HostStrategyEvidenceAuthority
@@ -286,6 +286,7 @@ __all__ = [
     "ResearchCheckpoint",
     "ResearchEvidenceError",
     "SourceAssessment",
+    "SourceRevision",
     "SourceSnapshot",
     "SQLiteResearchEvidenceStore",
     "SQLiteStrategyEvidenceManifestStore",
