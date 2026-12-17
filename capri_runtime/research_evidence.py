@@ -51,9 +51,11 @@ def _timestamp(value: datetime | str | None, field: str) -> str:
 
 def _json(value: Any) -> str:
     try:
-        return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
-    except (TypeError, ValueError):
-        raise ResearchEvidenceError("value must be finite JSON data") from None
+        encoded = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        encoded.encode("utf-8", errors="strict")
+        return encoded
+    except (TypeError, ValueError, UnicodeError):
+        raise ResearchEvidenceError("value must be finite UTF-8 JSON data") from None
 
 
 def _url(value: object) -> str:
@@ -138,7 +140,9 @@ class SQLiteResearchEvidenceStore:
     def __init__(self, path: str = ":memory:") -> None:
         if type(path) is not str or not path:
             raise ResearchEvidenceError("database path is required")
-        self._db = path
+        self._uri = path == ":memory:"
+        self._db = f"file:capri-research-{uuid4().hex}?mode=memory&cache=shared" if self._uri else path
+        self._keeper = sqlite3.connect(self._db, uri=self._uri) if self._uri else None
         with self._connect() as db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS research_sources (
@@ -191,7 +195,7 @@ class SQLiteResearchEvidenceStore:
             """)
 
     def _connect(self) -> sqlite3.Connection:
-        db = sqlite3.connect(self._db, timeout=10)
+        db = sqlite3.connect(self._db, timeout=10, uri=self._uri)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys=ON")
         return db
