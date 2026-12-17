@@ -85,6 +85,12 @@ class SourceSnapshot:
 
 
 @dataclass(frozen=True, slots=True)
+class SourceRevision:
+    revision: int
+    snapshot: SourceSnapshot
+
+
+@dataclass(frozen=True, slots=True)
 class ClaimRecord:
     claim_id: str
     wording: str
@@ -261,17 +267,19 @@ class SQLiteResearchEvidenceStore:
                    title: str = "", publisher: str = "", published_at: str | None = None,
                    retrieved_at: datetime | str | None = None,
                    metadata: dict[str, Any] | None = None) -> SourceSnapshot:
-        record = self._prepare_source(
-            canonical_url=canonical_url, content=content, source_type=source_type,
-            title=title, publisher=publisher, published_at=published_at,
-            retrieved_at=retrieved_at, metadata=metadata,
-        )
-        with self._connect() as db:
-            self._insert_source(db, record)
-        return record
+        return self.add_sources(({
+            "canonical_url": canonical_url,
+            "content": content,
+            "source_type": source_type,
+            "title": title,
+            "publisher": publisher,
+            "published_at": published_at,
+            "retrieved_at": retrieved_at,
+            "metadata": metadata,
+        },))[0]
 
     def add_sources(self, sources: tuple[dict[str, Any], ...]) -> tuple[SourceSnapshot, ...]:
-        """Validate and atomically append a bounded batch of source snapshots."""
+        """Validate and atomically capture a bounded batch, deduplicating exact revisions."""
         if type(sources) is not tuple or not 1 <= len(sources) <= 10:
             raise ResearchEvidenceError("sources must be a tuple containing 1 to 10 records")
         allowed = {"canonical_url", "content", "source_type", "title", "publisher",
@@ -281,16 +289,48 @@ class SQLiteResearchEvidenceStore:
             if type(source) is not dict or set(source) - allowed or not {"canonical_url", "content"} <= set(source):
                 raise ResearchEvidenceError("source batch contains an invalid source mapping")
             records.append(self._prepare_source(**source))
+        output: list[SourceSnapshot] = []
         with self._connect() as db:
-            db.executemany(
-                "INSERT INTO research_sources VALUES(?,?,?,?,?,?,?,?,?,?)",
-                [(
-                    item.source_id, item.canonical_url, item.retrieved_at, item.content_sha256,
-                    item.content, item.source_type, item.title, item.publisher, item.published_at,
-                    item.metadata_json,
-                ) for item in records],
-            )
-        return tuple(records)
+            for item in records:
+                existing = db.execute(
+                    """SELECT s.* FROM research_source_revisions r
+                       JOIN research_sources s ON s.source_id=r.source_id
+                       WHERE r.canonical_url=? AND r.content_sha256=?""",
+                    (item.canonical_url, item.content_sha256),
+                ).fetchone()
+                if existing is not None:
+                    output.append(SourceSnapshot(**dict(existing)))
+                    continue
+                revision = db.execute(
+                    "SELECT COALESCE(MAX(revision), 0) + 1 FROM research_source_revisions WHERE canonical_url=?",
+                    (item.canonical_url,),
+                ).fetchone()[0]
+                self._insert_source(db, item)
+                db.execute(
+                    "INSERT INTO research_source_revisions VALUES(?,?,?,?)",
+                    (item.canonical_url, item.content_sha256, item.source_id, revision),
+                )
+                output.append(item)
+        return tuple(output)
+
+    def list_source_revisions(self, canonical_url: str) -> tuple[SourceRevision, ...]:
+        url = _url(canonical_url)
+        with self._connect() as db:
+            rows = db.execute(
+                """SELECT r.revision, s.* FROM research_source_revisions r
+                   JOIN research_sources s ON s.source_id=r.source_id
+                   WHERE r.canonical_url=? ORDER BY r.revision""",
+                (url,),
+            ).fetchall()
+        output = []
+        for row in rows:
+            item = dict(row)
+            revision = item.pop("revision")
+            snapshot = SourceSnapshot(**item)
+            if hashlib.sha256(snapshot.content.encode("utf-8")).hexdigest() != snapshot.content_sha256:
+                raise ResearchEvidenceError("source snapshot digest verification failed")
+            output.append(SourceRevision(revision, snapshot))
+        return tuple(output)
 
     def get_source(self, source_id: str) -> SourceSnapshot | None:
         with self._connect() as db:
