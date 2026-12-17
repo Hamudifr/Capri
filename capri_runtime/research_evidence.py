@@ -200,10 +200,10 @@ class SQLiteResearchEvidenceStore:
         db.execute("PRAGMA foreign_keys=ON")
         return db
 
-    def add_source(self, *, canonical_url: str, content: str, source_type: str = "other",
-                   title: str = "", publisher: str = "", published_at: str | None = None,
-                   retrieved_at: datetime | str | None = None,
-                   metadata: dict[str, Any] | None = None) -> SourceSnapshot:
+    def _prepare_source(self, *, canonical_url: str, content: str, source_type: str = "other",
+                        title: str = "", publisher: str = "", published_at: str | None = None,
+                        retrieved_at: datetime | str | None = None,
+                        metadata: dict[str, Any] | None = None) -> SourceSnapshot:
         url = _url(canonical_url)
         if type(content) is not str or len(content) > 100_000 or any(0xD800 <= ord(c) <= 0xDFFF for c in content):
             raise ResearchEvidenceError("content must be valid Unicode text within 100,000 characters")
@@ -220,13 +220,51 @@ class SQLiteResearchEvidenceStore:
         retrieved = _timestamp(retrieved_at, "retrieved_at")
         published = _timestamp(published_at, "published_at") if published_at is not None else None
         digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
-        record = SourceSnapshot(uuid4().hex, url, retrieved, digest, content, source_type,
-                                title, publisher, published, metadata_json)
+        return SourceSnapshot(uuid4().hex, url, retrieved, digest, content, source_type,
+                              title, publisher, published, metadata_json)
+
+    @staticmethod
+    def _insert_source(db: sqlite3.Connection, record: SourceSnapshot) -> None:
+        db.execute("INSERT INTO research_sources VALUES(?,?,?,?,?,?,?,?,?,?)", (
+            record.source_id, record.canonical_url, record.retrieved_at, record.content_sha256,
+            record.content, record.source_type, record.title, record.publisher, record.published_at,
+            record.metadata_json,
+        ))
+
+    def add_source(self, *, canonical_url: str, content: str, source_type: str = "other",
+                   title: str = "", publisher: str = "", published_at: str | None = None,
+                   retrieved_at: datetime | str | None = None,
+                   metadata: dict[str, Any] | None = None) -> SourceSnapshot:
+        record = self._prepare_source(
+            canonical_url=canonical_url, content=content, source_type=source_type,
+            title=title, publisher=publisher, published_at=published_at,
+            retrieved_at=retrieved_at, metadata=metadata,
+        )
         with self._connect() as db:
-            db.execute("INSERT INTO research_sources VALUES(?,?,?,?,?,?,?,?,?,?)", tuple(record.__dict__.values()) if hasattr(record, "__dict__") else (
-                record.source_id, record.canonical_url, record.retrieved_at, record.content_sha256,
-                record.content, record.source_type, record.title, record.publisher, record.published_at, record.metadata_json))
+            self._insert_source(db, record)
         return record
+
+    def add_sources(self, sources: tuple[dict[str, Any], ...]) -> tuple[SourceSnapshot, ...]:
+        """Validate and atomically append a bounded batch of source snapshots."""
+        if type(sources) is not tuple or not 1 <= len(sources) <= 10:
+            raise ResearchEvidenceError("sources must be a tuple containing 1 to 10 records")
+        allowed = {"canonical_url", "content", "source_type", "title", "publisher",
+                   "published_at", "retrieved_at", "metadata"}
+        records = []
+        for source in sources:
+            if type(source) is not dict or set(source) - allowed or not {"canonical_url", "content"} <= set(source):
+                raise ResearchEvidenceError("source batch contains an invalid source mapping")
+            records.append(self._prepare_source(**source))
+        with self._connect() as db:
+            db.executemany(
+                "INSERT INTO research_sources VALUES(?,?,?,?,?,?,?,?,?,?)",
+                [(
+                    item.source_id, item.canonical_url, item.retrieved_at, item.content_sha256,
+                    item.content, item.source_type, item.title, item.publisher, item.published_at,
+                    item.metadata_json,
+                ) for item in records],
+            )
+        return tuple(records)
 
     def get_source(self, source_id: str) -> SourceSnapshot | None:
         with self._connect() as db:
