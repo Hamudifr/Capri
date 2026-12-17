@@ -68,6 +68,17 @@ class ResearchAcquisitionTests(unittest.TestCase):
             acquire_sources(self.store, provider, ResearchFetchRequest("query"))
         self.assertIsNone(self.store.get_source("not-a-real-id"))
 
+    def test_batch_validation_is_atomic_and_persists_nothing_on_late_failure(self):
+        provider = FixtureProvider((
+            ResearchFetchedSource("https://example.org/valid", "would be valid"),
+            ResearchFetchedSource("file:///etc/passwd", "invalid URL"),
+        ))
+        with self.assertRaises(ResearchAcquisitionError):
+            acquire_sources(self.store, provider, ResearchFetchRequest("query", max_sources=2))
+        import sqlite3
+        with sqlite3.connect(self.store._db) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM research_sources").fetchone()[0], 0)
+
     def test_provider_exception_is_sanitized(self):
         class BrokenProvider:
             def search(self, request):
