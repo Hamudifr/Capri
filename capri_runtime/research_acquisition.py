@@ -101,8 +101,8 @@ def acquire_sources(
         raise ResearchAcquisitionError("source provider failed") from None
     if type(results) is not tuple or len(results) > request.max_sources:
         raise ResearchAcquisitionError("provider must return a bounded tuple of sources")
-    captured: list[SourceSnapshot] = []
     total_bytes = 0
+    batch: list[dict[str, Any]] = []
     for result in results:
         if type(result) is not ResearchFetchedSource:
             raise ResearchAcquisitionError("provider returned an invalid source record")
@@ -115,16 +115,18 @@ def acquire_sources(
         total_bytes += size
         if total_bytes > request.max_total_bytes:
             raise ResearchAcquisitionError("provider results exceed aggregate byte budget")
-        try:
-            captured.append(store.add_source(
-                canonical_url=result.canonical_url,
-                content=result.content,
-                source_type=result.source_type,
-                title=result.title,
-                publisher=result.publisher,
-                published_at=result.published_at,
-                metadata=result.metadata,
-            ))
-        except ResearchEvidenceError:
-            raise ResearchAcquisitionError("provider returned source data rejected by evidence validation") from None
-    return tuple(captured)
+        batch.append({
+            "canonical_url": result.canonical_url,
+            "content": result.content,
+            "source_type": result.source_type,
+            "title": result.title,
+            "publisher": result.publisher,
+            "published_at": result.published_at,
+            "metadata": result.metadata,
+        })
+    if not batch:
+        return ()
+    try:
+        return store.add_sources(tuple(batch))
+    except ResearchEvidenceError:
+        raise ResearchAcquisitionError("provider returned source data rejected by evidence validation") from None
