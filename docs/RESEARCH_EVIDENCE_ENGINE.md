@@ -9,6 +9,7 @@ Capri already has durable task/goal orchestration, a knowledge graph with bounde
 This module adds a local-first store for:
 
 - immutable source snapshots with canonical HTTP(S) URL, retrieval time, source type, publisher/title metadata, exact captured text, and SHA-256 digest;
+- per-URL source revision history: identical URL/content pairs deduplicate to the original snapshot, while changed content appends a numbered revision without overwriting prior evidence;
 - atomic claim records with explicit status and confidence vocabulary;
 - append-only source assessments recording independence, temporal proximity, quality, limitations, and rationale;
 - evidence links classified as `supports`, `contradicts`, or `qualifies`, with an exact excerpt, locator, and rationale;
@@ -67,7 +68,7 @@ Confidence labels: `established`, `strongly_supported`, `plausible`, `disputed`,
 
 ## Limits and next integration steps
 
-The v0.2 slice adds a provider-neutral acquisition protocol and bounded source-fetch contract. `ResearchSourceProvider` is injected by trusted host code; `acquire_sources` captures the returned records into the evidence store. The module itself never performs network access.
+The v0.2 slice adds per-URL revision tracking and a provider-neutral acquisition protocol with a bounded source-fetch contract. Exact URL/content-digest repeats resolve to the original snapshot; changed content appends a new numbered revision. URLs are kept exactly as supplied by the provider, so redirect/canonical-URL resolution remains provider-owned. `ResearchSourceProvider` is injected by trusted host code; `acquire_sources` captures the returned records into the evidence store. The module itself never performs network access.
 
 Acquisition is capped at 10 sources per request, 1 MB per source, and 2 MB aggregate. Provider results must be a tuple of exact `ResearchFetchedSource` records. The full batch is validated before an atomic SQLite insert, so a malformed later result cannot leave earlier sources partially persisted. Provider exceptions are normalized so exception text (which may contain secrets) is not returned to callers.
 
@@ -77,11 +78,10 @@ This is still not a complete deep-research agent. It does not yet provide source
 
 Next increments should be separately tested:
 
-1. Add source identity/deduplication and explicit revision/supersession semantics without overwriting snapshots.
-2. Add a claim/evidence query projection that keeps supporting and contradicting material visible together.
-3. Bind principal-scoped stores to authenticated request context in the existing host runtime. Do not accept principal identity from model/tool arguments.
-4. Add report synthesis as a projection over evidence records. Every material report claim must point to its claim ID and supporting/counter evidence.
-5. Add adversarial tests for malicious source text, cross-principal access, checkpoint crash/restart, digest tampering, malformed metadata, and source revision drift.
+1. Add a claim/evidence query projection that keeps supporting and contradicting material visible together.
+2. Bind principal-scoped stores to authenticated request context in the existing host runtime. Do not accept principal identity from model/tool arguments.
+3. Add report synthesis as a projection over evidence records. Every material report claim must point to its claim ID and supporting/counter evidence.
+4. Add adversarial tests for malicious source text, cross-principal access, checkpoint crash/restart, digest tampering, malformed metadata, and source revision drift.
 
 ## Verification
 
