@@ -201,7 +201,8 @@ class SQLiteResearchEvidenceStore:
                    retrieved_at: datetime | str | None = None,
                    metadata: dict[str, Any] | None = None) -> SourceSnapshot:
         url = _url(canonical_url)
-        content = _text(content, "content", 100_000, empty=True)
+        if type(content) is not str or len(content) > 100_000 or any(0xD800 <= ord(c) <= 0xDFFF for c in content):
+            raise ResearchEvidenceError("content must be valid Unicode text within 100,000 characters")
         if len(content.encode("utf-8")) > 2_000_000:
             raise ResearchEvidenceError("source snapshot exceeds 2 MB")
         if type(source_type) is not str or source_type not in SOURCE_TYPES:
