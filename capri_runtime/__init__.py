@@ -111,6 +111,10 @@ from .execution_evidence import (
     TaskClassification,
     VerifiedExecutionResult,
 )
+from .research_acquisition import (
+    ResearchAcquisitionError, ResearchFetchRequest, ResearchFetchedSource,
+    ResearchSourceProvider, acquire_sources,
+)
 from .research_evidence import (
     ClaimRecord, EvidenceLink, ResearchCheckpoint, ResearchEvidenceError,
     SourceAssessment, SourceSnapshot, SQLiteResearchEvidenceStore,
@@ -272,6 +276,11 @@ __all__ = [
     "StrategyBinding",
     "TaskClassification",
     "VerifiedExecutionResult",
+    "ResearchAcquisitionError",
+    "ResearchFetchRequest",
+    "ResearchFetchedSource",
+    "ResearchSourceProvider",
+    "acquire_sources",
     "ClaimRecord",
     "EvidenceLink",
     "ResearchCheckpoint",
