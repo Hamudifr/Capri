@@ -1,6 +1,7 @@
 import sqlite3
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
@@ -48,6 +49,26 @@ class ResearchEvidenceTests(unittest.TestCase):
         result = self.store.add_sources(records)
         self.assertEqual(result[0].source_id, result[1].source_id)
         self.assertEqual([item.revision for item in self.store.list_source_revisions("https://example.org/a")], [1, 2])
+
+    def test_concurrent_duplicate_capture_creates_one_revision(self):
+        path = str(Path(self.temp.name) / "concurrent.sqlite3")
+        stores = (SQLiteResearchEvidenceStore(path), SQLiteResearchEvidenceStore(path))
+        def capture(store):
+            return store.add_source(canonical_url="https://example.org/race", content="same bytes")
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(capture, stores))
+        self.assertEqual(results[0].source_id, results[1].source_id)
+        self.assertEqual(len(self.store.list_source_revisions("https://example.org/race")), 0)
+        self.assertEqual(len(stores[0].list_source_revisions("https://example.org/race")), 1)
+
+    def test_concurrent_checkpoint_replay_is_idempotent(self):
+        path = str(Path(self.temp.name) / "checkpoint-race.sqlite3")
+        stores = (SQLiteResearchEvidenceStore(path), SQLiteResearchEvidenceStore(path))
+        def save(store):
+            return store.save_checkpoint("parallel-run", "step-1", {"source_ids": ["one"]})
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(save, stores))
+        self.assertEqual(results[0], results[1])
 
     def test_in_memory_store_remains_available_across_operations(self):
         store = SQLiteResearchEvidenceStore()
