@@ -291,6 +291,7 @@ class SQLiteResearchEvidenceStore:
             records.append(self._prepare_source(**source))
         output: list[SourceSnapshot] = []
         with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
             for item in records:
                 existing = db.execute(
                     """SELECT s.* FROM research_source_revisions r
@@ -360,6 +361,7 @@ class SQLiteResearchEvidenceStore:
             raise ResearchEvidenceError("unsupported claim status or confidence")
         now = _timestamp(updated_at, "updated_at")
         with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT wording,created_at FROM research_claims WHERE claim_id=?", (claim_id,)).fetchone()
             if row is None:
                 raise ResearchEvidenceError("claim does not exist")
@@ -451,6 +453,7 @@ class SQLiteResearchEvidenceStore:
             raise ResearchEvidenceError("checkpoint exceeds 64 KB")
         digest, now = hashlib.sha256(encoded.encode("utf-8")).hexdigest(), _timestamp(updated_at, "updated_at")
         with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT * FROM research_checkpoints WHERE run_id=? AND checkpoint_key=?", (run_id, key)).fetchone()
             if row:
                 if row["payload_sha256"] != digest:
