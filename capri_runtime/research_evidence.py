@@ -150,6 +150,13 @@ class SQLiteResearchEvidenceStore:
                     content_sha256 TEXT NOT NULL, content TEXT NOT NULL, source_type TEXT NOT NULL,
                     title TEXT NOT NULL, publisher TEXT NOT NULL, published_at TEXT, metadata_json TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS research_source_revisions (
+                    canonical_url TEXT NOT NULL, content_sha256 TEXT NOT NULL,
+                    source_id TEXT NOT NULL UNIQUE REFERENCES research_sources(source_id),
+                    revision INTEGER NOT NULL CHECK(revision > 0),
+                    PRIMARY KEY(canonical_url, content_sha256),
+                    UNIQUE(canonical_url, revision)
+                );
                 CREATE TABLE IF NOT EXISTS research_claims (
                     claim_id TEXT PRIMARY KEY, wording TEXT NOT NULL, status TEXT NOT NULL,
                     confidence TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
@@ -193,6 +200,25 @@ class SQLiteResearchEvidenceStore:
                 CREATE TRIGGER IF NOT EXISTS research_links_immutable_delete BEFORE DELETE ON research_evidence_links
                     BEGIN SELECT RAISE(ABORT, 'evidence links are immutable'); END;
             """)
+            # Backfill revision identities for databases created before revision tracking.
+            existing_sources = db.execute(
+                "SELECT source_id, canonical_url, content_sha256 FROM research_sources ORDER BY retrieved_at, source_id"
+            ).fetchall()
+            for item in existing_sources:
+                known = db.execute(
+                    "SELECT 1 FROM research_source_revisions WHERE canonical_url=? AND content_sha256=?",
+                    (item["canonical_url"], item["content_sha256"]),
+                ).fetchone()
+                if known:
+                    continue
+                revision = db.execute(
+                    "SELECT COALESCE(MAX(revision), 0) + 1 FROM research_source_revisions WHERE canonical_url=?",
+                    (item["canonical_url"],),
+                ).fetchone()[0]
+                db.execute(
+                    "INSERT INTO research_source_revisions VALUES(?,?,?,?)",
+                    (item["canonical_url"], item["content_sha256"], item["source_id"], revision),
+                )
 
     def _connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self._db, timeout=10, uri=self._uri)
