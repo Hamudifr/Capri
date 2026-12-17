@@ -29,6 +29,11 @@ class ResearchEvidenceTests(unittest.TestCase):
             with self.assertRaises(sqlite3.IntegrityError):
                 db.execute("DELETE FROM research_sources WHERE source_id=?", (source.source_id,))
 
+    def test_in_memory_store_remains_available_across_operations(self):
+        store = SQLiteResearchEvidenceStore()
+        source = store.add_source(canonical_url="https://example.org", content="memory-backed")
+        self.assertEqual(store.get_source(source.source_id), source)
+
     def test_rejects_non_http_url_and_naive_time(self):
         with self.assertRaises(ResearchEvidenceError):
             self.store.add_source(canonical_url="file:///etc/passwd", content="x")
