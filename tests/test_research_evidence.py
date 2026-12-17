@@ -29,6 +29,26 @@ class ResearchEvidenceTests(unittest.TestCase):
             with self.assertRaises(sqlite3.IntegrityError):
                 db.execute("DELETE FROM research_sources WHERE source_id=?", (source.source_id,))
 
+    def test_source_revisions_deduplicate_exact_content_and_append_changed_content(self):
+        first = self.store.add_source(canonical_url="https://example.org/article", content="version one")
+        duplicate = self.store.add_source(canonical_url="https://example.org/article", content="version one")
+        second = self.store.add_source(canonical_url="https://example.org/article", content="version two")
+        revisions = self.store.list_source_revisions("https://example.org/article")
+        self.assertEqual(first.source_id, duplicate.source_id)
+        self.assertEqual([item.revision for item in revisions], [1, 2])
+        self.assertEqual([item.snapshot.content for item in revisions], ["version one", "version two"])
+        self.assertEqual(second.source_id, revisions[1].snapshot.source_id)
+
+    def test_source_revision_batch_deduplication_is_atomic(self):
+        records = (
+            {"canonical_url": "https://example.org/a", "content": "same"},
+            {"canonical_url": "https://example.org/a", "content": "same"},
+            {"canonical_url": "https://example.org/a", "content": "changed"},
+        )
+        result = self.store.add_sources(records)
+        self.assertEqual(result[0].source_id, result[1].source_id)
+        self.assertEqual([item.revision for item in self.store.list_source_revisions("https://example.org/a")], [1, 2])
+
     def test_in_memory_store_remains_available_across_operations(self):
         store = SQLiteResearchEvidenceStore()
         source = store.add_source(canonical_url="https://example.org", content="memory-backed")
