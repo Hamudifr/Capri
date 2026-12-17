@@ -67,17 +67,22 @@ Confidence labels: `established`, `strongly_supported`, `plausible`, `disputed`,
 
 ## Limits and next integration steps
 
-This is a storage primitive, not a complete deep-research agent. It does not yet provide source acquisition, source deduplication, independent-source clustering, contradiction detection, report rendering, cross-store migration, checkpoint scheduling, or authenticated multi-principal access. The caller must enforce principal scoping and host authorization.
+The v0.2 slice adds a provider-neutral acquisition protocol and bounded source-fetch contract. `ResearchSourceProvider` is injected by trusted host code; `acquire_sources` captures the returned records into the evidence store. The module itself never performs network access.
+
+Acquisition is capped at 10 sources per request, 1 MB per source, and 2 MB aggregate. Provider results must be a tuple of exact `ResearchFetchedSource` records. The full batch is validated before an atomic SQLite insert, so a malformed later result cannot leave earlier sources partially persisted. Provider exceptions are normalized so exception text (which may contain secrets) is not returned to callers.
+
+The provider owns network policy, SSRF defenses, redirect handling, credentials, rate limits, and source retrieval. The evidence layer validates the captured URL and text, but does not prove that the provider fetched the URL safely or that source contents are true. Retrieved text remains untrusted.
+
+This is still not a complete deep-research agent. It does not yet provide source deduplication, independent-source clustering, automated contradiction detection, report rendering, cross-store migration, checkpoint scheduling, authenticated multi-principal access, or host-runtime wiring. Do not share one store across principals. The trusted embedding host must provide isolated stores and must not expose raw SQLite or store methods as model tools.
 
 Next increments should be separately tested:
 
-1. Define a provider-neutral acquisition protocol and bounded source-fetch result contract. Keep network/browser access in injected host providers.
-2. Add source identity/deduplication and explicit revision/supersession semantics without overwriting snapshots.
-3. Add a claim/evidence query projection that keeps supporting and contradicting material visible together.
-4. Bind the store to the existing host runtime with authenticated principal scope and a trusted resolver. Do not expose raw SQLite or store methods as model tools.
-5. Add report synthesis as a projection over evidence records. Every material report claim must point to its claim ID and supporting/counter evidence.
-6. Add adversarial tests for malicious source text, cross-principal access, checkpoint crash/restart, digest tampering, malformed metadata, and source revision drift.
+1. Add source identity/deduplication and explicit revision/supersession semantics without overwriting snapshots.
+2. Add a claim/evidence query projection that keeps supporting and contradicting material visible together.
+3. Bind principal-scoped stores to authenticated request context in the existing host runtime. Do not accept principal identity from model/tool arguments.
+4. Add report synthesis as a projection over evidence records. Every material report claim must point to its claim ID and supporting/counter evidence.
+5. Add adversarial tests for malicious source text, cross-principal access, checkpoint crash/restart, digest tampering, malformed metadata, and source revision drift.
 
 ## Verification
 
-The feature branch includes focused unit tests for immutable snapshots, exact whitespace preservation, URL/timestamp validation, claim-history retention, supporting and contradicting evidence, exact excerpt matching, explainable source assessments, duplicate-link rejection, and idempotent checkpoints. These tests are not evidence of live acquisition, host integration, multi-principal isolation, or production readiness.
+The feature branch includes focused unit tests for immutable snapshots, exact whitespace preservation, URL/timestamp validation, claim-history retention, supporting and contradicting evidence, exact excerpt matching, explainable source assessments, duplicate-link rejection, and idempotent checkpoints. Acquisition tests cover bounded result counts, per-source and aggregate byte limits, malformed URLs, sanitized provider failures, and all-or-nothing batch persistence. No live network provider is included or claimed. Repository CI and host integration remain to be verified.
