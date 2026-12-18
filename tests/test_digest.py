@@ -20,7 +20,7 @@ class DigestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             now = datetime.now(timezone.utc).isoformat()
             with open(os.path.join(d, "skill_usage_ledger.jsonl"), "w") as f:
-                f.write(json.dumps({"timestamp": now, "event": "solve"}) + "\n")
+                f.write(json.dumps({"ts": now, "event": "solve"}) + "\n")
                 f.write("not json\n")
             report = MemoryDigest(d).run(days=7)
             self.assertEqual(report["activity"]["total_events"], 1)
