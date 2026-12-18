@@ -103,6 +103,8 @@ Apply this compact check to substantive claims, recommendations, research, and i
 - Notion knowledge, memory, page edits and skill lifecycle: [skills/capri-notion/SKILL.md](skills/capri-notion/SKILL.md).
 - GitHub repository discovery, branches, commits, tests, PRs and release evidence: [skills/capri-github/SKILL.md](skills/capri-github/SKILL.md).
 - Identity and namesake translation: [docs/CAPRI_CHARACTER_DERIVED_IDENTITY.md](docs/CAPRI_CHARACTER_DERIVED_IDENTITY.md).
+- 2D/3D visual production, Blender modelling, rigging, anime/toon rendering, animation, glTF and web/mobile visual QA: [skills/visual-production/SKILL.md](skills/visual-production/SKILL.md).
+- Canonical Capri Capricorn visual references, evidence classes and modelling unknowns: [docs/CAPRI_CAPRICORN_REFERENCE_DOSSIER.md](docs/CAPRI_CAPRICORN_REFERENCE_DOSSIER.md).
 
 Skills are reusable instructions, not permissions. The live enabled-skill registry is authoritative for Notion runtime availability. If the current runtime does not expose an enabled-skills tool or registry, record that limitation explicitly instead of inferring enablement from a page's existence.
 
