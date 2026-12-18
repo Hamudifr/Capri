@@ -111,6 +111,14 @@ from .execution_evidence import (
     TaskClassification,
     VerifiedExecutionResult,
 )
+from .research_acquisition import (
+    ResearchAcquisitionError, ResearchFetchRequest, ResearchFetchedSource,
+    ResearchSourceProvider, acquire_sources,
+)
+from .research_evidence import (
+    ClaimRecord, EvidenceLink, ResearchCheckpoint, ResearchEvidenceError,
+    SourceAssessment, SourceRevision, SourceSnapshot, SQLiteResearchEvidenceStore,
+)
 from .strategy_evidence_store import SQLiteStrategyEvidenceManifestStore
 from .strategy_evidence import HostStrategyEvidenceAuthority
 from .strategy_store import (
@@ -268,6 +276,19 @@ __all__ = [
     "StrategyBinding",
     "TaskClassification",
     "VerifiedExecutionResult",
+    "ResearchAcquisitionError",
+    "ResearchFetchRequest",
+    "ResearchFetchedSource",
+    "ResearchSourceProvider",
+    "acquire_sources",
+    "ClaimRecord",
+    "EvidenceLink",
+    "ResearchCheckpoint",
+    "ResearchEvidenceError",
+    "SourceAssessment",
+    "SourceRevision",
+    "SourceSnapshot",
+    "SQLiteResearchEvidenceStore",
     "SQLiteStrategyEvidenceManifestStore",
     "HostStrategyEvidenceAuthority",
     "ActiveStrategyRecord",
