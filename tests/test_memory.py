@@ -327,6 +327,27 @@ class SQLiteMemoryStoreTests(unittest.TestCase):
         self.assertNotIn(archived, context.records)
         self.assertNotIn(expired, context.records)
 
+    def test_active_search_filters_review_before_limit_and_context_building(self):
+        active = self.create(title="Shared memory", content="Original active memory.")
+        review = self.create(title="Shared memory", content="Newer review replacement.")
+        future = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()
+        with self.store._lock:
+            db = self.store._connect()
+            try:
+                db.execute(
+                    "UPDATE memories SET status='review', updated_at=? WHERE memory_id=?",
+                    (future, review.memory_id),
+                )
+            finally:
+                db.close()
+        review = self.store.get(review.memory_id)
+
+        # The administrative search still allows Review to win the bounded result.
+        self.assertEqual(self.store.search("Shared memory", limit=1), (review,))
+        self.assertEqual(self.store.search_active("Shared memory", limit=1), (active,))
+        context = build_untrusted_memory_context(self.store, "Shared memory", limit=1)
+        self.assertEqual(context.records, (active,))
+
     def test_builder_excludes_sensitive_records_from_custom_provider(self):
         record = self.create(title="Shared memory")
         sensitive = replace(record, memory_id="sensitive-memory-id", sensitivity="sensitive")
