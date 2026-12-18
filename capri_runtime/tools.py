@@ -19,6 +19,14 @@ from types import MappingProxyType
 from uuid import uuid4
 
 from capri_core.validation import contains_surrogate as _contains_surrogate
+from .instruction_override_guard import InstructionOverrideGuard
+from .trust_boundary import (
+    OPERATION_ID_RE,
+    ProvenanceIssuer,
+    ProvenanceSeal,
+    ProvenanceVerifier,
+    TrustLevel,
+)
 
 from .budgets import BudgetExceededError, SQLiteBudgetStore
 from .idempotency import (
@@ -49,6 +57,19 @@ class PermissionDeniedError(ToolBoundaryError):
     """The trusted host context does not grant the required permission."""
 
 
+class InputBlockedError(ToolBoundaryError):
+    """Untrusted tool input was blocked by the instruction-override guard."""
+
+    def __init__(self, error_code: str = "instruction_override_detected") -> None:
+        if error_code not in {
+            "instruction_override_detected",
+            "instruction_override_guard_failed",
+        }:
+            raise ValueError("unsupported input-block reason")
+        self.error_code = error_code
+        super().__init__("tool input was blocked by the instruction-override guard")
+
+
 class AuditError(ToolBoundaryError):
     """Audit persistence failed; execution is blocked or its outcome is uncertain."""
 
@@ -75,7 +96,6 @@ _SCHEMA_KEYS = {
 }
 _TYPES = {"object", "array", "string", "integer", "number", "boolean", "null"}
 _NAME_RE = re.compile(r"^[a-z][a-z0-9_.-]{0,63}$")
-_OPERATION_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
 
 
 def _canonical_json(value: Any, *, max_bytes: int, label: str) -> tuple[str, bytes]:
@@ -314,11 +334,17 @@ class HmacApprovalKeyRing:
 
 @dataclass(frozen=True, slots=True)
 class ExecutionContext:
-    """Trusted host identity; never construct this from model output."""
+    """Trusted host identity and optional cryptographic provenance.
+
+    Construct contexts through a trusted HostAuthorityResolver. A provenance
+    seal binds the principal, permission set, trust level, and operation ID.
+    """
 
     principal_id: str
     permissions: frozenset[str]
     operation_id: str | None = None
+    trust_level: TrustLevel = TrustLevel.USER
+    provenance_seal: ProvenanceSeal | None = None
 
 
 class HostAuthorityError(ToolBoundaryError):
@@ -332,11 +358,21 @@ class HostAuthorityResolver:
         self,
         authenticate: Callable[[Any], str | None],
         permissions_for: Callable[[str], Any],
+        *,
+        provenance_issuer: ProvenanceIssuer | None = None,
     ) -> None:
         if not callable(authenticate) or not callable(permissions_for):
             raise HostAuthorityError("trusted authentication and permission callbacks are required")
+        if provenance_issuer is not None and not isinstance(provenance_issuer, ProvenanceIssuer):
+            raise HostAuthorityError("provenance_issuer must be a trusted ProvenanceIssuer")
         self._authenticate = authenticate
         self._permissions_for = permissions_for
+        self._provenance_issuer = provenance_issuer
+
+    @property
+    def provenance_issuer(self) -> ProvenanceIssuer | None:
+        """Return the immutable issuer selected by the trusted host at startup."""
+        return self._provenance_issuer
 
     def for_operation(
         self, context: ExecutionContext, operation_id: str
@@ -351,12 +387,41 @@ class HostAuthorityResolver:
                 or any(not isinstance(item, str) or not item or len(item) > 128
                        or _contains_surrogate(item) for item in context.permissions)):
             raise HostAuthorityError("trusted execution context is invalid")
-        if not isinstance(operation_id, str) or not _OPERATION_RE.fullmatch(operation_id):
+        if not isinstance(operation_id, str) or not OPERATION_ID_RE.fullmatch(operation_id):
             raise HostAuthorityError("host operation identity is invalid")
         if context.operation_id is not None and context.operation_id != operation_id:
             raise HostAuthorityError("execution context belongs to a different operation")
+        if not isinstance(context.trust_level, TrustLevel):
+            raise HostAuthorityError("execution context trust level is invalid")
+        if context.provenance_seal is not None and not isinstance(context.provenance_seal, ProvenanceSeal):
+            raise HostAuthorityError("execution context provenance seal is invalid")
 
-        return ExecutionContext(context.principal_id, context.permissions, operation_id)
+        if self.provenance_issuer is not None:
+            parent = context.provenance_seal
+            if not isinstance(parent, ProvenanceSeal):
+                raise HostAuthorityError("a signed provenance seal is required")
+            if (
+                parent.principal_id != context.principal_id
+                or tuple(sorted(context.permissions)) != tuple(parent.permissions)
+                or parent.trust_level is not context.trust_level
+                or parent.operation_id != context.operation_id
+            ):
+                raise HostAuthorityError("execution context does not match its provenance seal")
+            try:
+                child = self.provenance_issuer.delegate(
+                    parent, context.permissions, operation_id=operation_id,
+                )
+            except Exception:
+                raise HostAuthorityError("host provenance delegation failed") from None
+            return ExecutionContext(
+                context.principal_id, context.permissions, operation_id,
+                child.trust_level, child,
+            )
+
+        return ExecutionContext(
+            context.principal_id, context.permissions, operation_id,
+            context.trust_level, context.provenance_seal,
+        )
 
     def resolve(
         self, credential: Any, *, operation_id: str | None = None
@@ -368,7 +433,7 @@ class HostAuthorityResolver:
         to that trusted operation identity.
         """
         if operation_id is not None and (
-            not isinstance(operation_id, str) or not _OPERATION_RE.fullmatch(operation_id)
+            not isinstance(operation_id, str) or not OPERATION_ID_RE.fullmatch(operation_id)
         ):
             raise HostAuthorityError("host operation identity is invalid")
         try:
@@ -395,7 +460,19 @@ class HostAuthorityResolver:
                 or len(set(permissions)) != len(permissions)):
             raise HostAuthorityError("host permission resolution returned an invalid grant set")
 
-        context = ExecutionContext(principal_id, frozenset(permissions))
+        permission_set = frozenset(permissions)
+        if self.provenance_issuer is not None:
+            try:
+                seal = self.provenance_issuer.issue(
+                    principal_id, permission_set, TrustLevel.USER,
+                    operation_id=operation_id,
+                )
+            except Exception:
+                raise HostAuthorityError("host provenance issuance failed") from None
+            return ExecutionContext(
+                principal_id, permission_set, operation_id, TrustLevel.USER, seal,
+            )
+        context = ExecutionContext(principal_id, permission_set)
         return self.for_operation(context, operation_id) if operation_id is not None else context
 
 
@@ -606,6 +683,8 @@ class ToolExecutor:
         budget_store: SQLiteBudgetStore | None = None,
         idempotency_store: IdempotencyStore | None = None,
         idempotency_ttl_seconds: int = 86_400,
+        provenance_verifier: ProvenanceVerifier | None = None,
+        input_guard: InstructionOverrideGuard | None = None,
     ) -> None:
         if not isinstance(registry, ToolRegistry) or not callable(getattr(audit_sink, "write", None)):
             raise ToolValidationError("registry and audit sink are required")
@@ -613,6 +692,10 @@ class ToolExecutor:
             raise ToolValidationError("budget_store must be a SQLiteBudgetStore")
         if idempotency_store is not None and not isinstance(idempotency_store, IdempotencyStore):
             raise ToolValidationError("idempotency_store must implement IdempotencyStore")
+        if provenance_verifier is not None and not isinstance(provenance_verifier, ProvenanceVerifier):
+            raise ToolValidationError("provenance_verifier must be a ProvenanceVerifier")
+        if input_guard is not None and not callable(getattr(input_guard, "inspect", None)):
+            raise ToolValidationError("input_guard must expose inspect()")
         if isinstance(idempotency_ttl_seconds, bool) or not isinstance(idempotency_ttl_seconds, int) or idempotency_ttl_seconds < 1:
             raise ToolValidationError("idempotency_ttl_seconds must be a positive integer")
         for name, value in (("max_argument_bytes", max_argument_bytes), ("max_result_bytes", max_result_bytes)):
@@ -626,6 +709,18 @@ class ToolExecutor:
         self.budget_store = budget_store
         self.idempotency_store = idempotency_store
         self.idempotency_ttl_seconds = idempotency_ttl_seconds
+        self._provenance_verifier = provenance_verifier
+        self._input_guard = input_guard
+
+    @property
+    def provenance_verifier(self) -> ProvenanceVerifier | None:
+        """Return the verifier fixed at executor construction."""
+        return self._provenance_verifier
+
+    @property
+    def input_guard(self) -> InstructionOverrideGuard | None:
+        """Return the guard fixed at executor construction."""
+        return self._input_guard
 
     def set_budget_store(self, budget_store: SQLiteBudgetStore) -> None:
         if not isinstance(budget_store, SQLiteBudgetStore):
@@ -731,20 +826,75 @@ class ToolExecutor:
                        for x in context.permissions)):
             raise ToolValidationError("host permissions must be a frozenset of bounded valid strings")
         if context.operation_id is not None and (
-            not isinstance(context.operation_id, str) or not _OPERATION_RE.fullmatch(context.operation_id)
+            not isinstance(context.operation_id, str) or not OPERATION_ID_RE.fullmatch(context.operation_id)
         ):
             raise ToolValidationError("host operation_id must be a bounded trusted identifier")
+        if not isinstance(context.trust_level, TrustLevel):
+            raise ToolValidationError("host trust_level must be a TrustLevel")
+        if context.provenance_seal is not None and not isinstance(context.provenance_seal, ProvenanceSeal):
+            raise ToolValidationError("host provenance_seal must be a ProvenanceSeal")
         if idempotency_key is not None and not isinstance(idempotency_key, str):
             raise ToolValidationError("idempotency_key must be a string when provided")
         spec, handler = self.registry.resolve(name)
-        if spec.permission not in context.permissions:
-            raise PermissionDeniedError("host context lacks the required tool permission")
         encoded, raw = _canonical_json(arguments, max_bytes=self.max_argument_bytes, label="arguments")
         if not isinstance(arguments, dict):
             raise ToolValidationError("tool arguments must be a JSON object")
         _assert_json_object_keys(arguments)
-        _validate_value(json.loads(encoded), spec.schema())
         digest = hashlib.sha256(raw).hexdigest()
+        if spec.permission not in context.permissions:
+            self._audit(
+                context.principal_id, spec.name, digest,
+                "permission_denied", "tool_permission_denied",
+            )
+            raise PermissionDeniedError("host context lacks the required tool permission")
+        _validate_value(json.loads(encoded), spec.schema())
+        if self.provenance_verifier is not None:
+            try:
+                provenance_valid = self.provenance_verifier.verify(
+                    context.provenance_seal, context,
+                )
+            except Exception:
+                provenance_valid = False
+            if not provenance_valid:
+                self._audit(
+                    context.principal_id, spec.name, digest,
+                    "provenance_denied", "invalid_or_replayed_provenance",
+                )
+                raise HostAuthorityError("host provenance could not be verified") from None
+        if self.input_guard is not None:
+            blocked = False
+            guard_failed = False
+            pending = [(arguments, 0)]
+            try:
+                while pending:
+                    value, depth = pending.pop()
+                    if depth > 16:
+                        blocked = True
+                        guard_failed = True
+                        break
+                    if isinstance(value, str):
+                        verdict = self.input_guard.inspect(value)
+                        if getattr(verdict, "clean", False) is not True:
+                            blocked = True
+                            break
+                    elif isinstance(value, dict):
+                        pending.extend((child, depth + 1) for child in value.values())
+                    elif isinstance(value, list):
+                        pending.extend((child, depth + 1) for child in value)
+            except Exception:
+                blocked = True
+                guard_failed = True
+            if blocked:
+                self._audit(
+                    context.principal_id, spec.name, digest,
+                    "input_blocked",
+                    "instruction_override_guard_failed" if guard_failed
+                    else "instruction_override_detected",
+                )
+                raise InputBlockedError(
+                    "instruction_override_guard_failed" if guard_failed
+                    else "instruction_override_detected"
+                ) from None
         # Idempotency must be evaluated before any side effect: budget reservation,
         # resource authorization, and the handler itself. A live completed record
         # replays the original outcome without invoking the handler; a live
@@ -818,3 +968,44 @@ class ToolExecutor:
         self._record_idempotency(context.principal_id, idempotency_key, digest, spec, "succeeded", result_json)
         self._audit(context.principal_id, spec.name, digest, "succeeded")
         return json.loads(result_json)
+
+
+def validate_provenance_configuration(
+    authority: HostAuthorityResolver,
+    executor: ToolExecutor,
+) -> bool:
+    """Enforce the production issuer/verifier lifecycle invariant.
+
+    The trusted resolver must mint expiring seals and the executor must verify
+    them with the matching public key, issuer identity, replay protection, and
+    a bounded maximum age no longer than the issuer's default seal lifetime.
+    """
+    if not isinstance(authority, HostAuthorityResolver) or not isinstance(executor, ToolExecutor):
+        raise HostAuthorityError("trusted authority and tool executor are required")
+    issuer = authority.provenance_issuer
+    verifier = executor.provenance_verifier
+    if not isinstance(issuer, ProvenanceIssuer) or not isinstance(verifier, ProvenanceVerifier):
+        raise HostAuthorityError("provenance issuer and verifier must both be configured")
+    ttl = issuer.default_ttl_seconds
+    if ttl is None:
+        raise HostAuthorityError("provenance issuer must enforce a default seal lifetime")
+    if verifier.expected_issuer_id != issuer.issuer_id or verifier.public_key != issuer.public_key:
+        raise HostAuthorityError("provenance issuer and verifier do not share the same trust root")
+    if not verifier.replay_protection_enabled:
+        raise HostAuthorityError("provenance verifier must enforce replay protection")
+    try:
+        replay_store = verifier.replay_store
+        replay_store_is_durable = getattr(replay_store, "durable", False) is True
+        replay_store_can_consume = callable(getattr(replay_store, "consume", None))
+    except Exception:
+        raise HostAuthorityError(
+            "production provenance verifier must use a durable shared replay store"
+        ) from None
+    if not replay_store_is_durable or not replay_store_can_consume:
+        raise HostAuthorityError(
+            "production provenance verifier must use a durable shared replay store"
+        )
+    max_age = verifier.max_age_seconds
+    if max_age is None or max_age > ttl:
+        raise HostAuthorityError("provenance verifier max age must be set and no longer than issuer TTL")
+    return True
