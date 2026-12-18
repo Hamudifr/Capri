@@ -5,10 +5,17 @@ import sqlite3
 import stat
 import tempfile
 import unittest
+import warnings
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
 from capri_core import learning as learning_module
+from capri_core.learning_review import (
+    DatasetReview,
+    REQUIRED_REVIEW_DIMENSIONS,
+    REVIEW_RUBRIC_VERSION,
+)
 from capri_core.learning import (
     LearningConsent,
     LearningDataError,
@@ -28,6 +35,29 @@ def example(**overrides):
     )
     values.update(overrides)
     return LearningExample(**values)
+
+
+def dataset_review(export_id, artifact_sha256, reviewer_id):
+    return DatasetReview(
+        review_id=f"review-{reviewer_id}",
+        export_id=export_id,
+        artifact_sha256=artifact_sha256,
+        reviewer_id=reviewer_id,
+        rubric_version=REVIEW_RUBRIC_VERSION,
+        reviewed_at="2026-12-07T08:00:00+01:00",
+        decision="approve",
+        dimension_results={dimension: "pass" for dimension in REQUIRED_REVIEW_DIMENSIONS},
+        attestation_ref=f"test://review/{reviewer_id}",
+        evidence_refs=(f"test://review-evidence/{reviewer_id}",),
+    )
+
+
+def task_id_for_split(split, prefix):
+    for index in range(10_000):
+        task_id = f"{prefix}-{index}"
+        if LearningStore._split(task_id) == split:
+            return task_id
+    raise AssertionError(f"could not find a task id for {split}")
 
 
 def _reconcile_learning_exports_worker(database, start_event, result_queue):
@@ -65,6 +95,7 @@ class LearningStoreTests(unittest.TestCase):
                 consent.evidence_ref.startswith("test://consent/")
                 and consent.policy_version == "learning-consent-v1"
             ),
+            reviewer_verifier=lambda review: review.attestation_ref.startswith("test://review/"),
         )
         self.store.record_consent(LearningConsent(
             consent_id="consent-001",
@@ -238,6 +269,186 @@ class LearningStoreTests(unittest.TestCase):
                 "consent-001", "2026-11-05T12:00:00+00:00"
             )
         self.store.record(example(example_id="still-active"))
+
+    def test_training_readiness_rejects_empty_partitions(self):
+        output = self.root / "empty-training.jsonl"
+        result = self.store.export_jsonl(output)
+        readiness = self.store.validate_training_readiness(
+            result["export_id"], output,
+            min_examples_per_split=1, min_task_groups_per_split=1,
+        )
+        self.assertFalse(readiness["ready"])
+        self.assertEqual(readiness["reason"], "insufficient_partition_coverage")
+        self.assertEqual(readiness["split_counts"], {"train": 0, "validation": 0, "test": 0})
+
+    def test_training_readiness_accepts_verified_jsonl_with_all_partitions(self):
+        for split in ("train", "validation", "test"):
+            task_id = task_id_for_split(split, f"readiness-{split}")
+            self.store.record(example(
+                example_id=f"readiness-{split}", task_id=task_id,
+                prompt=f"Prompt for {split}", completion=f"Verified completion for {split}",
+            ))
+        output = self.root / "ready-training.jsonl"
+        result = self.store.export_jsonl(output)
+        readiness = self.store.validate_training_readiness(
+            result["export_id"], output,
+            min_examples_per_split=1, min_task_groups_per_split=1,
+        )
+        self.assertTrue(readiness["ready"], readiness)
+        self.assertEqual(readiness["split_counts"], {"train": 1, "validation": 1, "test": 1})
+        self.assertEqual(readiness["task_counts"], {"train": 1, "validation": 1, "test": 1})
+        self.assertEqual(readiness["dataset_schema"], learning_module.SFT_DATASET_SCHEMA)
+        self.assertEqual(readiness["split_algorithm"], learning_module.SPLIT_ALGORITHM)
+
+    def test_training_readiness_accepts_verified_zip_bundle(self):
+        for split in ("train", "validation", "test"):
+            task_id = task_id_for_split(split, f"bundle-readiness-{split}")
+            self.store.record(example(
+                example_id=f"bundle-readiness-{split}", task_id=task_id,
+                prompt=f"Bundle prompt for {split}", completion=f"Bundle completion for {split}",
+            ))
+        output = self.root / "ready-training.zip"
+        result = self.store.export_bundle(output)
+        readiness = self.store.validate_training_readiness(
+            result["export_id"], output,
+            min_examples_per_split=1, min_task_groups_per_split=1,
+        )
+        self.assertTrue(readiness["ready"], readiness)
+        self.assertEqual(readiness["row_count"], 3)
+
+    def test_training_readiness_rejects_split_not_matching_task_hash(self):
+        task_id = task_id_for_split("train", "tampered-split")
+        self.store.record(example(task_id=task_id))
+        output = self.root / "tampered-split.jsonl"
+        result = self.store.export_jsonl(output)
+        rows = [json.loads(line) for line in output.read_text().splitlines()]
+        self.assertEqual(len(rows), 1)
+        rows[0]["split"] = "validation"
+        output.write_text(json.dumps(rows[0]) + "\n", encoding="utf-8")
+        artifact_hash = __import__("hashlib").sha256(output.read_bytes()).hexdigest()
+        status = self.store.get_export_status(result["export_id"])
+        manifest = json.loads(status["manifest_json"])
+        manifest["artifact_sha256"] = artifact_hash
+        manifest["split_counts"] = {"train": 0, "validation": 1, "test": 0}
+        with self.store._connection() as connection:
+            connection.execute(
+                "UPDATE learning_exports SET bundle_sha256=?, manifest_json=? WHERE export_id=?",
+                (artifact_hash, json.dumps(manifest), result["export_id"]),
+            )
+        self.assertTrue(self.store.verify_export(result["export_id"], output)["valid"])
+        readiness = self.store.validate_training_readiness(
+            result["export_id"], output,
+            min_examples_per_split=1, min_task_groups_per_split=1,
+        )
+        self.assertFalse(readiness["ready"])
+        self.assertEqual(readiness["reason"], "task_split_mismatch")
+
+    def test_training_readiness_rejects_unknown_row_schema_even_with_recomputed_hash(self):
+        task_id = task_id_for_split("train", "tampered-row-schema")
+        self.store.record(example(task_id=task_id))
+        output = self.root / "tampered-row-schema.jsonl"
+        result = self.store.export_jsonl(output)
+        rows = [json.loads(line) for line in output.read_text().splitlines()]
+        rows[0]["schema_version"] = 99
+        output.write_text(json.dumps(rows[0]) + "\n", encoding="utf-8")
+        artifact_hash = __import__("hashlib").sha256(output.read_bytes()).hexdigest()
+        status = self.store.get_export_status(result["export_id"])
+        manifest = json.loads(status["manifest_json"])
+        manifest["artifact_sha256"] = artifact_hash
+        with self.store._connection() as connection:
+            connection.execute(
+                "UPDATE learning_exports SET bundle_sha256=?, manifest_json=? WHERE export_id=?",
+                (artifact_hash, json.dumps(manifest), result["export_id"]),
+            )
+        self.assertTrue(self.store.verify_export(result["export_id"], output)["valid"])
+        readiness = self.store.validate_training_readiness(
+            result["export_id"], output,
+            min_examples_per_split=1, min_task_groups_per_split=1,
+        )
+        self.assertFalse(readiness["ready"])
+        self.assertEqual(readiness["reason"], "unsupported_row_schema")
+
+    def test_zip_export_rejects_duplicate_dataset_and_manifest_members(self):
+        for duplicate_name in ("dataset.jsonl", "manifest.json"):
+            with self.subTest(duplicate_name=duplicate_name):
+                output = self.root / f"duplicate-{duplicate_name.replace('.', '-')}.zip"
+                result = self.store.export_bundle(output)
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore", UserWarning)
+                    with zipfile.ZipFile(output, "a") as archive:
+                        archive.writestr(duplicate_name, b"duplicate member")
+
+                artifact_hash = __import__("hashlib").sha256(output.read_bytes()).hexdigest()
+                with self.store._connection() as connection:
+                    connection.execute(
+                        "UPDATE learning_exports SET bundle_sha256=? WHERE export_id=?",
+                        (artifact_hash, result["export_id"]),
+                    )
+
+                verification = self.store.verify_export(result["export_id"], output)
+                self.assertFalse(verification["valid"])
+                self.assertEqual(verification["reason"], "unexpected_bundle_members")
+
+                with patch.object(
+                    self.store,
+                    "verify_export",
+                    side_effect=[
+                        {"valid": True, "status": "active", "artifact_sha256": artifact_hash},
+                        {"valid": True, "status": "active", "artifact_sha256": artifact_hash},
+                    ],
+                ):
+                    readiness = self.store.validate_training_readiness(
+                        result["export_id"], output,
+                        min_examples_per_split=1, min_task_groups_per_split=1,
+                    )
+                self.assertFalse(readiness["ready"])
+                self.assertEqual(readiness["reason"], "unexpected_bundle_members")
+
+    def test_training_readiness_rejects_revoked_export(self):
+        self.store.record(example())
+        output = self.root / "revoked-training.jsonl"
+        result = self.store.export_jsonl(output)
+        self.store.revoke_consent("consent-001", "2026-11-07T12:00:00+00:00")
+        readiness = self.store.validate_training_readiness(
+            result["export_id"], output,
+            min_examples_per_split=1, min_task_groups_per_split=1,
+        )
+        self.assertFalse(readiness["ready"])
+        self.assertEqual(readiness["reason"], "invalidated")
+
+    def test_training_readiness_rejects_legacy_manifest_without_split_contract(self):
+        self.store.record(example())
+        output = self.root / "legacy-training.jsonl"
+        result = self.store.export_jsonl(output)
+        with self.store._connection() as connection:
+            row = connection.execute(
+                "SELECT manifest_json FROM learning_exports WHERE export_id=?",
+                (result["export_id"],),
+            ).fetchone()
+            manifest = json.loads(row["manifest_json"])
+            manifest.pop("split_algorithm")
+            connection.execute(
+                "UPDATE learning_exports SET manifest_json=? WHERE export_id=?",
+                (json.dumps(manifest), result["export_id"]),
+            )
+        self.assertTrue(self.store.verify_export(result["export_id"], output)["valid"])
+        readiness = self.store.validate_training_readiness(
+            result["export_id"], output,
+            min_examples_per_split=1, min_task_groups_per_split=1,
+        )
+        self.assertFalse(readiness["ready"])
+        self.assertEqual(readiness["reason"], "unsupported_split_algorithm")
+
+    def test_training_readiness_validates_thresholds(self):
+        output = self.root / "threshold-training.jsonl"
+        result = self.store.export_jsonl(output)
+        for value in (0, -1, True, 1.5, "1", 10**100):
+            with self.subTest(value=value):
+                with self.assertRaises(LearningDataError):
+                    self.store.validate_training_readiness(
+                        result["export_id"], output,
+                        min_examples_per_split=value,
+                    )
 
     def test_export_includes_consent_provenance(self):
         self.store.record(example())
@@ -911,12 +1122,68 @@ class LearningStoreTests(unittest.TestCase):
             },
         )
 
-    def test_backup_round_trip_preserves_all_four_tables_and_export_dependencies(self):
+    def test_dataset_reviews_persist_and_reauthenticate(self):
+        output = self.root / "reviewed-export.jsonl"
+        result = self.store.export_jsonl(output)
+        verification = self.store.verify_export(result["export_id"], output)
+        reviews = [
+            dataset_review(result["export_id"], verification["artifact_sha256"], "reviewer-a"),
+            dataset_review(result["export_id"], verification["artifact_sha256"], "reviewer-b"),
+        ]
+        recorded = self.store.record_dataset_reviews(result["export_id"], output, reviews)
+        status = self.store.get_dataset_review_status(result["export_id"], output)
+        self.assertTrue(recorded["approved"])
+        self.assertTrue(status["approved"])
+        self.assertEqual(recorded["review_digest"], status["review_digest"])
+
+    def test_dataset_reviews_require_a_trusted_verifier(self):
+        unverified_store = LearningStore(self.root / "unverified.sqlite3")
+        with self.assertRaises(LearningDataError):
+            unverified_store.record_dataset_reviews("not-an-export", self.root / "missing.jsonl", [])
+
+    def test_dataset_reviews_become_unusable_after_consent_revocation(self):
+        self.store.record(example())
+        output = self.root / "reviewed-revocable.jsonl"
+        result = self.store.export_jsonl(output, minimum_quality=0.0)
+        verification = self.store.verify_export(result["export_id"], output)
+        reviews = [
+            dataset_review(result["export_id"], verification["artifact_sha256"], "reviewer-a"),
+            dataset_review(result["export_id"], verification["artifact_sha256"], "reviewer-b"),
+        ]
+        self.store.record_dataset_reviews(result["export_id"], output, reviews)
+        self.assertTrue(self.store.get_dataset_review_status(result["export_id"], output)["approved"])
+        self.store.revoke_consent("consent-001", "2026-12-07T09:00:00+00:00")
+        status = self.store.get_dataset_review_status(result["export_id"], output)
+        self.assertFalse(status["approved"])
+        self.assertEqual(status["reason"], "invalidated")
+
+    def test_dataset_reviews_are_unique_per_reviewer_and_artifact(self):
+        output = self.root / "review-unique.jsonl"
+        result = self.store.export_jsonl(output)
+        verification = self.store.verify_export(result["export_id"], output)
+        reviews = [
+            dataset_review(result["export_id"], verification["artifact_sha256"], "reviewer-a"),
+            dataset_review(result["export_id"], verification["artifact_sha256"], "reviewer-b"),
+        ]
+        self.store.record_dataset_reviews(result["export_id"], output, reviews)
+        with self.assertRaises(LearningDataError):
+            self.store.record_dataset_reviews(result["export_id"], output, reviews)
+
+    def test_backup_round_trip_preserves_all_five_tables_and_export_dependencies(self):
         self.store.record(example())
         jsonl_path = self.root / "backup-source.jsonl"
         jsonl_result = self.store.export_jsonl(jsonl_path, minimum_quality=0.0)
         bundle_path = self.root / "backup-source.zip"
         bundle_result = self.store.export_bundle(bundle_path, minimum_quality=0.0)
+        jsonl_verification = self.store.verify_export(jsonl_result["export_id"], jsonl_path)
+        self.store.record_dataset_reviews(
+            jsonl_result["export_id"],
+            jsonl_path,
+            [
+                dataset_review(jsonl_result["export_id"], jsonl_verification["artifact_sha256"], "reviewer-a"),
+                dataset_review(jsonl_result["export_id"], jsonl_verification["artifact_sha256"], "reviewer-b"),
+            ],
+        )
         backup_path = self.root / "learning-backup.sqlite3"
 
         self.assertEqual(self.store.integrity_check(), "ok")
@@ -925,8 +1192,14 @@ class LearningStoreTests(unittest.TestCase):
         )
         self.assertEqual(stat.S_IMODE(backup_path.stat().st_mode), 0o600)
 
-        restored = LearningStore(backup_path)
+        restored = LearningStore(
+            backup_path,
+            reviewer_verifier=lambda review: review.attestation_ref.startswith("test://review/"),
+        )
         self.assertEqual(restored.integrity_check(), "ok")
+        self.assertTrue(
+            restored.get_dataset_review_status(jsonl_result["export_id"], jsonl_path)["approved"]
+        )
         self.assertEqual(restored.counts(), {"verified_success": 1})
         self.assertTrue(restored.verify_export(jsonl_result["export_id"], jsonl_path)["valid"])
         self.assertTrue(restored.verify_export(bundle_result["export_id"], bundle_path)["valid"])
@@ -938,6 +1211,7 @@ class LearningStoreTests(unittest.TestCase):
                 for table in (
                     "learning_examples", "learning_consents",
                     "learning_exports", "learning_export_consents",
+                    "learning_dataset_reviews",
                 )
             }
         finally:
@@ -949,6 +1223,7 @@ class LearningStoreTests(unittest.TestCase):
                 "learning_consents": 1,
                 "learning_exports": 2,
                 "learning_export_consents": 2,
+                "learning_dataset_reviews": 2,
             },
         )
 
