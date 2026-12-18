@@ -37,7 +37,12 @@ class MemoryConflictError(MemoryErrorBase):
     """A memory correction no longer targets the active supersession head."""
 
 class MemoryProvider(Protocol):
-    """Provider adapter contract; implementations own credentials and transport."""
+    """Provider adapter contract; implementations own credentials and transport.
+
+    Optional capability: search_active() returns only active records before
+    ranking and pagination. Context construction uses it when present, while
+    search() remains available for administrative Review-record retrieval.
+    """
     def create(self, **fields: object) -> "MemoryRecord": ...
     def get(self, memory_id: str) -> "MemoryRecord": ...
     def search(self, query: str, *, limit: int = 20, offset: int = 0, scope: str | None = None, updated_after: datetime | None = None) -> tuple["MemoryRecord", ...]: ...
@@ -356,10 +361,9 @@ def build_untrusted_memory_context(
 ) -> UntrustedMemoryContext:
     """Retrieve bounded eligible records for separate model-adapter delivery.
 
-    Only exact MemoryRecord values returned in the provider's tuple result are
-    considered. Inactive or sensitive records are excluded; expired records are
-    excluded after strict timestamp validation. Remaining records are validated
-    by UntrustedMemoryContext before being returned.
+    Providers may expose search_active() to filter status before ranking and
+    top-k pagination. Legacy providers retain the search() fallback; local
+    context validation remains a defense-in-depth check in either case.
     """
     if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 20:
         raise MemoryValidationError("memory context limit must be between 1 and 20")
@@ -370,9 +374,10 @@ def build_untrusted_memory_context(
     cutoff = _iso(updated_after) if updated_after is not None and type(updated_after) is datetime else None
     if updated_after is not None and cutoff is None:
         raise MemoryValidationError("updated_after must be a plain timezone-aware datetime or None")
-    search = getattr(provider, "search", None)
+    search_active = getattr(provider, "search_active", None)
+    search = search_active if callable(search_active) else getattr(provider, "search", None)
     if not callable(search):
-        raise MemoryValidationError("memory provider must implement search()")
+        raise MemoryValidationError("memory provider must implement search() or search_active()")
     filters: dict[str, object] = {}
     if scope is not None:
         filters["scope"] = scope
@@ -657,6 +662,37 @@ class SQLiteMemoryStore:
         scope: str | None = None,
         updated_after: datetime | None = None,
     ) -> tuple[MemoryRecord, ...]:
+        """Search active and review records for administrative/reconciliation use."""
+        return self._search(
+            query, limit=limit, offset=offset, scope=scope,
+            updated_after=updated_after, active_only=False,
+        )
+
+    def search_active(
+        self,
+        query: str,
+        *,
+        limit: int = 20,
+        offset: int = 0,
+        scope: str | None = None,
+        updated_after: datetime | None = None,
+    ) -> tuple[MemoryRecord, ...]:
+        """Search active records only, filtering eligibility before ranking and limit."""
+        return self._search(
+            query, limit=limit, offset=offset, scope=scope,
+            updated_after=updated_after, active_only=True,
+        )
+
+    def _search(
+        self,
+        query: str,
+        *,
+        limit: int,
+        offset: int,
+        scope: str | None,
+        updated_after: datetime | None,
+        active_only: bool,
+    ) -> tuple[MemoryRecord, ...]:
         _validate_text(query, "query", _MAX_QUERY)
         if scope is not None:
             if type(scope) is not str:
@@ -673,12 +709,13 @@ class SQLiteMemoryStore:
         if not terms:
             raise MemoryValidationError("query must contain at least one search term")
         now = _iso(_now())
+        status_clause = "status = 'active'" if active_only else "status IN ('active','review')"
         with self._lock:
             db = self._connect()
             try:
                 rows = db.execute(
-                    """SELECT * FROM memories
-                       WHERE status IN ('active','review')
+                    f"""SELECT * FROM memories
+                       WHERE {status_clause}
                          AND (expires_at IS NULL OR expires_at > ?)
                          AND (? IS NULL OR scope = ?)""",
                     (now, scope, scope),

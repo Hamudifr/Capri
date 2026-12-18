@@ -402,6 +402,37 @@ class NotionMemoryAdapter:
         scope: str | None = None,
         updated_after: datetime | None = None,
     ) -> tuple[MemoryRecord, ...]:
+        """Search active and review records for administrative/reconciliation use."""
+        return self._search(
+            query, limit=limit, offset=offset, scope=scope,
+            updated_after=updated_after, active_only=False,
+        )
+
+    def search_active(
+        self,
+        query: str,
+        *,
+        limit: int = 20,
+        offset: int = 0,
+        scope: str | None = None,
+        updated_after: datetime | None = None,
+    ) -> tuple[MemoryRecord, ...]:
+        """Search active records only, filtering eligibility before ranking and limit."""
+        return self._search(
+            query, limit=limit, offset=offset, scope=scope,
+            updated_after=updated_after, active_only=True,
+        )
+
+    def _search(
+        self,
+        query: str,
+        *,
+        limit: int,
+        offset: int,
+        scope: str | None,
+        updated_after: datetime | None,
+        active_only: bool,
+    ) -> tuple[MemoryRecord, ...]:
         _validate_transport_text(query, "query", 500)
         if scope is not None:
             _validate_transport_text(scope, "scope", 100)
@@ -415,9 +446,10 @@ class NotionMemoryAdapter:
         terms = tuple(dict.fromkeys(part.casefold() for part in query.split() if part))
         if not terms:
             raise MemoryValidationError("query must contain at least one search term")
+        allowed_statuses = {"active"} if active_only else {"active", "review"}
         eligible = []
         for record in self._list_all():
-            if record.status not in {"active", "review"}:
+            if record.status not in allowed_statuses:
                 continue
             if scope is not None and record.scope != scope:
                 continue
