@@ -33,3 +33,7 @@ Task-step quotas do not forcibly preempt a synchronous handler that is already r
 ## Deployment requirement
 
 The host must be composed with a persistent private budget database to enable enforcement. If `budget_store` is omitted, legacy unbudgeted composition remains available for compatibility. Production host composition should always provide the shared store and review per-principal policies. No paid provider or external billing API is required.
+
+## Optional token dimensions
+
+`BudgetPolicy` accepts optional `max_input_tokens`, `max_output_tokens`, and `max_total_tokens` per principal window. `None` (the default) leaves that dimension unbounded, preserving prior behavior; reservations still record token usage. When set, token reservations fail closed before execution like every other dimension. Use `capri_runtime.token_estimate` for conservative pre-execution estimates; actuals come from provider usage telemetry.
