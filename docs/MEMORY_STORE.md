@@ -24,6 +24,20 @@ SQLite corrections run under `BEGIN IMMEDIATE`, require the predecessor to be Ac
 
 `domain_events(memory_id=None)` projects local memory events into the shared CloudEvents 1.0 envelope. The projection contains identifiers, event types, status, source references, and supersession IDs only. It is read-only and does not create a global event database.
 
+## Multi-provider retrieval
+
+`CompositeMemorySearchProvider` provides a read-only search union over existing providers such as `SQLiteMemoryStore` and `NotionMemoryAdapter`. It requests bounded top-k candidates from each source, merges them, and applies the same deterministic field-weighted scorer used by the built-in providers.
+
+- Duplicate `memory_id` values represent revisions of the same record: the newest `updated_at` wins, including non-active revisions that must prevent an older active copy from resurfacing. An active successor also suppresses a retrieved predecessor through `supersedes_id`.
+- If two providers return different payloads for the same ID and timestamp, or multiple active successors for one predecessor, retrieval raises `MemoryConflictError` rather than silently selecting one.
+- Distinct IDs are preserved even when their titles or source URLs match. Similarity alone is not proof that two records are duplicates.
+- Scope and `updated_after` filters are forwarded and checked again at the composition boundary.
+- The provider is read-only. Corrections, archives, deletion and synchronization remain explicit operations on the owning provider.
+
+`MemoryBridge` binds provider-selection callbacks to `CapriHostRuntime`. Its `host_kwargs()` method returns the configured `memory_context_resolver` and/or `knowledge_context_resolver` callbacks. Each callback receives the authenticated principal ID, owned session ID and current user text; the host invokes them only after authentication and session ownership checks. Providers returned by these trusted callbacks must already enforce the principal's access boundary.
+
+The bridge does not create a background process, synchronize Notion automatically, crawl GitHub, or make model API calls. GitHub knowledge becomes retrievable when it is stored as a sourced memory record or represented in the existing Neurons/Synapses graph with its canonical repository URL. This preserves one canonical record and links evidence instead of copying whole repositories into memory.
+
 ## Trust and privacy rules
 
 - Every record is marked `sensitivity='non_sensitive'`, and the SQLite schema constrains that field to the same value. This is a caller-declared classification, not an automatic content classifier: callers must screen text before storing it; the store cannot reliably infer whether arbitrary content contains sensitive information. There is no secret-storage mode.
