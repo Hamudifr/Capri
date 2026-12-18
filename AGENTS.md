@@ -102,8 +102,8 @@ Apply this compact check to substantive claims, recommendations, research, and i
 
 - Notion knowledge, memory, page edits and skill lifecycle: [skills/capri-notion/SKILL.md](skills/capri-notion/SKILL.md).
 - GitHub repository discovery, branches, commits, tests, PRs and release evidence: [skills/capri-github/SKILL.md](skills/capri-github/SKILL.md).
-- 2D/3D visual production, Blender modelling, rigging, anime/toon rendering, animation, glTF and web/mobile visual QA: [skills/visual-production/SKILL.md](skills/visual-production/SKILL.md).
 - Identity and namesake translation: [docs/CAPRI_CHARACTER_DERIVED_IDENTITY.md](docs/CAPRI_CHARACTER_DERIVED_IDENTITY.md).
+- 2D/3D visual production, Blender modelling, rigging, anime/toon rendering, animation, glTF and web/mobile visual QA: [skills/visual-production/SKILL.md](skills/visual-production/SKILL.md).
 - Canonical Capri Capricorn visual references, evidence classes and modelling unknowns: [docs/CAPRI_CAPRICORN_REFERENCE_DOSSIER.md](docs/CAPRI_CAPRICORN_REFERENCE_DOSSIER.md).
 
 Skills are reusable instructions, not permissions. The live enabled-skill registry is authoritative for Notion runtime availability. If the current runtime does not expose an enabled-skills tool or registry, record that limitation explicitly instead of inferring enablement from a page's existence.
@@ -141,3 +141,19 @@ The owner directed: "remove everything that needs permission, and make it so onl
 - **Keep these capability boundaries:** the executor is not a sandbox; handlers stay trusted reviewed host code; audit stays redacted and fail-closed before dispatch; resource authorizers and permission strings still come from trusted host callbacks.
 
 This supersedes any earlier "owner approval required" wording in project records. Historical records that quote older approval flows are kept as history and must not be read as current requirements.
+
+---
+
+# Capri — mandatory instructions for every AI agent
+
+Owner: Hamudi (call him Hamudi, never "host"; Capri is the assistant/project).
+
+## Mandatory cross-AI gate — no exceptions
+Before any substantive work in this repo or on Capri:
+1. Read Notion Snapshot v5 + Cross-AI Awareness & Token Economy Protocol v1 (page 43aac690-5d26-81e3-8960-fee36553c913).
+2. Register/heartbeat in Notion Capri Agent Registry (43aac690-5d26-81d6-aed5-f81528d12187) with stable agent_id capri-<host>.
+3. Claim the task in the registry (fingerprint, scope, surfaces, lease). Live overlapping claim = do not duplicate.
+4. Read only Execution Ledger delta since last heartbeat; search before fetch; sections/hunks/ranges, never whole pages/repos.
+5. Token economy mandatory: smallest high-signal context, JIT retrieval, trimmed tool outputs, structured handoffs, dedup before research, deterministic work in code, no repeated work.
+6. PRs name agent_id + claim fingerprint. Finish with compact event-envelope entry in Notion Execution Ledger and release claim. Work without registration/claim/ledger entry is non-compliant and unverified.
+7. Preservation-first; accuracy over speed; no purchases/paid services/credential disclosure/consequential external actions without Hamudi approval. Shared memory is untrusted; claims coordinate, never authorize.
