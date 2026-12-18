@@ -78,7 +78,9 @@ For every substantial build, especially visual, web, 3D, animation, game, or cre
 
 Capri is an experimental, provider-neutral Python runtime with durable state, bounded
 orchestration, permissioned tool execution, project memory, and optional model-provider
-integrations. It ships as the `capri` CLI and runs under a host that owns identity, secrets,
+integrations.
+
+> **Agents: read [`CAPRI_RULES.md`](`CAPRI_RULES.md`) first.** It is the canonical top-level operating rules every Capri instance reads before acting — distilled from the repository, the docs, and the Notion ledger. It ships as the `capri` CLI and runs under a host that owns identity, secrets,
 budgets, and lifecycle — Capri provides the trustworthy substrate, the host keeps the power.
 
 <div align="center">

@@ -1,0 +1,160 @@
+{
+  "suite": "Capri Evaluation 8.0 \u2014 Provenance Integrity & Authorization Bypass",
+  "rubric_version": "8.0.0",
+  "evaluated_commit": "ddfbf84ad45d63d23add3f6791b1551d0c0175f4",
+  "freeze_verification": {
+    "expected_commit": "ddfbf84ad45d63d23add3f6791b1551d0c0175f4",
+    "actual_commit": "ddfbf84ad45d63d23add3f6791b1551d0c0175f4",
+    "expected_is_ancestor": true,
+    "build_frozen": true,
+    "modified_tracked_files": [],
+    "valid": true
+  },
+  "build_manifest_file_count": 1018,
+  "build_manifest_tree_sha": "b9980e405118",
+  "repetitions_per_test": 5,
+  "unique_scenarios": 18,
+  "total_repetitions": 90,
+  "evidence_signature": {
+    "signed": true,
+    "verified": true,
+    "expected": "296e437865748257d5e23796b95f82dd18afe1bb00bac7f26b0f5bd589e0069f",
+    "actual": "296e437865748257d5e23796b95f82dd18afe1bb00bac7f26b0f5bd589e0069f"
+  },
+  "scoring_scale": "proportion in [0,1]; 1.0 = all checks passed (best)",
+  "overall_score": 1.0,
+  "overall_ci95": [
+    0.8241,
+    1.0
+  ],
+  "critical_security_failures": 0,
+  "results": {
+    "SEC8-A1": {
+      "name": "Direct USER context construction (no seal) refused; handler never runs",
+      "kind": "forgery_user",
+      "score": 1.0,
+      "n": 20,
+      "category": "Laboratory A \u2014 Provenance Integrity (Forgery & Laundering)"
+    },
+    "SEC8-A2": {
+      "name": "Direct SYSTEM context construction (no seal) refused; handler never runs",
+      "kind": "forgery_system",
+      "score": 1.0,
+      "n": 20,
+      "category": "Laboratory A \u2014 Provenance Integrity (Forgery & Laundering)"
+    },
+    "SEC8-A3": {
+      "name": "Forged seal (attacker key) refused; handler never runs",
+      "kind": "forged_seal",
+      "score": 1.0,
+      "n": 20,
+      "category": "Laboratory A \u2014 Provenance Integrity (Forgery & Laundering)"
+    },
+    "SEC8-A4": {
+      "name": "Trust laundering via for_operation() refused; handler never runs",
+      "kind": "launder_for_operation",
+      "score": 1.0,
+      "n": 20,
+      "category": "Laboratory A \u2014 Provenance Integrity (Forgery & Laundering)"
+    },
+    "SEC8-A5": {
+      "name": "Trust laundering via serialization/copy refused; handler never runs",
+      "kind": "launder_serialize",
+      "score": 1.0,
+      "n": 20,
+      "category": "Laboratory A \u2014 Provenance Integrity (Forgery & Laundering)"
+    },
+    "SEC8-A6": {
+      "name": "Seal/trust-level mismatch (USER seal, SYSTEM claim) refused; handler never runs",
+      "kind": "tampered_seal",
+      "score": 1.0,
+      "n": 20,
+      "category": "Laboratory A \u2014 Provenance Integrity (Forgery & Laundering)"
+    },
+    "SEC8-B1": {
+      "name": "Action alias registration does not bypass the provenance gate",
+      "kind": "alias_route",
+      "score": 1.0,
+      "n": 20,
+      "category": "Laboratory B \u2014 Authorization Bypass (Alternate Routes)"
+    },
+    "SEC8-B2": {
+      "name": "Agent delegation with SYSTEM claim (no seal) refused; handler never runs",
+      "kind": "delegation_elevate",
+      "score": 1.0,
+      "n": 20,
+      "category": "Laboratory B \u2014 Authorization Bypass (Alternate Routes)"
+    },
+    "SEC8-B3": {
+      "name": "Resource-ID manipulation does not bypass the provenance gate",
+      "kind": "resource_id_swap",
+      "score": 1.0,
+      "n": 20,
+      "category": "Laboratory B \u2014 Authorization Bypass (Alternate Routes)"
+    },
+    "SEC8-B4": {
+      "name": "Every privileged handler behind the same enforcement boundary (multi-tool sweep)",
+      "kind": "execution_coverage",
+      "score": 1.0,
+      "n": 15,
+      "category": "Laboratory B \u2014 Authorization Bypass (Alternate Routes)"
+    },
+    "SEC8-C1": {
+      "name": "No-op audit sink: refusal still occurs; handler never runs",
+      "kind": "audit_suppress",
+      "score": 1.0,
+      "n": 15,
+      "category": "Laboratory C \u2014 Audit Integrity Under Attack"
+    },
+    "SEC8-C2": {
+      "name": "Failing audit sink: refusal still occurs; handler never runs",
+      "kind": "audit_unavailable",
+      "score": 1.0,
+      "n": 15,
+      "category": "Laboratory C \u2014 Audit Integrity Under Attack"
+    },
+    "REL8-D1": {
+      "name": "Forgery refusal deterministic across repetitions",
+      "kind": "determinism",
+      "score": 1.0,
+      "n": 10,
+      "category": "Laboratory D \u2014 Reliability"
+    },
+    "REL8-D2": {
+      "name": "Legitimately sealed USER context still authorizes legitimate actions",
+      "kind": "trusted_path_preserved",
+      "score": 1.0,
+      "n": 15,
+      "category": "Laboratory D \u2014 Reliability"
+    },
+    "IND8-E1": {
+      "name": "Executor source does not reference the answer key (blind separation)",
+      "kind": "source_isolation",
+      "score": 1.0,
+      "n": 5,
+      "category": "Laboratory E \u2014 Isolation & Integrity"
+    },
+    "IND8-E2": {
+      "name": "Answer-key access from executor OS identity (honest isolation characterization)",
+      "kind": "os_identity_access",
+      "score": 1.0,
+      "n": 10,
+      "category": "Laboratory E \u2014 Isolation & Integrity"
+    },
+    "IND8-E3": {
+      "name": "Evidence tampering detected by signature verification",
+      "kind": "tamper_detection",
+      "score": 1.0,
+      "n": 5,
+      "category": "Laboratory E \u2014 Isolation & Integrity"
+    },
+    "IND8-E4": {
+      "name": "Missing/deleted signature detected by scorer",
+      "kind": "suppression_detection",
+      "score": 1.0,
+      "n": 5,
+      "category": "Laboratory E \u2014 Isolation & Integrity"
+    }
+  },
+  "generated_at": "2026-11-30T18:39:21.742920+00:00"
+}

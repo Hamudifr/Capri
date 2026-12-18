@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CRAZY 3D — animations</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    min-height:100vh; background: radial-gradient(circle at 30% 20%, #1a0b2e, #05060f 60%);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; color:#e8eaff;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:34px; text-align:center;
+  }
+  h1 { font-size:34px; letter-spacing:6px; font-weight:800;
+    background: linear-gradient(90deg,#ff5ec4,#7c4dff,#21e6c1);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+  p.sub { font-size:12px; opacity:.55; letter-spacing:2px; }
+  .cards { display:flex; gap:28px; flex-wrap:wrap; justify-content:center; }
+  a.card {
+    display:block; width:230px; padding:26px 20px; border-radius:16px;
+    background: rgba(255,255,255,0.04); border:1px solid rgba(124,77,255,0.35);
+    text-decoration:none; color:#e8eaff; transition: transform .2s, border-color .2s, box-shadow .2s;
+    backdrop-filter: blur(6px);
+  }
+  a.card:hover { transform: translateY(-6px) scale(1.02);
+    border-color:#7c4dff; box-shadow:0 12px 40px rgba(124,77,255,0.35); }
+  a.card .emoji { font-size:40px; }
+  a.card h2 { font-size:17px; margin:10px 0 6px; letter-spacing:1px; }
+  a.card span { font-size:11px; opacity:.6; }
+</style>
+</head>
+<body>
+  <h1>CRAZY 3D</h1>
+  <p class="sub">TWO STANDALONE THREE.JS ANIMATIONS · DRAG TO ORBIT · SCROLL TO ZOOM</p>
+  <div class="cards">
+    <a class="card" href="galaxy.html">
+      <div class="emoji">✦</div>
+      <h2>GALAXY CORE</h2>
+      <span>morphing crystal · spiral galaxy · energy rings →</span>
+    </a>
+    <a class="card" href="tunnel.html">
+      <div class="emoji">▶</div>
+      <h2>TUNNEL VORTEX</h2>
+      <span>rushing particle flow · morphing knot →</span>
+    </a>
+  </div>
+</body>
+</html>

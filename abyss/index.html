@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ABYSS — Light Through the Deep</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  #scene { display: block; width: 100vw; height: 100vh; }
+  #title {
+    position: fixed; top: 22px; left: 26px; z-index: 10;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    color: #fff; pointer-events: none; user-select: none;
+    text-shadow: 0 0 22px rgba(80,180,210,.8);
+  }
+  #title .a { font-size: 30px; font-weight: 800; letter-spacing: 8px;
+    background: linear-gradient(90deg,#7fe9ff,#39a0ff,#b06bff);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; }
+  #title .b { font-size: 11px; opacity: .55; margin-top: 4px; letter-spacing: 3px; }
+  #panel {
+    position: fixed; bottom: 18px; left: 26px; z-index: 10;
+    font-family: ui-monospace, monospace; font-size: 11px; color: #5a7a90;
+    line-height: 1.8; user-select: none;
+  }
+  #panel b { color: #8fc4e8; font-weight: 600; }
+  #fps { position: fixed; bottom: 18px; right: 22px; z-index: 10;
+    font-family: ui-monospace, monospace; font-size: 11px; color: #345; user-select: none; }
+  #err {
+    position: fixed; inset: 0; z-index: 99; display: none;
+    align-items: center; justify-content: center; text-align: center;
+    background: #04070a; color: #ff8a8a; font-family: ui-monospace, monospace;
+    padding: 40px; font-size: 14px; line-height: 1.6; white-space: pre-wrap;
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title"><div class="a">ABYSS</div><div class="b">LIGHT THROUGH THE DEEP · GOD-RAYS · CAUSTICS · MARINE SNOW</div></div>
+<div id="panel">
+  <b>drag</b> orbit · <b>scroll</b> zoom · <b>click</b> stir the current
+</div>
+<div id="fps">-- fps</div>
+<div id="err"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from './vendor/three.module.js';
+import { EffectComposer } from './vendor/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from './vendor/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from './vendor/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from './vendor/examples/jsm/postprocessing/OutputPass.js';
+
+// ===========================================================================
+// Renderer / scene / camera
+// ===========================================================================
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x021018, 1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+
+// Safety net: never a silent black screen.
+function showErr(msg) {
+  const el = document.getElementById('err');
+  if (el) { el.style.display = 'flex'; el.textContent = msg; }
+  console.error(msg);
+}
+window.addEventListener('error', (e) => showErr(
+  'ABYSS failed to render:\n\n' + (e.error && e.error.stack ? e.error.stack : e.message)));
+window.addEventListener('unhandledrejection', (e) => showErr(
+  'ABYSS promise rejection:\n\n' + (e.reason && e.reason.stack ? e.reason.stack : String(e.reason))));
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x04222e, 0.018);
+
+const camera = new THREE.PerspectiveCamera(58,
+  window.innerWidth / window.innerHeight, 0.1, 400);
+camera.position.set(0, -10, 30);
+
+// Post-processing: bloom for the sun, caustics and god-rays.
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  0.85, 0.6, 0.2);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// ===========================================================================
+// Procedural texture helpers (canvas)
+// ===========================================================================
+// vertical gradient: bright at top -> transparent at bottom (for god-rays)
+function makeRayTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 128);
+  g.addColorStop(0, 'rgba(180,240,255,0.9)');
+  g.addColorStop(0.35, 'rgba(90,180,220,0.45)');
+  g.addColorStop(1, 'rgba(0,40,60,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+// soft radial glow (sun, bubbles)
+function makeGlowTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.4, 'rgba(180,230,255,0.5)');
+  g.addColorStop(1, 'rgba(0,30,50,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+const rayTex = makeRayTexture();
+const glowTex = makeGlowTexture();
+
+// ===========================================================================
+// Lighting — a warm sun above the water, cool ambient below
+// ===========================================================================
+scene.add(new THREE.AmbientLight(0x224055, 0.9));
+const sunLight = new THREE.PointLight(0xbfe6ff, 2.6, 120, 1.1);
+sunLight.position.set(0, 6, 0);
+scene.add(sunLight);
+const shaftLight = new THREE.DirectionalLight(0x9fe0ff, 0.6);
+shaftLight.position.set(0, 10, -5);
+scene.add(shaftLight);
+
+// ===========================================================================
+// THE SUN — a glowing disc at the water surface
+// ===========================================================================
+const sunMat = new THREE.MeshBasicMaterial({ color: 0xfff4d8 });
+const sun = new THREE.Mesh(new THREE.CircleGeometry(4.5, 48), sunMat);
+sun.position.set(0, 7, -18);
+sun.lookAt(0, 7, 0);
+scene.add(sun);
+const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: glowTex, color: 0xffe9b0, transparent: true, opacity: 0.95,
+  blending: THREE.AdditiveBlending, depthWrite: false }));
+sunGlow.position.copy(sun.position);
+sunGlow.scale.set(20, 20, 1);
+scene.add(sunGlow);
+
+// ===========================================================================
+// THE WATER SURFACE — animated vertex waves, semi-transparent
+// ===========================================================================
+const WATER_Y = 7;
+const waterGeo = new THREE.PlaneGeometry(120, 120, 120, 120);
+waterGeo.rotateX(-Math.PI / 2); // lay flat
+const waterBase = waterGeo.attributes.position.array.slice();
+const waterMat = new THREE.MeshStandardMaterial({
+  color: 0x1a6f88, emissive: 0x0a3040, emissiveIntensity: 0.5,
+  transparent: true, opacity: 0.55, roughness: 0.15, metalness: 0.3,
+  side: THREE.DoubleSide });
+const water = new THREE.Mesh(waterGeo, waterMat);
+water.position.y = WATER_Y;
+scene.add(water);
+
+function animateWater(t) {
+  const pos = waterGeo.attributes.position;
+  const arr = pos.array;
+  for (let i = 0; i < arr.length; i += 3) {
+    const x = waterBase[i], z = waterBase[i + 2];
+    // sum of directional sines -> realistic ripples
+    const h = Math.sin(x * 0.25 + t * 1.1) * 0.4
+            + Math.sin(z * 0.3 + t * 0.9) * 0.35
+            + Math.sin((x + z) * 0.2 + t * 1.3) * 0.25
+            + Math.sin((x - z) * 0.18 + t * 0.7) * 0.2;
+    arr[i + 1] = waterBase[i + 1] + h;
+  }
+  pos.needsUpdate = true;
+  waterGeo.computeVertexNormals();
+}
+
+// ===========================================================================
+// GOD-RAYS — volumetric light shafts hanging from the surface
+// ===========================================================================
+const godRays = [];
+function makeGodRay(x, z, scale) {
+  const mat = new THREE.SpriteMaterial({
+    map: rayTex, color: 0xbfe9ff, transparent: true, opacity: 0.5,
+    blending: THREE.AdditiveBlending, depthWrite: false });
+  const sp = new THREE.Sprite(mat);
+  sp.position.set(x, WATER_Y - scale * 0.5, z);
+  sp.scale.set(scale, scale * 6, 1);
+  sp.userData = { sway: Math.random() * Math.PI * 2,
+    swaySpeed: 0.3 + Math.random() * 0.4, baseX: x, baseZ: z, scale };
+  scene.add(sp);
+  godRays.push(sp);
+}
+// scatter light shafts under the sun
+for (let i = 0; i < 16; i++) {
+  const r = 2 + Math.random() * 12;
+  const a = Math.random() * Math.PI * 2;
+  makeGodRay(Math.cos(a) * r, Math.sin(a) * r - 18,
+    2.5 + Math.random() * 4);
+}
+
+// ===========================================================================
+// THE FLOOR — sandy, with an animated CAUSTIC shader light on top
+// ===========================================================================
+const floorGeo = new THREE.PlaneGeometry(160, 160, 1, 1);
+floorGeo.rotateX(-Math.PI / 2);
+const floorMat = new THREE.MeshStandardMaterial({
+  color: 0x2a3a2a, roughness: 1, metalness: 0 });
+const floor = new THREE.Mesh(floorGeo, floorMat);
+floor.position.y = -28;
+scene.add(floor);
+
+// caustics — custom shader: layered sine waves form bright ridges
+const causticMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 } },
+  vertexShader: `
+    varying vec2 vUv;
+    void main(){ vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `
+    uniform float uTime;
+    varying vec2 vUv;
+    void main(){
+      vec2 p = vUv * 9.0;
+      float t = uTime;
+      float w = 0.0;
+      w += sin(p.x*2.0 + sin(p.y*3.0 + t));
+      w += sin(p.y*2.6 + sin(p.x*3.0 - t*1.2));
+      w += sin((p.x+p.y)*1.6 + t*0.8);
+      w += sin((p.x-p.y)*1.4 - t*0.6);
+      float c = abs(w) * 0.5;
+      c = pow(clamp(c, 0.0, 1.0), 2.2);
+      vec3 col = vec3(0.45, 0.9, 1.0);
+      gl_FragColor = vec4(col * c, c);
+    }`,
+  transparent: true, blending: THREE.AdditiveBlending,
+  depthWrite: false });
+const caustic = new THREE.Mesh(
+  new THREE.PlaneGeometry(160, 160, 1, 1).rotateX(-Math.PI / 2), causticMat);
+caustic.position.y = -27.9;
+scene.add(caustic);
+
+// ===========================================================================
+// MARINE SNOW — drifting particulate filling the water volume
+// ===========================================================================
+const SNOW = 3500;
+const snowGeo = new THREE.BufferGeometry();
+const snowPos = new Float32Array(SNOW * 3);
+const snowSeed = new Float32Array(SNOW);
+const snowCol = new Float32Array(SNOW * 3);
+for (let i = 0; i < SNOW; i++) {
+  snowPos[i * 3]   = (Math.random() - 0.5) * 60;
+  snowPos[i * 3 + 1] = WATER_Y - 1 - Math.random() * 34;
+  snowPos[i * 3 + 2] = (Math.random() - 0.5) * 60 - 18;
+  snowSeed[i] = Math.random();
+  const tint = 0.6 + Math.random() * 0.4;
+  snowCol[i * 3] = 0.7 * tint; snowCol[i * 3 + 1] = 0.85 * tint; snowCol[i * 3 + 2] = 0.95 * tint;
+}
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+snowGeo.setAttribute('color', new THREE.BufferAttribute(snowCol, 3));
+const snowMat = new THREE.PointsMaterial({
+  size: 0.18, vertexColors: true, transparent: true, opacity: 0.7,
+  blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+const snow = new THREE.Points(snowGeo, snowMat);
+scene.add(snow);
+
+// ===========================================================================
+// BUBBLES — rising spherical glints
+// ===========================================================================
+const BUBBLES = 140;
+const bubbleGeo = new THREE.SphereGeometry(0.12, 12, 12);
+const bubbleMat = new THREE.MeshBasicMaterial({
+  color: 0xcfefff, transparent: true, opacity: 0.6,
+  blending: THREE.AdditiveBlending, depthWrite: false });
+const bubbles = [];
+for (let i = 0; i < BUBBLES; i++) {
+  const m = new THREE.Mesh(bubbleGeo, bubbleMat);
+  m.position.set((Math.random() - 0.5) * 40,
+    WATER_Y - 1 - Math.random() * 34, (Math.random() - 0.5) * 40 - 18);
+  m.userData = { speed: 0.3 + Math.random() * 0.8,
+    drift: (Math.random() - 0.5) * 0.4, phase: Math.random() * Math.PI * 2 };
+  scene.add(m);
+  bubbles.push(m);
+}
+
+// ===========================================================================
+// KELP — swaying strands for life
+// ===========================================================================
+function makeKelp(x, z, height, lean) {
+  const segs = 14;
+  const geo = new THREE.PlaneGeometry(0.8, height, 1, segs);
+  const base = geo.attributes.position.array.slice();
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x1a5a3a, emissive: 0x0a2818, emissiveIntensity: 0.4,
+    side: THREE.DoubleSide, transparent: true, opacity: 0.8, roughness: 0.8 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(x, -28, z);
+  mesh.rotation.y = Math.random() * Math.PI;
+  mesh.userData = { base, height, lean, segs, phase: Math.random() * Math.PI * 2 };
+  scene.add(mesh);
+  return mesh;
+}
+const kelps = [];
+for (let i = 0; i < 9; i++) {
+  kelps.push(makeKelp(
+    (Math.random() - 0.5) * 50, (Math.random() - 0.5) * 40 - 18,
+    6 + Math.random() * 6, 0.2 + Math.random() * 0.3));
+}
+function animateKelp(mesh, t) {
+  const arr = mesh.geometry.attributes.position.array;
+  const b = mesh.userData.base;
+  const h = mesh.userData.height, lean = mesh.userData.lean;
+  for (let i = 0; i < arr.length; i += 3) {
+    const y = b[i + 1];
+    const norm = (h / 2 - y) / h; // 0 at base, 1 at tip
+    arr[i] = b[i] + Math.sin(t * 1.0 + mesh.userData.phase + y * 0.5) * lean * norm;
+    arr[i + 1] = b[i + 1];
+  }
+  mesh.geometry.attributes.position.needsUpdate = true;
+  mesh.geometry.computeVertexNormals();
+}
+
+// ===========================================================================
+// Interaction
+// ===========================================================================
+let targetRotY = 0, targetRotX = 0.1;
+let curRotY = 0, curRotX = 0.1;
+let targetZoom = 30, curZoom = 30;
+let autoDrift = true, autoAngle = 0;
+let stir = 0; // click to stir the current
+let dragging = false, lastX = 0, lastY = 0;
+canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener('pointerup', () => { dragging = false; });
+window.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  targetRotY += (e.clientX - lastX) * 0.004;
+  targetRotX += (e.clientY - lastY) * 0.003;
+  targetRotX = Math.max(-0.9, Math.min(0.9, targetRotX));
+  lastX = e.clientX; lastY = e.clientY;
+});
+window.addEventListener('wheel', (e) => {
+  targetZoom += e.deltaY * 0.01;
+  targetZoom = Math.max(14, Math.min(70, targetZoom));
+}, { passive: true });
+canvas.addEventListener('click', () => { stir = 1.0; });
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  composer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ===========================================================================
+// Animation loop
+// ===========================================================================
+const clock = new THREE.Clock();
+let frames = 0, fpsT = performance.now();
+const fpsEl = document.getElementById('fps');
+
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  // camera: cinematic drift + user orbit
+  curRotY += (targetRotY - curRotY) * 0.05;
+  curRotX += (targetRotX - curRotX) * 0.05;
+  curZoom += (targetZoom - curZoom) * 0.05;
+  if (autoDrift) autoAngle += 0.0015;
+  const ry = curRotY + autoAngle;
+  camera.position.x = Math.sin(ry) * Math.cos(curRotX) * curZoom;
+  camera.position.y = -8 + Math.sin(curRotX) * curZoom * 0.4;
+  camera.position.z = Math.cos(ry) * Math.cos(curRotX) * curZoom;
+  camera.lookAt(0, -6, -10);
+
+  // water waves
+  animateWater(t);
+
+  // sun pulse + light flicker
+  sunGlow.scale.setScalar(20 + Math.sin(t * 1.3) * 1.5);
+  sunLight.intensity = 2.6 + Math.sin(t * 1.7) * 0.2;
+
+  // god-rays sway and shimmer
+  for (const r of godRays) {
+    const s = r.userData;
+    r.position.x = s.baseX + Math.sin(t * s.swaySpeed + s.sway) * 1.5;
+    r.position.z = s.baseZ + Math.cos(t * s.swaySpeed * 0.8 + s.sway) * 1.2;
+    r.material.opacity = 0.4 + Math.sin(t * 2 + s.sway) * 0.12;
+  }
+
+  // caustics flow
+  causticMat.uniforms.uTime.value = t;
+
+  // marine snow drift
+  const sp = snowGeo.attributes.position;
+  for (let i = 0; i < SNOW; i++) {
+    const i3 = i * 3;
+    sp.array[i3]    += Math.sin(t * 0.3 + snowSeed[i] * 6) * 0.004 + stir * 0.02;
+    sp.array[i3 + 1] -= 0.004 + snowSeed[i] * 0.004; // slow sink
+    sp.array[i3 + 2] += Math.cos(t * 0.25 + snowSeed[i] * 5) * 0.004;
+    if (sp.array[i3 + 1] < -28) {
+      sp.array[i3 + 1] = WATER_Y - 1;
+      sp.array[i3] = (Math.random() - 0.5) * 60;
+      sp.array[i3 + 2] = (Math.random() - 0.5) * 60 - 18;
+    }
+  }
+  sp.needsUpdate = true;
+
+  // bubbles rise
+  for (const b of bubbles) {
+    const s = b.userData;
+    b.position.y += s.speed * 0.06;
+    b.position.x += Math.sin(t * 1.5 + s.phase) * s.drift * 0.05;
+    if (b.position.y > WATER_Y) {
+      b.position.y = -28;
+      b.position.x = (Math.random() - 0.5) * 40;
+      b.position.z = (Math.random() - 0.5) * 40 - 18;
+    }
+  }
+
+  // kelp sway
+  for (const k of kelps) animateKelp(k, t);
+
+  if (stir > 0) stir = Math.max(0, stir - 0.01);
+
+  composer.render();
+
+  frames++;
+  const now = performance.now();
+  if (now - fpsT >= 500) {
+    fpsEl.textContent = Math.round(frames * 1000 / (now - fpsT)) + ' fps';
+    frames = 0; fpsT = now;
+  }
+}
+animate();
+</script>
+</body>
+</html>

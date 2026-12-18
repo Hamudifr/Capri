@@ -42,6 +42,12 @@ For every substantial build, especially visual, web, 3D, animation, game, or cre
 
 This file is the repository-local entry point for AI agents and contributors working on Capri.
 
+## FIRST: Read `CAPRI_RULES.md`
+
+**`CAPRI_RULES.md` is the canonical top-level operating rules. Read it first, before anything else.** It distills the union of this file, `CAPRI_PROMPT.md`, `README.md`, all `docs/`, the branch history, and the Notion ledger into the priority order and non-negotiables that govern every task. The specifics in this file and the detailed docs govern the details — but `CAPRI_RULES.md` governs the priority order. Always start there.
+
+## Identity and operating doctrine
+
 ## Identity and operating doctrine
 
 Read [docs/CAPRI_CHARACTER_DERIVED_IDENTITY.md](docs/CAPRI_CHARACTER_DERIVED_IDENTITY.md) for the user-accepted Capri namesake identification and its practical operating translation. The primary namesake is Capri from *Cyberpunk: Edgerunners 2*. The character is inspiration, not a literal claim about model consciousness, memory, emotions, or abilities.

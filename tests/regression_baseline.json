@@ -1,0 +1,606 @@
+{
+  "capture_command": "python3 -m unittest discover -s tests",
+  "captured_at": "2026-11-30T00:00:00Z",
+  "captured_at_commit": "93ac1a6",
+  "error_count": 112,
+  "fail_count": 7,
+  "failures": [
+    {
+      "module": "test_capability.SQLiteCapabilityProbeTests.test_probe_passes_on_capable_sqlite",
+      "outcome": "FAIL",
+      "test": "test_probe_passes_on_capable_sqlite"
+    },
+    {
+      "module": "test_coordinator_cancellation.CoordinatorLeaseLossCancellationTests.test_lease_loss_reaches_handler_blocks_next_call_and_prevents_commit",
+      "outcome": "ERROR",
+      "test": "test_lease_loss_reaches_handler_blocks_next_call_and_prevents_commit"
+    },
+    {
+      "module": "test_durable_worker_restart.DurableWorkerRestartTests.test_candidate_lookup_audits_expired_reservation_with_local_context",
+      "outcome": "ERROR",
+      "test": "test_candidate_lookup_audits_expired_reservation_with_local_context"
+    },
+    {
+      "module": "test_durable_worker_restart.DurableWorkerRestartTests.test_committed_reservation_survives_repeated_supervisor_restarts",
+      "outcome": "ERROR",
+      "test": "test_committed_reservation_survives_repeated_supervisor_restarts"
+    },
+    {
+      "module": "test_durable_worker_restart.DurableWorkerRestartTests.test_heartbeat_samples_host_load_after_sqlite_writer_lock_wait",
+      "outcome": "ERROR",
+      "test": "test_heartbeat_samples_host_load_after_sqlite_writer_lock_wait"
+    },
+    {
+      "module": "test_durable_worker_restart.DurableWorkerRestartTests.test_post_restart_heartbeat_audits_expiry_without_local_context",
+      "outcome": "ERROR",
+      "test": "test_post_restart_heartbeat_audits_expiry_without_local_context"
+    },
+    {
+      "module": "test_durable_worker_restart.DurableWorkerRestartTests.test_restart_requires_durable_supervisor_reconciliation_before_recovery",
+      "outcome": "ERROR",
+      "test": "test_restart_requires_durable_supervisor_reconciliation_before_recovery"
+    },
+    {
+      "module": "test_health_cli.DoctorHealthIntegrationTests.test_json_output_contains_evidence_backed_health_graph",
+      "outcome": "FAIL",
+      "test": "test_json_output_contains_evidence_backed_health_graph"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_close_is_owner_scoped_and_idempotent",
+      "outcome": "ERROR",
+      "test": "test_close_is_owner_scoped_and_idempotent"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_concurrent_worker_heartbeats_serialize_host_load_sampling",
+      "outcome": "ERROR",
+      "test": "test_concurrent_worker_heartbeats_serialize_host_load_sampling"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_create_get_and_run_turn_are_bound_to_authenticated_principal",
+      "outcome": "ERROR",
+      "test": "test_create_get_and_run_turn_are_bound_to_authenticated_principal"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_execution_budget_usage_is_wired_and_principal_scoped",
+      "outcome": "ERROR",
+      "test": "test_execution_budget_usage_is_wired_and_principal_scoped"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_expiry_audit_failure_keeps_registry_operation_marker_pending",
+      "outcome": "ERROR",
+      "test": "test_expiry_audit_failure_keeps_registry_operation_marker_pending"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_goal_api_requires_configured_store_and_authentication",
+      "outcome": "ERROR",
+      "test": "test_goal_api_requires_configured_store_and_authentication"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_goal_operations_are_bound_to_authenticated_principal",
+      "outcome": "ERROR",
+      "test": "test_goal_operations_are_bound_to_authenticated_principal"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_goal_report_is_read_only_owner_scoped_and_redacts_task_results",
+      "outcome": "ERROR",
+      "test": "test_goal_report_is_read_only_owner_scoped_and_redacts_task_results"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_host_can_pass_memory_and_graph_as_separate_contexts",
+      "outcome": "ERROR",
+      "test": "test_host_can_pass_memory_and_graph_as_separate_contexts"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_host_cancellation_uses_coordinator_for_linked_goal",
+      "outcome": "ERROR",
+      "test": "test_host_cancellation_uses_coordinator_for_linked_goal"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_host_coordinates_goal_task_and_reconciles_evidence",
+      "outcome": "ERROR",
+      "test": "test_host_coordinates_goal_task_and_reconciles_evidence"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_host_discovers_budget_store_already_configured_on_tool_executor",
+      "outcome": "ERROR",
+      "test": "test_host_discovers_budget_store_already_configured_on_tool_executor"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_host_wires_one_budget_ledger_across_provider_tools_and_tasks",
+      "outcome": "ERROR",
+      "test": "test_host_wires_one_budget_ledger_across_provider_tools_and_tasks"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_host_worker_dispatches_owned_task_only_to_authenticated_principal_handler",
+      "outcome": "ERROR",
+      "test": "test_host_worker_dispatches_owned_task_only_to_authenticated_principal_handler"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_host_worker_reservation_cannot_be_rebound_to_another_task",
+      "outcome": "ERROR",
+      "test": "test_host_worker_reservation_cannot_be_rebound_to_another_task"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_host_worker_reservation_expiry_requires_reconciliation",
+      "outcome": "ERROR",
+      "test": "test_host_worker_reservation_expiry_requires_reconciliation"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_host_worker_reservation_is_principal_task_scoped_and_supervisor_committed",
+      "outcome": "ERROR",
+      "test": "test_host_worker_reservation_is_principal_task_scoped_and_supervisor_committed"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_host_worker_reservation_rechecks_policy_before_commit",
+      "outcome": "ERROR",
+      "test": "test_host_worker_reservation_rechecks_policy_before_commit"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_host_worker_reservation_release_uses_host_observed_load",
+      "outcome": "ERROR",
+      "test": "test_host_worker_reservation_release_uses_host_observed_load"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_host_worker_reservation_returns_none_when_no_policy_candidate",
+      "outcome": "ERROR",
+      "test": "test_host_worker_reservation_returns_none_when_no_policy_candidate"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_invalid_credentials_are_rejected_by_trusted_authority",
+      "outcome": "ERROR",
+      "test": "test_invalid_credentials_are_rejected_by_trusted_authority"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_invalid_input_is_rejected_before_memory_callback",
+      "outcome": "ERROR",
+      "test": "test_invalid_input_is_rejected_before_memory_callback"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_memory_resolver_failure_is_redacted",
+      "outcome": "ERROR",
+      "test": "test_memory_resolver_failure_is_redacted"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_principal_task_creation_requires_a_configured_worker_registry",
+      "outcome": "ERROR",
+      "test": "test_principal_task_creation_requires_a_configured_worker_registry"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_restarted_host_audits_expiry_from_mutating_registry_operation",
+      "outcome": "ERROR",
+      "test": "test_restarted_host_audits_expiry_from_mutating_registry_operation"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_sqlite_expired_reservation_context_is_pruned_before_next_reserve",
+      "outcome": "ERROR",
+      "test": "test_sqlite_expired_reservation_context_is_pruned_before_next_reserve"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_sqlite_policy_cleanup_audits_operation_local_expiry",
+      "outcome": "ERROR",
+      "test": "test_sqlite_policy_cleanup_audits_operation_local_expiry"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_sqlite_registry_commit_operation_expiry_is_audited_once",
+      "outcome": "ERROR",
+      "test": "test_sqlite_registry_commit_operation_expiry_is_audited_once"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_sqlite_registry_operation_expiry_is_audited_after_pre_sweep",
+      "outcome": "ERROR",
+      "test": "test_sqlite_registry_operation_expiry_is_audited_after_pre_sweep"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_sqlite_registry_release_operation_expiry_is_not_a_release",
+      "outcome": "ERROR",
+      "test": "test_sqlite_registry_release_operation_expiry_is_not_a_release"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_sqlite_worker_failure_audits_revoked_pending_reservation",
+      "outcome": "ERROR",
+      "test": "test_sqlite_worker_failure_audits_revoked_pending_reservation"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_sqlite_worker_registry_must_share_exact_host_task_store",
+      "outcome": "ERROR",
+      "test": "test_sqlite_worker_registry_must_share_exact_host_task_store"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_sqlite_worker_reservation_recovers_after_host_runtime_recreation",
+      "outcome": "ERROR",
+      "test": "test_sqlite_worker_reservation_recovers_after_host_runtime_recreation"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_sqlite_worker_reservation_restart_requires_durable_audit_reconciliation",
+      "outcome": "ERROR",
+      "test": "test_sqlite_worker_reservation_restart_requires_durable_audit_reconciliation"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_task_creation_read_and_cancel_are_bound_to_authenticated_principal",
+      "outcome": "ERROR",
+      "test": "test_task_creation_read_and_cancel_are_bound_to_authenticated_principal"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_task_creation_rejects_hostile_plan_containers_before_inspection",
+      "outcome": "ERROR",
+      "test": "test_task_creation_rejects_hostile_plan_containers_before_inspection"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_task_worker_requires_explicit_host_configuration",
+      "outcome": "ERROR",
+      "test": "test_task_worker_requires_explicit_host_configuration"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_trusted_host_composes_execution_evidence_authorities",
+      "outcome": "ERROR",
+      "test": "test_trusted_host_composes_execution_evidence_authorities"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_unauthorized_session_is_rejected_before_graph_retrieval",
+      "outcome": "ERROR",
+      "test": "test_unauthorized_session_is_rejected_before_graph_retrieval"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_unauthorized_session_is_rejected_before_memory_retrieval",
+      "outcome": "ERROR",
+      "test": "test_unauthorized_session_is_rejected_before_memory_retrieval"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_worker_audit_failure_disables_registry_gateway",
+      "outcome": "ERROR",
+      "test": "test_worker_audit_failure_disables_registry_gateway"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_worker_audit_failure_requires_reconciliation_before_restart",
+      "outcome": "ERROR",
+      "test": "test_worker_audit_failure_requires_reconciliation_before_restart"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_worker_candidates_are_scoped_to_task_owner_and_host_policy",
+      "outcome": "ERROR",
+      "test": "test_worker_candidates_are_scoped_to_task_owner_and_host_policy"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_worker_descriptor_capabilities_are_host_approved_not_self_advertised",
+      "outcome": "ERROR",
+      "test": "test_worker_descriptor_capabilities_are_host_approved_not_self_advertised"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_worker_failure_observation_requires_host_supervisor_identity",
+      "outcome": "ERROR",
+      "test": "test_worker_failure_observation_requires_host_supervisor_identity"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_worker_lifecycle_audit_persists_structured_metadata",
+      "outcome": "ERROR",
+      "test": "test_worker_lifecycle_audit_persists_structured_metadata"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_worker_load_observation_is_host_derived_and_fails_closed",
+      "outcome": "ERROR",
+      "test": "test_worker_load_observation_is_host_derived_and_fails_closed"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_worker_policy_failure_and_invalid_allowlist_fail_closed",
+      "outcome": "ERROR",
+      "test": "test_worker_policy_failure_and_invalid_allowlist_fail_closed"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_worker_registration_and_heartbeat_require_distinct_trusted_identities",
+      "outcome": "ERROR",
+      "test": "test_worker_registration_and_heartbeat_require_distinct_trusted_identities"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_worker_registry_rejects_placeholder_audit_sink",
+      "outcome": "ERROR",
+      "test": "test_worker_registry_rejects_placeholder_audit_sink"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_worker_registry_requires_all_host_callbacks",
+      "outcome": "ERROR",
+      "test": "test_worker_registry_requires_all_host_callbacks"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_worker_registry_requires_audit_sink",
+      "outcome": "ERROR",
+      "test": "test_worker_registry_requires_audit_sink"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_worker_runtime_startup_requires_reconciliation_for_unreleased_reservation",
+      "outcome": "ERROR",
+      "test": "test_worker_runtime_startup_requires_reconciliation_for_unreleased_reservation"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_worker_supervisor_lock_requires_a_worker_registry",
+      "outcome": "ERROR",
+      "test": "test_worker_supervisor_lock_requires_a_worker_registry"
+    },
+    {
+      "module": "test_host_runtime.CapriHostRuntimeTests.test_worker_supervisor_lock_serializes_gateway_across_runtime_instances",
+      "outcome": "ERROR",
+      "test": "test_worker_supervisor_lock_serializes_gateway_across_runtime_instances"
+    },
+    {
+      "module": "test_persistence_benchmarks.PersistenceBenchmarkTests.test_small_profile_reports_api_codec_transaction_and_concurrency_results",
+      "outcome": "ERROR",
+      "test": "test_small_profile_reports_api_codec_transaction_and_concurrency_results"
+    },
+    {
+      "module": "test_runtime_core.DoctorTests.test_doctor_accepts_block_style_event_branch_lists",
+      "outcome": "FAIL",
+      "test": "test_doctor_accepts_block_style_event_branch_lists"
+    },
+    {
+      "module": "test_runtime_core.DoctorTests.test_doctor_accepts_escaped_quotes_in_plain_run_command",
+      "outcome": "FAIL",
+      "test": "test_doctor_accepts_escaped_quotes_in_plain_run_command"
+    },
+    {
+      "module": "test_runtime_core.DoctorTests.test_doctor_accepts_main_push_and_pull_request_coverage",
+      "outcome": "FAIL",
+      "test": "test_doctor_accepts_main_push_and_pull_request_coverage"
+    },
+    {
+      "module": "test_runtime_core.DoctorTests.test_doctor_json_report_has_stable_schema_and_exit_code",
+      "outcome": "FAIL",
+      "test": "test_doctor_json_report_has_stable_schema_and_exit_code"
+    },
+    {
+      "module": "test_runtime_core.DoctorTests.test_doctor_passes_on_healthy_repository_fixture",
+      "outcome": "FAIL",
+      "test": "test_doctor_passes_on_healthy_repository_fixture"
+    },
+    {
+      "module": "test_service.HostServiceTests.test_budget_ledger_tampering_degrades_runtime_health",
+      "outcome": "ERROR",
+      "test": "test_budget_ledger_tampering_degrades_runtime_health"
+    },
+    {
+      "module": "test_service.HostServiceTests.test_invalid_shutdown_timeout_is_rejected",
+      "outcome": "ERROR",
+      "test": "test_invalid_shutdown_timeout_is_rejected"
+    },
+    {
+      "module": "test_service.HostServiceTests.test_service_lifecycle_is_explicit_idempotent_and_health_is_read_only",
+      "outcome": "ERROR",
+      "test": "test_service_lifecycle_is_explicit_idempotent_and_health_is_read_only"
+    },
+    {
+      "module": "test_service.HostServiceTests.test_worker_failure_is_redacted_and_marks_service_degraded",
+      "outcome": "ERROR",
+      "test": "test_worker_failure_is_redacted_and_marks_service_degraded"
+    },
+    {
+      "module": "test_service.HostServiceTests.test_worker_is_not_started_by_construction_and_stop_is_cooperative",
+      "outcome": "ERROR",
+      "test": "test_worker_is_not_started_by_construction_and_stop_is_cooperative"
+    },
+    {
+      "module": "test_sqlite_session_parity.NativeSQLiteSessionParityTests",
+      "outcome": "ERROR",
+      "test": "setUpClass"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_backup_is_private_consistent_and_restores_owned_transcripts",
+      "outcome": "ERROR",
+      "test": "test_backup_is_private_consistent_and_restores_owned_transcripts"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_backup_preserves_expired_turn_lease_as_reclaimable_state",
+      "outcome": "ERROR",
+      "test": "test_backup_preserves_expired_turn_lease_as_reclaimable_state"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_backup_refuses_live_existing_and_symlink_destinations",
+      "outcome": "ERROR",
+      "test": "test_backup_refuses_live_existing_and_symlink_destinations"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_backup_rejects_invalid_persisted_turn_lease_owner_token",
+      "outcome": "ERROR",
+      "test": "test_backup_rejects_invalid_persisted_turn_lease_owner_token"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_backup_rejects_malformed_persisted_turn_lease_expiry",
+      "outcome": "ERROR",
+      "test": "test_backup_rejects_malformed_persisted_turn_lease_expiry"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_backup_rejects_non_private_destination_directory",
+      "outcome": "ERROR",
+      "test": "test_backup_rejects_non_private_destination_directory"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_close_state_survives_reopen_and_is_idempotent",
+      "outcome": "ERROR",
+      "test": "test_close_state_survives_reopen_and_is_idempotent"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_closed_sessions_cannot_renew_turn_leases",
+      "outcome": "ERROR",
+      "test": "test_closed_sessions_cannot_renew_turn_leases"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_complete_tool_transcript_turn_persists_and_reopens",
+      "outcome": "ERROR",
+      "test": "test_complete_tool_transcript_turn_persists_and_reopens"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_concurrent_first_open_initializes_one_shared_schema",
+      "outcome": "ERROR",
+      "test": "test_concurrent_first_open_initializes_one_shared_schema"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_coordinator_renews_durable_lease_during_long_model_call",
+      "outcome": "ERROR",
+      "test": "test_coordinator_renews_durable_lease_during_long_model_call"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_corrupt_persisted_transcript_fails_closed",
+      "outcome": "ERROR",
+      "test": "test_corrupt_persisted_transcript_fails_closed"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_corrupt_version_or_role_sequence_fails_closed",
+      "outcome": "ERROR",
+      "test": "test_corrupt_version_or_role_sequence_fails_closed"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_database_file_is_private_on_posix",
+      "outcome": "ERROR",
+      "test": "test_database_file_is_private_on_posix"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_durable_turn_lease_is_exclusive_and_fences_commits",
+      "outcome": "ERROR",
+      "test": "test_durable_turn_lease_is_exclusive_and_fences_commits"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_expired_lease_can_be_reclaimed_but_old_owner_is_fenced",
+      "outcome": "ERROR",
+      "test": "test_expired_lease_can_be_reclaimed_but_old_owner_is_fenced"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_expired_lease_cannot_release_or_commit_without_reclaim",
+      "outcome": "ERROR",
+      "test": "test_expired_lease_cannot_release_or_commit_without_reclaim"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_incapable_sqlite_fails_fast_with_actionable_validation_error",
+      "outcome": "ERROR",
+      "test": "test_incapable_sqlite_fails_fast_with_actionable_validation_error"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_invalid_tool_transcript_rejected_before_commit",
+      "outcome": "ERROR",
+      "test": "test_invalid_tool_transcript_rejected_before_commit"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_lease_renewal_samples_time_after_acquiring_sqlite_write_lock",
+      "outcome": "ERROR",
+      "test": "test_lease_renewal_samples_time_after_acquiring_sqlite_write_lock"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_lease_session_ids_are_bounded_and_valid_text",
+      "outcome": "ERROR",
+      "test": "test_lease_session_ids_are_bounded_and_valid_text"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_legacy_unowned_sessions_cannot_be_claimed_by_principal_lookup",
+      "outcome": "ERROR",
+      "test": "test_legacy_unowned_sessions_cannot_be_claimed_by_principal_lookup"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_message_and_input_limits_apply_to_direct_commits",
+      "outcome": "ERROR",
+      "test": "test_message_and_input_limits_apply_to_direct_commits"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_missing_session_raises_expected_error",
+      "outcome": "ERROR",
+      "test": "test_missing_session_raises_expected_error"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_optimistic_version_conflict_across_store_instances",
+      "outcome": "ERROR",
+      "test": "test_optimistic_version_conflict_across_store_instances"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_principal_commit_authorization_and_write_share_one_connection",
+      "outcome": "ERROR",
+      "test": "test_principal_commit_authorization_and_write_share_one_connection"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_principal_id_validation_is_bounded",
+      "outcome": "ERROR",
+      "test": "test_principal_id_validation_is_bounded"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_principal_lease_operations_authorize_with_one_connection",
+      "outcome": "ERROR",
+      "test": "test_principal_lease_operations_authorize_with_one_connection"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_principal_owned_sessions_persist_and_are_hidden_from_other_principals",
+      "outcome": "ERROR",
+      "test": "test_principal_owned_sessions_persist_and_are_hidden_from_other_principals"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_principal_ownership_guards_commits_and_close",
+      "outcome": "ERROR",
+      "test": "test_principal_ownership_guards_commits_and_close"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_principal_ownership_guards_durable_turn_leases",
+      "outcome": "ERROR",
+      "test": "test_principal_ownership_guards_durable_turn_leases"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_rechecks_database_permissions_on_each_connection",
+      "outcome": "ERROR",
+      "test": "test_rechecks_database_permissions_on_each_connection"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_rejects_missing_or_non_private_parent",
+      "outcome": "ERROR",
+      "test": "test_rejects_missing_or_non_private_parent"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_rejects_symlink_database_path",
+      "outcome": "ERROR",
+      "test": "test_rejects_symlink_database_path"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_reopen_accepts_legacy_unversioned_python_session_schema",
+      "outcome": "ERROR",
+      "test": "test_reopen_accepts_legacy_unversioned_python_session_schema"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_reopen_rejects_missing_owner_trigger_without_recreating_it",
+      "outcome": "ERROR",
+      "test": "test_reopen_rejects_missing_owner_trigger_without_recreating_it"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_reopen_rejects_missing_ownership_table_without_recreating_it",
+      "outcome": "ERROR",
+      "test": "test_reopen_rejects_missing_ownership_table_without_recreating_it"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_reopen_rejects_removed_versioned_session_check_constraint",
+      "outcome": "ERROR",
+      "test": "test_reopen_rejects_removed_versioned_session_check_constraint"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_runtime_accepts_durable_store_and_recovers_history",
+      "outcome": "ERROR",
+      "test": "test_runtime_accepts_durable_store_and_recovers_history"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_session_and_transcript_survive_store_reopen",
+      "outcome": "ERROR",
+      "test": "test_session_and_transcript_survive_store_reopen"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_session_owner_rows_cannot_be_reassigned_or_deleted",
+      "outcome": "ERROR",
+      "test": "test_session_owner_rows_cannot_be_reassigned_or_deleted"
+    },
+    {
+      "module": "test_sqlite_sessions.SQLiteSessionStoreTests.test_tool_messages_have_separate_persisted_size_budget",
+      "outcome": "ERROR",
+      "test": "test_tool_messages_have_separate_persisted_size_budget"
+    },
+    {
+      "module": "test_strategy_host.StrategyHostTests.test_authenticated_principal_is_required",
+      "outcome": "ERROR",
+      "test": "test_authenticated_principal_is_required"
+    },
+    {
+      "module": "test_strategy_host.StrategyHostTests.test_registry_must_share_exact_task_store",
+      "outcome": "ERROR",
+      "test": "test_registry_must_share_exact_task_store"
+    }
+  ],
+  "schema_version": 1,
+  "total_failures": 119
+}
