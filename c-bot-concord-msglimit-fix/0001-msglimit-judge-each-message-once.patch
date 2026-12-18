@@ -1,0 +1,613 @@
+From c19cc01ad715eb5e27146b4c4dd376cd43107bca Mon Sep 17 00:00:00 2001
+From: Hamudifr <Hamudifr@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 19:34:06 +0000
+Subject: [PATCH] msglimit: judge each message once; stop deleting
+ already-allowed messages
+
+Replace the per-(message, bucket) dedupe table with a per-message ledger
+that records the bucket and day an ACCEPTED message was counted in.
+
+Fixes:
+- MESSAGE_UPDATE (link unfurl / embed refresh / any edit) on a message that
+  was already allowed deleted it once the user had since gone over the media
+  limit, because the edit path re-checked the day's total.
+- Edits to messages from a previous UTC day could still be counted and
+  deleted when the update payload had no timestamp; the creation day is now
+  taken from the message snowflake, which is always present.
+- A text message edited into a link was counted in both text and media; it
+  is now moved between buckets (and media -> text frees the media slot).
+- Over-limit (deleted) messages were still counted, so they burned budget and
+  raising a limit mid-day did not take effect; they are now rolled back.
+- `+msglimit` accepted malformed limits ("5abc" -> 5, overflow wrapped to a
+  garbage value) and uids; parsing is now strict.
+- Counter + ledger updates run atomically in a SAVEPOINT; sqlite errors fail
+  open (nothing deleted) and are logged instead of being ignored.
+
+Existing msglimit_counted rows are migrated into the ledger on startup.
+---
+ srcs/mod/msglimit.c | 455 ++++++++++++++++++++++++++++----------------
+ 1 file changed, 296 insertions(+), 159 deletions(-)
+
+diff --git a/srcs/mod/msglimit.c b/srcs/mod/msglimit.c
+index 29c96c0..281e319 100644
+--- a/srcs/mod/msglimit.c
++++ b/srcs/mod/msglimit.c
+@@ -2,14 +2,37 @@
+ #include "customcom/customcom.h"
+ #include "utils/utils.h"
+ #include <concord/discord_codecs.h>
++#include <errno.h>
++#include <inttypes.h>
++#include <limits.h>
+ #include <sqlite3.h>
+ #include <stdbool.h>
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <string.h>
+ #include <time.h>
+ 
++/* discord snowflakes carry their creation time: ms since 2015-01-01 UTC */
++#define DISCORD_EPOCH_MS 1420070400000ULL
++
++/* Every message that was ACCEPTED and counted against a limit gets exactly one
++ * row in msglimit_ledger, recording which bucket it was counted in and on
++ * which day. That is the single source of truth for "has this message already
++ * been judged?":
++ *  - repeat MESSAGE_CREATE / MESSAGE_UPDATE events (link unfurls, embed
++ *    refreshes, plain edits) never count a message twice and never delete a
++ *    message that was already allowed, even after the user later hit the limit
++ *  - an edit that moves a message between buckets (text <-> media) takes it
++ *    out of the old bucket before charging the new one
++ *  - over-limit messages are deleted and NOT counted, so the counter always
++ *    equals the number of messages the user actually has standing today
++ *    (raising a limit mid-day then behaves as expected) */
+ void msglimit_db_init(void) {
+   sqlite3 *db = customcom_get_db();
++  if (!db) {
++    fprintf(stderr, "msglimit: no database, message limits disabled\n");
++    return;
++  }
+   sqlite3_exec(db,
+                "CREATE TABLE IF NOT EXISTS msglimit_settings ("
+                "guild_id INTEGER, user_id INTEGER, "
+@@ -22,53 +45,41 @@ void msglimit_db_init(void) {
+                "text_count INTEGER DEFAULT 0, media_count INTEGER DEFAULT 0, "
+                "PRIMARY KEY(guild_id, user_id, day));",
+                NULL, NULL, NULL);
+-  /* one row per (message, bucket) so a message is only ever counted once per
+-   * bucket, no matter how many MESSAGE_UPDATE events Discord fires for it */
+   sqlite3_exec(db,
+-               "CREATE TABLE IF NOT EXISTS msglimit_counted ("
+-               "message_id INTEGER, bucket TEXT, day TEXT, "
+-               "PRIMARY KEY(message_id, bucket));",
++               "CREATE TABLE IF NOT EXISTS msglimit_ledger ("
++               "message_id INTEGER PRIMARY KEY, day TEXT NOT NULL, "
++               "bucket TEXT NOT NULL);",
+                NULL, NULL, NULL);
+-  /* keep the dedupe table from growing without bound */
++  /* carry over the old per-(message, bucket) dedupe table once, so messages
++   * counted before this upgrade are not charged again when edited */
++  if (sqlite3_exec(db,
++                   "INSERT OR IGNORE INTO msglimit_ledger (message_id, day, "
++                   "bucket) SELECT message_id, MIN(day), MIN(bucket) FROM "
++                   "msglimit_counted GROUP BY message_id;",
++                   NULL, NULL, NULL) == SQLITE_OK)
++    sqlite3_exec(db, "DROP TABLE msglimit_counted;", NULL, NULL, NULL);
++  /* edits are only judged on the day a message was sent, so older ledger rows
++   * are dead weight */
+   sqlite3_exec(db,
+-               "DELETE FROM msglimit_counted "
+-               "WHERE day < date('now', '-7 day');",
++               "DELETE FROM msglimit_ledger WHERE day < date('now', '-7 day');",
+                NULL, NULL, NULL);
+ }
+ 
+-static void get_today_utc(char *buf, size_t sz) {
+-  time_t now = time(NULL);
+-  struct tm *tmv = gmtime(&now);
+-  strftime(buf, sz, "%Y-%m-%d", tmv);
++static bool format_day(time_t t, char *buf, size_t sz) {
++  struct tm tmv;
++  if (!gmtime_r(&t, &tmv))
++    return false;
++  return strftime(buf, sz, "%Y-%m-%d", &tmv) > 0;
+ }
+ 
+-/* UTC day of a discord timestamp (milliseconds since epoch) */
+-static void day_from_ms(u64unix_ms ms, char *buf, size_t sz) {
+-  time_t t = (time_t)(ms / 1000);
+-  struct tm *tmv = gmtime(&t);
+-  strftime(buf, sz, "%Y-%m-%d", tmv);
++static bool get_today_utc(char *buf, size_t sz) {
++  return format_day(time(NULL), buf, sz);
+ }
+ 
+-/* Returns true if this (message, bucket) pair had not been counted yet, and
+- * claims it. Returns false if it was already counted -- caller must then skip
+- * the increment. This is what stops a single message from being counted twice
+- * (once on MESSAGE_CREATE, again when Discord attaches a link embed and fires
+- * MESSAGE_UPDATE). Keyed per bucket, so a text message later edited to add a
+- * link still gets counted once against media. */
+-static bool msglimit_claim(sqlite3 *db, u64snowflake message_id,
+-                           const char *bucket, const char *day) {
+-  sqlite3_stmt *stmt;
+-  sqlite3_prepare_v2(db,
+-                     "INSERT OR IGNORE INTO msglimit_counted "
+-                     "(message_id, bucket, day) VALUES (?, ?, ?)",
+-                     -1, &stmt, NULL);
+-  sqlite3_bind_int64(stmt, 1, (sqlite3_int64)message_id);
+-  sqlite3_bind_text(stmt, 2, bucket, -1, SQLITE_STATIC);
+-  sqlite3_bind_text(stmt, 3, day, -1, SQLITE_STATIC);
+-  sqlite3_step(stmt);
+-  bool fresh = sqlite3_changes(db) > 0;
+-  sqlite3_finalize(stmt);
+-  return fresh;
++/* UTC day a message was created on, from its id. Unlike event->timestamp this
++ * is always present, including in partial MESSAGE_UPDATE payloads. */
++static bool day_from_snowflake(u64snowflake id, char *buf, size_t sz) {
++  return format_day((time_t)(((id >> 22) + DISCORD_EPOCH_MS) / 1000), buf, sz);
+ }
+ 
+ static bool message_is_media(const struct discord_message *event) {
+@@ -98,9 +109,24 @@ static bool msglimit_is_exempt(const struct discord_message *event) {
+   return false;
+ }
+ 
++/* strict base-10 parse of a whole token: no sign, no trailing junk, no
++ * overflow ("5abc" or "99999999999" used to be silently accepted) */
++static bool parse_u64(const char *s, unsigned long long max,
++                      unsigned long long *out) {
++  if (!s || *s < '0' || *s > '9')
++    return false;
++  errno = 0;
++  char *end = NULL;
++  unsigned long long v = strtoull(s, &end, 10);
++  if (errno || !end || *end != '\0' || v > max)
++    return false;
++  *out = v;
++  return true;
++}
++
+ void msglimit_command(struct discord *client,
+                       const struct discord_message *event) {
+-  if (event->author->bot)
++  if (!event->author || event->author->bot || !event->content)
+     return;
+ 
+   UserCtx ctx = get_ctx_from_message(event);
+@@ -110,9 +136,9 @@ void msglimit_command(struct discord *client,
+     return;
+   }
+ 
+-  char type[16] = "";
+-  int n1 = 0;
+-  sscanf(event->content, " %15s%n", type, &n1);
++  char type[16] = "", uidtok[64] = "", limittok[32] = "", extra[2] = "";
++  int ntok = sscanf(event->content, " %15s %63s %31s %1s", type, uidtok,
++                    limittok, extra);
+ 
+   const char *col = NULL;
+   if (strcmp(type, "text") == 0)
+@@ -123,19 +149,17 @@ void msglimit_command(struct discord *client,
+   u64snowflake target_uid = 0;
+   if (event->mentions && event->mentions->size > 0) {
+     target_uid = event->mentions->array[0].id;
++  } else {
++    unsigned long long uid = 0;
++    if (parse_u64(uidtok, INT64_MAX, &uid))
++      target_uid = (u64snowflake)uid;
+   }
+ 
+-  char uidtok[64] = "";
+-  int n2 = 0;
+-  sscanf(event->content + n1, " %63s%n", uidtok, &n2);
+-  if (!target_uid) {
+-    sscanf(uidtok, "%" SCNu64, &target_uid);
+-  }
+-
+-  int limit = -1;
+-  sscanf(event->content + n1 + n2, " %d", &limit);
++  unsigned long long parsed_limit = 0;
++  bool limit_ok = parse_u64(limittok, INT_MAX, &parsed_limit);
++  int limit = (int)parsed_limit;
+ 
+-  if (!col || !target_uid || limit < 0) {
++  if (ntok != 3 || !col || !target_uid || !limit_ok) {
+     struct discord_create_message reply = {
+         .content = "usage: +msglimit text <uid|mention> <int> | +msglimit "
+                    "media <uid|mention> <int>"};
+@@ -144,7 +168,7 @@ void msglimit_command(struct discord *client,
+   }
+ 
+   sqlite3 *db = customcom_get_db();
+-  sqlite3_stmt *stmt;
++  sqlite3_stmt *stmt = NULL;
+   char sql[256];
+   snprintf(
+       sql, sizeof sql,
+@@ -152,12 +176,22 @@ void msglimit_command(struct discord *client,
+       "ON CONFLICT(guild_id, user_id) DO UPDATE SET %s = excluded.%s",
+       col, col, col);
+ 
+-  sqlite3_prepare_v2(db, sql, -1, &stmt, NULL);
+-  sqlite3_bind_int64(stmt, 1, (sqlite3_int64)event->guild_id);
+-  sqlite3_bind_int64(stmt, 2, (sqlite3_int64)target_uid);
+-  sqlite3_bind_int(stmt, 3, limit);
+-  sqlite3_step(stmt);
++  int rc = sqlite3_prepare_v2(db, sql, -1, &stmt, NULL);
++  if (rc == SQLITE_OK) {
++    sqlite3_bind_int64(stmt, 1, (sqlite3_int64)event->guild_id);
++    sqlite3_bind_int64(stmt, 2, (sqlite3_int64)target_uid);
++    sqlite3_bind_int(stmt, 3, limit);
++    rc = sqlite3_step(stmt);
++  }
+   sqlite3_finalize(stmt);
++  if (rc != SQLITE_DONE) {
++    fprintf(stderr, "msglimit: failed to save limit: %s\n",
++            db ? sqlite3_errmsg(db) : "no database");
++    struct discord_create_message reply = {
++        .content = "msglimit: failed to save the limit."};
++    discord_create_message(client, event->channel_id, &reply, NULL);
++    return;
++  }
+ 
+   char buf[128];
+   if (limit == 0) {
+@@ -172,149 +206,252 @@ void msglimit_command(struct discord *client,
+   discord_create_message(client, event->channel_id, &reply, NULL);
+ }
+ 
+-bool msglimit_enforce(struct discord *client,
+-                      const struct discord_message *event) {
+-  if (msglimit_is_exempt(event))
+-    return false;
+-  if (!event->guild_id)
+-    return false;
++/* ---- storage helpers ----------------------------------------------------- */
+ 
+-  sqlite3 *db = customcom_get_db();
+-  sqlite3_stmt *stmt;
+-  int text_limit = 0, media_limit = 0;
++static const char *bucket_col(bool is_media) {
++  return is_media ? "media_count" : "text_count";
++}
+ 
+-  sqlite3_prepare_v2(db,
+-                     "SELECT text_limit, media_limit FROM msglimit_settings "
+-                     "WHERE guild_id = ? AND user_id = ?",
+-                     -1, &stmt, NULL);
++static bool load_limits(sqlite3 *db, const struct discord_message *event,
++                        int *text_limit, int *media_limit) {
++  sqlite3_stmt *stmt = NULL;
++  *text_limit = *media_limit = 0;
++  if (sqlite3_prepare_v2(db,
++                         "SELECT text_limit, media_limit FROM msglimit_settings "
++                         "WHERE guild_id = ? AND user_id = ?",
++                         -1, &stmt, NULL) != SQLITE_OK)
++    return false;
+   sqlite3_bind_int64(stmt, 1, (sqlite3_int64)event->guild_id);
+   sqlite3_bind_int64(stmt, 2, (sqlite3_int64)event->author->id);
+-  if (sqlite3_step(stmt) == SQLITE_ROW) {
+-    text_limit = sqlite3_column_int(stmt, 0);
+-    media_limit = sqlite3_column_int(stmt, 1);
++  int rc = sqlite3_step(stmt);
++  if (rc == SQLITE_ROW) {
++    *text_limit = sqlite3_column_int(stmt, 0);
++    *media_limit = sqlite3_column_int(stmt, 1);
+   }
+   sqlite3_finalize(stmt);
++  return rc == SQLITE_ROW || rc == SQLITE_DONE;
++}
+ 
+-  bool is_media = message_is_media(event);
+-  int limit = is_media ? media_limit : text_limit;
+-  if (limit <= 0)
++/* add `delta` (+1/-1) to one bucket counter, never going below zero */
++static bool bump_count(sqlite3 *db, const struct discord_message *event,
++                       const char *day, const char *col, int delta) {
++  char sql[256];
++  snprintf(sql, sizeof sql,
++           "INSERT INTO msglimit_counts (guild_id, user_id, day, %s) VALUES "
++           "(?1, ?2, ?3, MAX(?4, 0)) ON CONFLICT(guild_id, user_id, day) DO "
++           "UPDATE SET %s = MAX(%s + ?4, 0)",
++           col, col, col);
++  sqlite3_stmt *stmt = NULL;
++  if (sqlite3_prepare_v2(db, sql, -1, &stmt, NULL) != SQLITE_OK)
+     return false;
+-  char day[16];
+-  get_today_utc(day, sizeof day);
+-  const char *col = is_media ? "media_count" : "text_count";
++  sqlite3_bind_int64(stmt, 1, (sqlite3_int64)event->guild_id);
++  sqlite3_bind_int64(stmt, 2, (sqlite3_int64)event->author->id);
++  sqlite3_bind_text(stmt, 3, day, -1, SQLITE_TRANSIENT);
++  sqlite3_bind_int(stmt, 4, delta);
++  int rc = sqlite3_step(stmt);
++  sqlite3_finalize(stmt);
++  return rc == SQLITE_DONE;
++}
+ 
++static bool read_count(sqlite3 *db, const struct discord_message *event,
++                       const char *day, const char *col, int *out) {
+   char sql[256];
+-  if (msglimit_claim(db, event->id, col, day)) {
+-    snprintf(sql, sizeof sql,
+-             "INSERT INTO msglimit_counts (guild_id, user_id, day, %s) VALUES "
+-             "(?, ?, ?, 1) "
+-             "ON CONFLICT(guild_id, user_id, day) DO UPDATE SET %s = %s + 1",
+-             col, col, col);
+-    sqlite3_prepare_v2(db, sql, -1, &stmt, NULL);
+-    sqlite3_bind_int64(stmt, 1, (sqlite3_int64)event->guild_id);
+-    sqlite3_bind_int64(stmt, 2, (sqlite3_int64)event->author->id);
+-    sqlite3_bind_text(stmt, 3, day, -1, SQLITE_STATIC);
+-    sqlite3_step(stmt);
+-    sqlite3_finalize(stmt);
+-  }
+-
+   snprintf(
+       sql, sizeof sql,
+       "SELECT %s FROM msglimit_counts WHERE guild_id=? AND user_id=? AND day=?",
+       col);
+-  sqlite3_prepare_v2(db, sql, -1, &stmt, NULL);
++  sqlite3_stmt *stmt = NULL;
++  if (sqlite3_prepare_v2(db, sql, -1, &stmt, NULL) != SQLITE_OK)
++    return false;
+   sqlite3_bind_int64(stmt, 1, (sqlite3_int64)event->guild_id);
+   sqlite3_bind_int64(stmt, 2, (sqlite3_int64)event->author->id);
+-  sqlite3_bind_text(stmt, 3, day, -1, SQLITE_STATIC);
+-  int count = 0;
+-  if (sqlite3_step(stmt) == SQLITE_ROW)
+-    count = sqlite3_column_int(stmt, 0);
++  sqlite3_bind_text(stmt, 3, day, -1, SQLITE_TRANSIENT);
++  int rc = sqlite3_step(stmt);
++  *out = rc == SQLITE_ROW ? sqlite3_column_int(stmt, 0) : 0;
+   sqlite3_finalize(stmt);
++  return rc == SQLITE_ROW || rc == SQLITE_DONE;
++}
++
++/* 1 = found (bucket/day filled), 0 = not in ledger, -1 = db error */
++static int ledger_get(sqlite3 *db, u64snowflake message_id, bool *is_media,
++                      char *day, size_t daysz) {
++  sqlite3_stmt *stmt = NULL;
++  if (sqlite3_prepare_v2(db,
++                         "SELECT bucket, day FROM msglimit_ledger "
++                         "WHERE message_id = ?",
++                         -1, &stmt, NULL) != SQLITE_OK)
++    return -1;
++  sqlite3_bind_int64(stmt, 1, (sqlite3_int64)message_id);
++  int rc = sqlite3_step(stmt);
++  int found = rc == SQLITE_ROW ? 1 : rc == SQLITE_DONE ? 0 : -1;
++  if (found == 1) {
++    const char *b = (const char *)sqlite3_column_text(stmt, 0);
++    const char *d = (const char *)sqlite3_column_text(stmt, 1);
++    *is_media = b && strcmp(b, "media_count") == 0;
++    snprintf(day, daysz, "%s", d ? d : "");
++  }
++  sqlite3_finalize(stmt);
++  return found;
++}
+ 
++static bool ledger_exec(sqlite3 *db, const char *sql, u64snowflake message_id,
++                        const char *day, const char *bucket) {
++  sqlite3_stmt *stmt = NULL;
++  if (sqlite3_prepare_v2(db, sql, -1, &stmt, NULL) != SQLITE_OK)
++    return false;
++  sqlite3_bind_int64(stmt, 1, (sqlite3_int64)message_id);
++  if (day)
++    sqlite3_bind_text(stmt, 2, day, -1, SQLITE_TRANSIENT);
++  if (bucket)
++    sqlite3_bind_text(stmt, 3, bucket, -1, SQLITE_STATIC);
++  int rc = sqlite3_step(stmt);
++  sqlite3_finalize(stmt);
++  return rc == SQLITE_DONE;
++}
++
++/* Charge a not-yet-counted message to a bucket. On success *rejected says
++ * whether it pushed the user over `limit`; rejected messages are rolled back
++ * out of the counter (they are about to be deleted) and get no ledger row. */
++static bool admit(sqlite3 *db, const struct discord_message *event,
++                  const char *day, bool is_media, int limit, bool *rejected) {
++  const char *col = bucket_col(is_media);
++  int count = 0;
++  *rejected = false;
++  if (!bump_count(db, event, day, col, +1) ||
++      !read_count(db, event, day, col, &count))
++    return false;
+   if (count > limit) {
+-    discord_delete_message(client, event->channel_id, event->id, NULL, NULL);
+-    return true;
++    *rejected = true;
++    return bump_count(db, event, day, col, -1);
+   }
++  return ledger_exec(db,
++                     "INSERT INTO msglimit_ledger (message_id, day, bucket) "
++                     "VALUES (?, ?, ?)",
++                     event->id, day, col);
++}
++
++/* all ledger + counter changes for one event happen atomically. SAVEPOINT
++ * (unlike BEGIN) is safe even if the shared connection is already inside a
++ * transaction. */
++static bool tx_begin(sqlite3 *db) {
++  return sqlite3_exec(db, "SAVEPOINT msglimit", NULL, NULL, NULL) == SQLITE_OK;
++}
++
++static bool tx_end(sqlite3 *db, bool ok) {
++  if (ok && sqlite3_exec(db, "RELEASE msglimit", NULL, NULL, NULL) == SQLITE_OK)
++    return true;
++  fprintf(stderr, "msglimit: db error, event ignored: %s\n",
++          sqlite3_errmsg(db));
++  sqlite3_exec(db, "ROLLBACK TO msglimit", NULL, NULL, NULL);
++  sqlite3_exec(db, "RELEASE msglimit", NULL, NULL, NULL);
+   return false;
+ }
+ 
++/* ---- gateway entry points ------------------------------------------------ */
++
++bool msglimit_enforce(struct discord *client,
++                      const struct discord_message *event) {
++  if (msglimit_is_exempt(event))
++    return false;
++  if (!event->guild_id || !event->id)
++    return false;
++
++  sqlite3 *db = customcom_get_db();
++  if (!db)
++    return false;
++
++  int text_limit = 0, media_limit = 0;
++  if (!load_limits(db, event, &text_limit, &media_limit))
++    return false;
++
++  bool is_media = message_is_media(event);
++  int limit = is_media ? media_limit : text_limit;
++  if (limit <= 0)
++    return false;
++
++  char day[16];
++  if (!get_today_utc(day, sizeof day))
++    return false;
++
++  if (!tx_begin(db))
++    return false;
++  bool rejected = false, ok = true, seen_media;
++  char seen_day[16];
++  int seen = ledger_get(db, event->id, &seen_media, seen_day, sizeof seen_day);
++  if (seen < 0)
++    ok = false;
++  else if (seen == 0) /* a replayed event for an accepted message is a no-op */
++    ok = admit(db, event, day, is_media, limit, &rejected);
++  if (!tx_end(db, ok) || !rejected)
++    return false;
++
++  discord_delete_message(client, event->channel_id, event->id, NULL, NULL);
++  return true;
++}
++
+ bool message_is_forwarded(const struct discord_message *event) {
+   return event->message_reference && event->message_reference->type == 1;
+ }
+ 
+-static bool apply_media_check(struct discord *client,
+-                              const struct discord_message *event) {
+-  if (!event->guild_id)
++/* MESSAGE_UPDATE: fired for user edits AND for Discord's own link unfurls /
++ * embed refreshes. Only acts when the message is new to the ledger or has
++ * changed bucket; a message that was already accepted is never deleted just
++ * because the user has since reached their limit. */
++static bool apply_edit_check(struct discord *client,
++                             const struct discord_message *event) {
++  if (!event->guild_id || !event->id)
+     return false;
+   if (msglimit_is_exempt(event))
+     return false;
+-  if (!message_is_media(event))
+-    return false;
+ 
+   sqlite3 *db = customcom_get_db();
+-  sqlite3_stmt *stmt;
+-  int media_limit = 0;
++  if (!db)
++    return false;
+ 
+-  sqlite3_prepare_v2(db,
+-                     "SELECT media_limit FROM msglimit_settings WHERE guild_id "
+-                     "= ? AND user_id = ?",
+-                     -1, &stmt, NULL);
+-  sqlite3_bind_int64(stmt, 1, (sqlite3_int64)event->guild_id);
+-  sqlite3_bind_int64(stmt, 2, (sqlite3_int64)event->author->id);
+-  if (sqlite3_step(stmt) == SQLITE_ROW)
+-    media_limit = sqlite3_column_int(stmt, 0);
+-  sqlite3_finalize(stmt);
++  /* an edit to a message from a previous day must not spend today's budget */
++  char day[16], created[16];
++  if (!get_today_utc(day, sizeof day) ||
++      !day_from_snowflake(event->id, created, sizeof created) ||
++      strcmp(created, day) != 0)
++    return false;
+ 
+-  if (media_limit <= 0)
++  int text_limit = 0, media_limit = 0;
++  if (!load_limits(db, event, &text_limit, &media_limit))
+     return false;
+ 
+-  char day[16];
+-  get_today_utc(day, sizeof day);
+-
+-  /* an edit to a message from a previous day must not spend today's budget.
+-   * partial MESSAGE_UPDATE payloads may omit the timestamp (0); in that case
+-   * the dedupe claim below is the only guard, which is still correct. */
+-  if (event->timestamp) {
+-    char created[16];
+-    day_from_ms(event->timestamp, created, sizeof created);
+-    if (strcmp(created, day) != 0)
+-      return false;
+-  }
++  bool is_media = message_is_media(event);
++  int new_limit = is_media ? media_limit : text_limit;
+ 
+-  if (msglimit_claim(db, event->id, "media_count", day)) {
+-    sqlite3_prepare_v2(db,
+-                       "INSERT INTO msglimit_counts (guild_id, user_id, day, "
+-                       "media_count) VALUES (?, ?, ?, 1) "
+-                       "ON CONFLICT(guild_id, user_id, day) DO UPDATE SET "
+-                       "media_count = media_count + 1",
+-                       -1, &stmt, NULL);
+-    sqlite3_bind_int64(stmt, 1, (sqlite3_int64)event->guild_id);
+-    sqlite3_bind_int64(stmt, 2, (sqlite3_int64)event->author->id);
+-    sqlite3_bind_text(stmt, 3, day, -1, SQLITE_STATIC);
+-    sqlite3_step(stmt);
+-    sqlite3_finalize(stmt);
++  if (!tx_begin(db))
++    return false;
++  bool ok = true, rejected = false, was_media = false;
++  char counted_day[16] = "";
++  int seen = ledger_get(db, event->id, &was_media, counted_day,
++                        sizeof counted_day);
++  if (seen < 0) {
++    ok = false;
++  } else if (seen == 1) {
++    if (was_media != is_media) {
++      /* moved between buckets: refund the old one, then judge the new one */
++      ok = bump_count(db, event, counted_day, bucket_col(was_media), -1) &&
++           ledger_exec(db, "DELETE FROM msglimit_ledger WHERE message_id = ?",
++                       event->id, NULL, NULL);
++      if (ok && new_limit > 0)
++        ok = admit(db, event, day, is_media, new_limit, &rejected);
++    }
++  } else if (is_media && new_limit > 0) {
++    /* never counted (e.g. plain text with no text limit) and now carries
++     * media: charge it, otherwise editing media in afterwards is a bypass */
++    ok = admit(db, event, day, true, new_limit, &rejected);
+   }
++  if (!tx_end(db, ok) || !rejected)
++    return false;
+ 
+-  sqlite3_prepare_v2(db,
+-                     "SELECT media_count FROM msglimit_counts WHERE guild_id=? "
+-                     "AND user_id=? AND day=?",
+-                     -1, &stmt, NULL);
+-  sqlite3_bind_int64(stmt, 1, (sqlite3_int64)event->guild_id);
+-  sqlite3_bind_int64(stmt, 2, (sqlite3_int64)event->author->id);
+-  sqlite3_bind_text(stmt, 3, day, -1, SQLITE_STATIC);
+-  int count = 0;
+-  if (sqlite3_step(stmt) == SQLITE_ROW)
+-    count = sqlite3_column_int(stmt, 0);
+-  sqlite3_finalize(stmt);
+-
+-  if (count > media_limit) {
+-    discord_delete_message(client, event->channel_id, event->id, NULL, NULL);
+-    return true;
+-  }
+-  return false;
++  discord_delete_message(client, event->channel_id, event->id, NULL, NULL);
++  return true;
+ }
+ 
+ void msglimit_enforce_edit(struct discord *client,
+                            const struct discord_message *event) {
+-  apply_media_check(client, event);
++  apply_edit_check(client, event);
+ }
+-- 
+2.39.5
+

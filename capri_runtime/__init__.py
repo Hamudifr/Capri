@@ -7,8 +7,25 @@ from .budgets import (
 from .domain_events import (
     DomainEvent, DomainEventValidationError, project_domain_events,
 )
+from .dispatch import (
+    DispatchContractError, DispatchPlan, DispatchReceipt, DispatchState,
+    advance_receipt, canonical_request_digest, dispatch_plan_digest,
+    validate_dispatch_plan,
+)
 from .worker_protocol import (
     WorkerProtocolError, WorkerRequest, WorkerResponse,
+)
+from .worker_transport import (
+    WorkerTransport, WorkerTransportError, WorkerTransportTimeout,
+)
+from .worker_process import SubprocessWorkerTransport, WorkerProcessSpec
+from .dispatcher import (
+    DispatchAuditError, DispatchExecutionError, DispatchQuarantined,
+    DispatchReconciliationRequired, DispatchRejected, DispatchResult,
+    WorkerDispatcher,
+)
+from .dispatch_journal import (
+    DispatchJournalError, SQLiteDispatchJournal, validate_dispatch_journal_snapshot,
 )
 from .worker_registry import (
     InMemoryWorkerRegistry, WorkerConflictError, WorkerDescriptor,
@@ -71,6 +88,8 @@ from .orchestration import (
     ToolOrchestrator,
 )
 from .host import HostToolGateway
+from .agent_forum import SQLiteAgentForum
+from .agent_forum_host import AgentForumGateway, AgentForumInvocation
 from .supervisor_lock import PosixSupervisorLock
 from .host_runtime import CapriHostRuntime, HostRuntimeError, HostWorkerReservation
 from .service import (
@@ -97,6 +116,7 @@ from .sqlite_sessions import SQLiteSessionStore
 from .security_store import SQLiteSecurityStore
 from .memory import MemoryErrorBase, MemoryNotFoundError, MemoryProvider, MemoryRecord, MemoryValidationError, SQLiteMemoryStore, UntrustedMemoryContext, build_untrusted_memory_context, serialize_untrusted_memory_context
 from .notion_memory import MemorySyncError, NotionMemoryAdapter, NotionMemoryTransport
+from .memory_bridge import CompositeMemorySearchProvider, MemoryBridge
 from .notion_rest import NotionRateLimitError, NotionRESTTransport, NotionTransportError, create_notion_memory_adapter_from_environment
 from .goal_coordinator import GoalCoordinator, GoalExecution
 from .goal_reports import GoalEvidenceReport, GoalReport, build_goal_report
@@ -110,6 +130,14 @@ from .execution_evidence import (
     StrategyBinding,
     TaskClassification,
     VerifiedExecutionResult,
+)
+from .research_acquisition import (
+    ResearchAcquisitionError, ResearchFetchRequest, ResearchFetchedSource,
+    ResearchSourceProvider, acquire_sources,
+)
+from .research_evidence import (
+    ClaimRecord, EvidenceLink, ResearchCheckpoint, ResearchEvidenceError,
+    SourceAssessment, SourceRevision, SourceSnapshot, SQLiteResearchEvidenceStore,
 )
 from .strategy_evidence_store import SQLiteStrategyEvidenceManifestStore
 from .strategy_evidence import HostStrategyEvidenceAuthority
@@ -129,6 +157,7 @@ from .strategy_store import (
 from .tasks import (
     SQLiteTaskStore,
     TaskClaim,
+    TaskExecutionContext,
     TaskConflictError,
     TaskEngine,
     TaskError,
@@ -158,7 +187,20 @@ __all__ = [
     "DomainEvent",
     "DomainEventValidationError",
     "project_domain_events",
+    "DispatchContractError", "DispatchPlan", "DispatchReceipt", "DispatchState",
+    "DispatchAuditError", "DispatchExecutionError", "DispatchQuarantined",
+    "DispatchReconciliationRequired", "DispatchRejected", "DispatchResult",
+    "WorkerDispatcher",
+    "DispatchJournalError", "SQLiteDispatchJournal",
+    "validate_dispatch_journal_snapshot",
+    "advance_receipt", "canonical_request_digest", "dispatch_plan_digest",
+    "validate_dispatch_plan",
     "WorkerProtocolError",
+    "WorkerTransport",
+    "WorkerTransportError",
+    "WorkerTransportTimeout",
+    "WorkerProcessSpec",
+    "SubprocessWorkerTransport",
     "WorkerRequest",
     "WorkerResponse",
     "InMemoryWorkerRegistry",
@@ -224,6 +266,9 @@ __all__ = [
     "HostLearningConsentAuthority",
     "LearningConsentAuthorityError",
     "HostToolGateway",
+    "SQLiteAgentForum",
+    "AgentForumGateway",
+    "AgentForumInvocation",
     "CapriHostRuntime",
     "HostRuntimeError",
     "HostWorkerReservation",
@@ -237,6 +282,8 @@ __all__ = [
     "MemoryErrorBase",
     "MemoryNotFoundError",
     "MemoryProvider",
+    "CompositeMemorySearchProvider",
+    "MemoryBridge",
     "MemoryRecord",
     "UntrustedMemoryContext",
     "build_untrusted_memory_context",
@@ -268,6 +315,19 @@ __all__ = [
     "StrategyBinding",
     "TaskClassification",
     "VerifiedExecutionResult",
+    "ResearchAcquisitionError",
+    "ResearchFetchRequest",
+    "ResearchFetchedSource",
+    "ResearchSourceProvider",
+    "acquire_sources",
+    "ClaimRecord",
+    "EvidenceLink",
+    "ResearchCheckpoint",
+    "ResearchEvidenceError",
+    "SourceAssessment",
+    "SourceRevision",
+    "SourceSnapshot",
+    "SQLiteResearchEvidenceStore",
     "SQLiteStrategyEvidenceManifestStore",
     "HostStrategyEvidenceAuthority",
     "ActiveStrategyRecord",
@@ -283,6 +343,7 @@ __all__ = [
     "StrategyVersionRecord",
     "SQLiteTaskStore",
     "TaskClaim",
+    "TaskExecutionContext",
     "TaskConflictError",
     "TaskEngine",
     "TaskError",

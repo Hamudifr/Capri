@@ -27,13 +27,20 @@ from .orchestration import (
 )
 from .runtime import Message, Session, SessionClosedError, SessionStore
 from .sqlite_sessions import SQLiteSessionStore
-from .tasks import SQLiteTaskStore, TaskNotFoundError, TaskRecord, TaskWorker
+from .tasks import (
+    SQLiteTaskStore, TaskNotFoundError, TaskRecord, TaskWorker, TaskExecutionContext,
+)
+from .dispatch import DispatchPlan, canonical_request_digest
+from .dispatcher import DispatchAuditError, DispatchResult, WorkerDispatcher
+from .dispatch_journal import SQLiteDispatchJournal
+from .worker_protocol import PROTOCOL_VERSION, WorkerRequest
+from .worker_transport import WorkerTransport
 from .goals import (
     GoalPlanProposal, GoalRecord, SQLiteGoalStore,
 )
 from .goal_coordinator import GoalCoordinator, GoalExecution
 from .goal_reports import GoalReport, build_goal_report
-from .budgets import BudgetUsage, SQLiteBudgetStore
+from .budgets import BudgetExceededError, BudgetUsage, SQLiteBudgetStore
 from .strategy_store import (
     ActiveStrategyRecord, SQLiteStrategyStore, StrategyActivationEvent,
     StrategyActivationRequest, StrategyVersionRecord,
@@ -166,9 +173,12 @@ class CapriHostRuntime:
     principal-scoped access. TaskWorker remains opt-in; CapriHostService provides
     cooperative in-process lifecycle management, while an external process
     supervisor remains responsible for process restart and OS-level limits.
-    The optional Nexus registry gateway requires separate worker-identity,
-    descriptor, supervisor-observation, host-load and task-policy resolvers.
-    It returns advisory candidates only and never dispatches work or grants permissions.
+    The optional worker registry requires separate worker-identity, descriptor,
+    supervisor-observation, host-load and task-policy resolvers. Candidate
+    discovery remains advisory. Actual dispatch is a separate explicit host
+    operation requiring a principal-owned TaskExecutionContext, a committed
+    reservation, a configured durable dispatch journal, budget authority and
+    an injected WorkerTransport. No process is launched by this runtime.
     """
 
     def __init__(
@@ -188,6 +198,7 @@ class CapriHostRuntime:
         task_store: SQLiteTaskStore | None = None,
         goal_store: SQLiteGoalStore | None = None,
         budget_store: SQLiteBudgetStore | None = None,
+        dispatch_journal: SQLiteDispatchJournal | None = None,
         strategy_store: SQLiteStrategyStore | None = None,
         execution_evidence_journal: SQLiteExecutionEvidenceJournal | None = None,
         strategy_evidence_authority: HostStrategyEvidenceAuthority | None = None,
@@ -237,6 +248,8 @@ class CapriHostRuntime:
             raise HostRuntimeError("budget_store must be a SQLiteBudgetStore")
         if strategy_store is not None and not isinstance(strategy_store, SQLiteStrategyStore):
             raise HostRuntimeError("strategy_store must be a SQLiteStrategyStore")
+        if dispatch_journal is not None and not isinstance(dispatch_journal, SQLiteDispatchJournal):
+            raise HostRuntimeError("dispatch_journal must be a SQLiteDispatchJournal")
         if (
             execution_evidence_journal is not None
             and not isinstance(execution_evidence_journal, SQLiteExecutionEvidenceJournal)
@@ -420,6 +433,19 @@ class CapriHostRuntime:
                     task_worker.engine.set_budget_store(self._budget_store)
             except Exception:
                 raise HostRuntimeError("execution budget store could not be applied consistently") from None
+        if dispatch_journal is not None:
+            if (
+                self._task_store is None
+                or self._worker_registry is None
+                or self._budget_store is None
+                or getattr(dispatch_journal, "_tasks", None) is not self._task_store
+            ):
+                raise HostRuntimeError(
+                    "dispatch journal requires the same task store, a worker registry and a budget store"
+                )
+            if dispatch_journal.integrity_check() != "ok":
+                raise HostRuntimeError("dispatch journal integrity check failed")
+        self._dispatch_journal = dispatch_journal
 
     def _context(self, credential: Any) -> ExecutionContext:
         return self._authority.resolve(credential)
@@ -1266,7 +1292,9 @@ class CapriHostRuntime:
                         )
                     else:
                         released = self._worker_registry.release_reservation(
-                            stored.reservation, authenticated_worker_id=worker_id,
+                            stored.reservation,
+                            authenticated_worker_id=worker_id,
+                            observed_unreserved_in_flight=observed_in_flight,
                         )
             except WorkerRegistryError:
                 self._finish_worker_audit_operation()
@@ -1294,6 +1322,170 @@ class CapriHostRuntime:
             )
             self._finish_worker_audit_operation()
             return released
+
+    def dispatch_worker(
+        self,
+        credential: Any,
+        observer_credential: Any,
+        task_context: TaskExecutionContext,
+        reservation: HostWorkerReservation,
+        request: WorkerRequest,
+        transport: WorkerTransport,
+    ) -> DispatchResult:
+        """Dispatch one request through live host task, policy, budget and journal authority.
+
+        The caller must first reserve and commit worker capacity. The transport
+        is injected by trusted host code; this method never launches a process.
+        """
+        self._require_worker_audit_healthy()
+        if (
+            self._dispatch_journal is None
+            or self._task_store is None
+            or self._budget_store is None
+            or self._worker_registry is None
+            or self._worker_policy_resolver is None
+        ):
+            raise HostRuntimeError(
+                "worker dispatch requires a task store, budget authority, worker registry and dispatch journal"
+            )
+        if type(task_context) is not TaskExecutionContext:
+            raise HostRuntimeError("an exact TaskExecutionContext is required")
+        if type(reservation) is not HostWorkerReservation:
+            raise HostRuntimeError("an exact committed HostWorkerReservation is required")
+        if type(request) is not WorkerRequest:
+            raise HostRuntimeError("an exact WorkerRequest is required")
+        if not isinstance(transport, WorkerTransport):
+            raise HostRuntimeError("a host-injected WorkerTransport is required")
+
+        principal = self._context(credential).principal_id
+        claim = task_context.claim
+        if claim.principal_id != principal or claim.tool != "worker.dispatch":
+            raise HostRuntimeError("worker dispatch context is not bound to this principal task")
+        try:
+            self._task_store.validate_claim(claim)
+        except Exception:
+            raise HostRuntimeError("worker dispatch task claim is stale or invalid") from None
+        if reservation.principal_id != principal or reservation.task_id != claim.task_id:
+            raise HostRuntimeError("worker reservation does not belong to this task principal")
+        if reservation.capability != request.capability:
+            raise HostRuntimeError("worker reservation capability does not match the request")
+        if reservation.protocol_version != PROTOCOL_VERSION:
+            raise HostRuntimeError("worker reservation protocol version is unsupported")
+        if reservation.reservation.committed is not True:
+            raise HostRuntimeError("worker dispatch requires a committed capacity reservation")
+        self._authorize_worker_observer(
+            observer_credential, reservation.reservation.worker_id,
+        )
+        current = self.get_worker_reservation_for_task(credential, claim.task_id)
+        if (
+            current is None
+            or not self._same_host_reservation_context(current, reservation)
+            or current.reservation.committed is not True
+        ):
+            raise HostRuntimeError("committed worker reservation is unavailable or changed")
+
+        def release_if_still_owned() -> bool:
+            try:
+                current_reservation = self.get_worker_reservation_for_task(
+                    credential, claim.task_id,
+                )
+                if current_reservation is None:
+                    return True
+                if not self._same_host_reservation_context(current_reservation, reservation):
+                    return False
+                return self.release_worker_reservation(
+                    observer_credential, current_reservation,
+                )
+            except Exception:
+                return False
+
+        try:
+            plan = DispatchPlan(
+                principal_id=principal,
+                task_id=claim.task_id,
+                worker_id=reservation.reservation.worker_id,
+                descriptor_revision=reservation.reservation.descriptor_revision,
+                capability=reservation.capability,
+                protocol_version=reservation.protocol_version,
+                reservation_id_digest=hashlib.sha256(
+                    reservation.reservation.token.encode("utf-8")
+                ).hexdigest(),
+                request=request,
+                request_digest=canonical_request_digest(request),
+            )
+        except Exception:
+            if not release_if_still_owned():
+                self._worker_audit_healthy = False
+                raise HostRuntimeError(
+                    "invalid dispatch plan left a committed worker reservation unresolved"
+                ) from None
+            raise HostRuntimeError("worker dispatch plan is invalid") from None
+
+        def authorize(current_plan: DispatchPlan) -> bool:
+            self._task_store.validate_claim(claim)
+            allowed_workers = self._worker_policy_allowlist(
+                current_plan.principal_id, current_plan.task_id, current_plan.capability,
+            )
+            return current_plan.worker_id in allowed_workers
+
+        def reserve_budget(current_plan: DispatchPlan) -> bool:
+            request_bytes = current_plan.request.to_json().encode("utf-8")
+            try:
+                self._budget_store.reserve_for_principal(
+                    current_plan.principal_id,
+                    {"tool_calls": 1, "task_input_bytes": len(request_bytes)},
+                )
+            except BudgetExceededError:
+                return False
+            return True
+
+        def verify_reservation(current_plan: DispatchPlan) -> bool:
+            current_reservation = self.get_worker_reservation_for_task(
+                credential, current_plan.task_id,
+            )
+            return (
+                current_reservation is not None
+                and current_reservation.reservation.committed is True
+                and self._same_host_reservation_context(current_reservation, reservation)
+            )
+
+        def pre_dispatch_check(current_plan: DispatchPlan) -> bool:
+            self._task_store.validate_claim(claim)
+            allowed_workers = self._worker_policy_allowlist(
+                current_plan.principal_id, current_plan.task_id, current_plan.capability,
+            )
+            current_reservation = self.get_worker_reservation_for_task(
+                credential, current_plan.task_id,
+            )
+            return (
+                current_plan.worker_id in allowed_workers
+                and current_reservation is not None
+                and current_reservation.reservation.committed is True
+                and self._same_host_reservation_context(current_reservation, reservation)
+            )
+
+        dispatcher = WorkerDispatcher(
+            transport,
+            authorize=authorize,
+            reserve_budget=reserve_budget,
+            verify_reservation=verify_reservation,
+            pre_dispatch_check=pre_dispatch_check,
+            release_reservation=lambda _plan: self.release_worker_reservation(
+                observer_credential, reservation,
+            ),
+            record_receipt=self._dispatch_journal.record_receipt,
+        )
+        try:
+            return dispatcher.dispatch(plan)
+        except DispatchAuditError:
+            if not release_if_still_owned():
+                self._worker_audit_healthy = False
+                raise HostRuntimeError(
+                    "dispatch receipt failure left a committed worker reservation unresolved"
+                ) from None
+            raise HostRuntimeError(
+                "dispatch receipt persistence failed before worker request transmission"
+            ) from None
 
     def get_budget_usage(self, credential: Any) -> BudgetUsage:
         """Return only the authenticated principal's current budget-window usage."""
@@ -1330,7 +1522,10 @@ class CapriHostRuntime:
             raise HostRuntimeError("no task store is configured")
         if self._task_worker is None:
             raise HostRuntimeError("principal task creation requires a configured task worker")
-        allowed = self._task_worker.engine.principal_handlers
+        allowed = (
+            frozenset(self._task_worker.engine.principal_handlers)
+            | frozenset(self._task_worker.engine.principal_context_handlers)
+        )
         if type(plan) is list:
             for step in plan:
                 if type(step) is dict and type(step.get("tool")) is str:
@@ -1489,7 +1684,10 @@ class CapriHostRuntime:
             raise HostRuntimeError("goal planning requires a configured principal task registry")
         return self._goal_store.save_plan_for_principal(
             goal_id, context.principal_id, proposal,
-            frozenset(self._task_worker.engine.principal_handlers),
+            (
+                frozenset(self._task_worker.engine.principal_handlers)
+                | frozenset(self._task_worker.engine.principal_context_handlers)
+            ),
             expected_version=expected_version,
         )
 
@@ -1499,7 +1697,10 @@ class CapriHostRuntime:
         return GoalCoordinator(
             self._goal_store,
             self._task_store,
-            frozenset(self._task_worker.engine.principal_handlers),
+            (
+                frozenset(self._task_worker.engine.principal_handlers)
+                | frozenset(self._task_worker.engine.principal_context_handlers)
+            ),
         )
 
     def prepare_goal(
@@ -1629,6 +1830,7 @@ class CapriHostRuntime:
             "goals": self._goal_store,
             "budgets": self._budget_store,
             "worker_registry": self._worker_registry,
+            "dispatch_journal": self._dispatch_journal,
         }
         health: dict[str, str] = {}
         for name, store in stores.items():

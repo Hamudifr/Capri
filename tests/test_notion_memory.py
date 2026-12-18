@@ -2,7 +2,10 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
-from capri_runtime.memory import MemoryConflictError, MemoryNotFoundError, MemoryValidationError
+from capri_runtime.memory import (
+    MemoryConflictError, MemoryNotFoundError, MemoryValidationError,
+    build_untrusted_memory_context,
+)
 from capri_runtime.notion_memory import MemorySyncError, NotionMemoryAdapter
 
 
@@ -372,6 +375,27 @@ class NotionMemoryAdapterTests(unittest.TestCase):
             self.store.correct(old.memory_id, content="Replacement.").memory_id,
             replacement_id,
         )
+
+    def test_context_builder_keeps_active_memory_when_review_correction_competes_for_limit(self):
+        old = self.create(title="Shared Project", content="Original active memory.")
+        self.transport.pages[old.memory_id]["last_edited_time"] = "2000-01-01T00:00:00+00:00"
+        self.transport.fail_archive = True
+        with self.assertRaises(MemorySyncError) as caught:
+            self.store.correct(old.memory_id, content="Replacement awaiting review.")
+        replacement = self.store.get(caught.exception.new_memory_id)
+        predecessor = self.store.get(old.memory_id)
+        self.assertEqual(replacement.status, "review")
+        self.assertEqual(predecessor.status, "active")
+
+        # Administrative search intentionally continues to include Review rows.
+        self.assertEqual(
+            self.store.search("Shared Project", limit=1),
+            (replacement,),
+        )
+
+        # Context retrieval must filter eligibility before the provider applies limit=1.
+        context = build_untrusted_memory_context(self.store, "Shared Project", limit=1)
+        self.assertEqual(context.records, (predecessor,))
 
     def test_reconcile_finishes_interruption_after_predecessor_archival(self):
         old = self.create()
