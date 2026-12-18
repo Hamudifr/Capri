@@ -377,7 +377,7 @@ class NotionMemoryAdapterTests(unittest.TestCase):
         )
 
     def test_context_builder_keeps_active_memory_when_review_correction_competes_for_limit(self):
-        old = self.create(title="Shared memory", content="Original active memory.")
+        old = self.create(title="Shared Project", content="Original active memory.")
         self.transport.pages[old.memory_id]["last_edited_time"] = "2000-01-01T00:00:00+00:00"
         self.transport.fail_archive = True
         with self.assertRaises(MemorySyncError) as caught:
@@ -389,12 +389,12 @@ class NotionMemoryAdapterTests(unittest.TestCase):
 
         # Administrative search intentionally continues to include Review rows.
         self.assertEqual(
-            self.store.search("Shared memory", limit=1),
+            self.store.search("Shared Project", limit=1),
             (replacement,),
         )
 
         # Context retrieval must filter eligibility before the provider applies limit=1.
-        context = build_untrusted_memory_context(self.store, "Shared memory", limit=1)
+        context = build_untrusted_memory_context(self.store, "Shared Project", limit=1)
         self.assertEqual(context.records, (predecessor,))
 
     def test_reconcile_finishes_interruption_after_predecessor_archival(self):
