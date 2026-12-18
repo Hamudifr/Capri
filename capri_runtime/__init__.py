@@ -7,8 +7,25 @@ from .budgets import (
 from .domain_events import (
     DomainEvent, DomainEventValidationError, project_domain_events,
 )
+from .dispatch import (
+    DispatchContractError, DispatchPlan, DispatchReceipt, DispatchState,
+    advance_receipt, canonical_request_digest, dispatch_plan_digest,
+    validate_dispatch_plan,
+)
 from .worker_protocol import (
     WorkerProtocolError, WorkerRequest, WorkerResponse,
+)
+from .worker_transport import (
+    WorkerTransport, WorkerTransportError, WorkerTransportTimeout,
+)
+from .worker_process import SubprocessWorkerTransport, WorkerProcessSpec
+from .dispatcher import (
+    DispatchAuditError, DispatchExecutionError, DispatchQuarantined,
+    DispatchReconciliationRequired, DispatchRejected, DispatchResult,
+    WorkerDispatcher,
+)
+from .dispatch_journal import (
+    DispatchJournalError, SQLiteDispatchJournal, validate_dispatch_journal_snapshot,
 )
 from .worker_registry import (
     InMemoryWorkerRegistry, WorkerConflictError, WorkerDescriptor,
@@ -138,6 +155,7 @@ from .strategy_store import (
 from .tasks import (
     SQLiteTaskStore,
     TaskClaim,
+    TaskExecutionContext,
     TaskConflictError,
     TaskEngine,
     TaskError,
@@ -167,7 +185,20 @@ __all__ = [
     "DomainEvent",
     "DomainEventValidationError",
     "project_domain_events",
+    "DispatchContractError", "DispatchPlan", "DispatchReceipt", "DispatchState",
+    "DispatchAuditError", "DispatchExecutionError", "DispatchQuarantined",
+    "DispatchReconciliationRequired", "DispatchRejected", "DispatchResult",
+    "WorkerDispatcher",
+    "DispatchJournalError", "SQLiteDispatchJournal",
+    "validate_dispatch_journal_snapshot",
+    "advance_receipt", "canonical_request_digest", "dispatch_plan_digest",
+    "validate_dispatch_plan",
     "WorkerProtocolError",
+    "WorkerTransport",
+    "WorkerTransportError",
+    "WorkerTransportTimeout",
+    "WorkerProcessSpec",
+    "SubprocessWorkerTransport",
     "WorkerRequest",
     "WorkerResponse",
     "InMemoryWorkerRegistry",
@@ -307,6 +338,7 @@ __all__ = [
     "StrategyVersionRecord",
     "SQLiteTaskStore",
     "TaskClaim",
+    "TaskExecutionContext",
     "TaskConflictError",
     "TaskEngine",
     "TaskError",
