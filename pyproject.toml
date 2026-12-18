@@ -18,6 +18,9 @@ classifiers = [
 ]
 dependencies = []
 
+[project.optional-dependencies]
+provenance = ["PyNaCl>=1.5"]
+
 [project.urls]
 Repository = "https://github.com/Hamudifr/Capri"
 Documentation = "https://github.com/Hamudifr/Capri/tree/main/docs"
