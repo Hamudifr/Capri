@@ -1,7 +1,9 @@
 """Principal-scoped, fail-closed execution budgets with conservative reservations.
 
 Budgets count provider calls/input bytes, tool calls, and task steps/input bytes.
-They do not measure provider tokens, money, or wall-clock handler time. Provider token and latency telemetry is surfaced separately and is not enforced as a budget.
+Optional token dimensions (input/output/total) are enforced only when a policy
+sets them; the default policy leaves them unbounded for backward compatibility.
+Budgets do not measure money or wall-clock handler time.
 """
 from __future__ import annotations
 
@@ -44,7 +46,12 @@ _DIMENSIONS = {
     "tool_calls": "max_tool_calls",
     "task_steps": "max_task_steps",
     "task_input_bytes": "max_task_input_bytes",
+    "input_tokens": "max_input_tokens",
+    "output_tokens": "max_output_tokens",
+    "total_tokens": "max_total_tokens",
 }
+
+_TOKEN_DIMENSIONS = ("input_tokens", "output_tokens", "total_tokens")
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,6 +62,9 @@ class BudgetPolicy:
     max_tool_calls: int = 80
     max_task_steps: int = 100
     max_task_input_bytes: int = 2_097_152
+    max_input_tokens: int | None = None
+    max_output_tokens: int | None = None
+    max_total_tokens: int | None = None
 
     def __post_init__(self) -> None:
         for name in (
@@ -72,6 +82,10 @@ class BudgetPolicy:
             raise BudgetValidationError("task-step budget exceeds the supported hard maximum")
         if self.max_provider_input_bytes > 1_073_741_824 or self.max_task_input_bytes > 1_073_741_824:
             raise BudgetValidationError("byte budget exceeds the supported hard maximum")
+        for name in ("max_input_tokens", "max_output_tokens", "max_total_tokens"):
+            value = getattr(self, name)
+            if value is not None and (type(value) is not int or value < 1 or value > 1_073_741_824):
+                raise BudgetValidationError(f"{name} must be None or a positive integer")
 
 
 @dataclass(frozen=True, slots=True)
@@ -241,10 +255,14 @@ class SQLiteBudgetStore:
     def _policy_from_json(value: str) -> BudgetPolicy:
         try:
             data = json.loads(value)
-            if type(data) is not dict or set(data) != {
+            legacy = {
                 "window_seconds", "max_provider_calls", "max_provider_input_bytes",
                 "max_tool_calls", "max_task_steps", "max_task_input_bytes",
-            }:
+            }
+            current = legacy | {
+                "max_input_tokens", "max_output_tokens", "max_total_tokens",
+            }
+            if type(data) is not dict or set(data) not in (legacy, current):
                 raise ValueError
             return BudgetPolicy(**data)
         except (TypeError, ValueError, BudgetValidationError):
@@ -335,6 +353,8 @@ class SQLiteBudgetStore:
                 for dimension, amount in normalized.items():
                     used = used_by_dimension.get(dimension, 0)
                     limit = getattr(policy, _DIMENSIONS[dimension])
+                    if limit is None:
+                        continue
                     if amount > limit:
                         connection.execute("ROLLBACK")
                         raise BudgetExceededError(dimension, reset_at, permanent=True)

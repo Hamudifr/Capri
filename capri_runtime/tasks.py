@@ -205,6 +205,31 @@ class TaskClaim:
     principal_id: str | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class TaskExecutionContext:
+    """Frozen wrapper around an isolated claim snapshot for trusted host handlers.
+
+    The nested JSON input is a detached copy, not a deeply immutable mapping.
+    This value is not an authorization token. A host must revalidate claim
+    ownership and lease state through SQLiteTaskStore before any side effect.
+    """
+    claim: TaskClaim
+
+    def __post_init__(self) -> None:
+        if type(self.claim) is not TaskClaim or self.claim.principal_id is None:
+            raise TaskValidationError("execution context requires a principal-owned TaskClaim")
+        if type(self.claim.input) is not dict:
+            raise TaskValidationError("execution context claim input must be an object")
+        _, snapshot = _json(self.claim.input, label="execution context claim input")
+        if not isinstance(snapshot, dict):
+            raise TaskValidationError("execution context claim input must be an object")
+        object.__setattr__(self, "claim", TaskClaim(
+            self.claim.task_id, self.claim.executor_id, self.claim.step_index,
+            self.claim.attempt, self.claim.idempotency_key, self.claim.tool,
+            snapshot, self.claim.lease_until, self.claim.principal_id,
+        ))
+
+
 class SQLiteTaskStore:
     """Private SQLite task state with atomic claims and cross-process leases.
 
@@ -1409,6 +1434,18 @@ class SQLiteTaskStore:
                 raise TaskValidationError(
                     "task store contains an invalid worker registry snapshot"
                 ) from None
+        if connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='dispatch_journal_heads'"
+        ).fetchone() is not None or connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='dispatch_journal_events'"
+        ).fetchone() is not None:
+            try:
+                from .dispatch_journal import validate_dispatch_journal_snapshot
+                validate_dispatch_journal_snapshot(connection)
+            except Exception:
+                raise TaskValidationError(
+                    "task store contains an invalid dispatch journal snapshot"
+                ) from None
 
     def backup_to(self, destination_path: str) -> str:
         """Create a private, consistent task-state snapshot without overwriting."""
@@ -1447,10 +1484,12 @@ class TaskEngine:
     """Run one claimed task step per call; hosts own scheduling and worker lifecycle.
 
     Legacy unowned tasks use handlers(input_dict, stable_idempotency_key).
-    Principal-owned tasks require principal_handlers(
-    input_dict, stable_idempotency_key, principal_id) and never fall back to the
-    legacy map. Both handler classes must be trusted host code, enforce current
-    resource authorization, and make side effects idempotent with the key.
+    Principal-owned tasks require either principal_handlers(
+    input_dict, stable_idempotency_key, principal_id) or principal_context_handlers(
+    input_dict, TaskExecutionContext); neither falls back to the legacy map.
+    Context handlers receive a claim snapshot, not an authorization token. Both
+    handler classes must be trusted host code, enforce current resource
+    authorization, and make side effects idempotent with the key.
     Model-proposed tool calls must still pass through ToolExecutor and host policy.
     """
 
@@ -1460,6 +1499,7 @@ class TaskEngine:
         executor_id: str, lease_seconds: int = 60,
         *,
         principal_handlers: Mapping[str, Callable[[dict[str, Any], str, str], Any]] | None = None,
+        principal_context_handlers: Mapping[str, Callable[[dict[str, Any], TaskExecutionContext], Any]] | None = None,
         budget_store: SQLiteBudgetStore | None = None,
         execution_evidence_journal: Any | None = None,
         execution_evidence_credential: Callable[[TaskClaim], Any] | None = None,
@@ -1485,6 +1525,18 @@ class TaskEngine:
             if not callable(handler):
                 raise TaskValidationError("every principal handler must be callable")
             principal_copied[name] = handler
+        if principal_context_handlers is None:
+            principal_context_handlers = {}
+        if not isinstance(principal_context_handlers, Mapping) or len(principal_context_handlers) > 128:
+            raise TaskValidationError("principal_context_handlers must be a bounded mapping")
+        context_copied = {}
+        for name, handler in principal_context_handlers.items():
+            _text(name, "principal context handler name", 64)
+            if not callable(handler):
+                raise TaskValidationError("every principal context handler must be callable")
+            context_copied[name] = handler
+        if set(principal_copied).intersection(context_copied):
+            raise TaskValidationError("principal handler maps must not contain duplicate tool names")
         if isinstance(lease_seconds, bool) or not isinstance(lease_seconds, int) or not 5 <= lease_seconds <= 3600:
             raise TaskValidationError("lease_seconds must be between 5 and 3600")
         if budget_store is not None and not isinstance(budget_store, SQLiteBudgetStore):
@@ -1492,6 +1544,7 @@ class TaskEngine:
         self.store = store
         self.handlers = copied
         self.principal_handlers = principal_copied
+        self.principal_context_handlers = context_copied
         self.executor_id = executor_id
         self.lease_seconds = lease_seconds
         self.budget_store = budget_store
@@ -1549,15 +1602,20 @@ class TaskEngine:
                 )
             invoke = lambda: handler(handler_input, claim.idempotency_key)
         else:
-            handler = self.principal_handlers.get(claim.tool)
-            if handler is None:
-                return self.store.fail_step(
-                    claim, "principal_handler_required", retry_delay_seconds=0,
-                    now=now, retryable=False,
+            context_handler = self.principal_context_handlers.get(claim.tool)
+            if context_handler is not None:
+                context = TaskExecutionContext(claim)
+                invoke = lambda: context_handler(handler_input, context)
+            else:
+                handler = self.principal_handlers.get(claim.tool)
+                if handler is None:
+                    return self.store.fail_step(
+                        claim, "principal_handler_required", retry_delay_seconds=0,
+                        now=now, retryable=False,
+                    )
+                invoke = lambda: handler(
+                    handler_input, claim.idempotency_key, claim.principal_id
                 )
-            invoke = lambda: handler(
-                handler_input, claim.idempotency_key, claim.principal_id
-            )
         if self.budget_store is not None and claim.principal_id is not None:
             try:
                 input_bytes = len(json.dumps(
@@ -1624,7 +1682,7 @@ class TaskEngine:
             self.executor_id,
             self.lease_seconds,
             now,
-            principal_tools=frozenset(self.principal_handlers),
+            principal_tools=frozenset(self.principal_handlers) | frozenset(self.principal_context_handlers),
             allow_budget_wait=self.budget_store is not None,
         )
         if claim is None:
@@ -1660,7 +1718,7 @@ class TaskWorker:
         claim = engine.store.claim_next(
             engine.executor_id,
             engine.lease_seconds,
-            principal_tools=frozenset(engine.principal_handlers),
+            principal_tools=frozenset(engine.principal_handlers) | frozenset(engine.principal_context_handlers),
             allow_budget_wait=engine.budget_store is not None,
         )
         if claim is None:
