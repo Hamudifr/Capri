@@ -99,6 +99,7 @@ from .sqlite_sessions import SQLiteSessionStore
 from .security_store import SQLiteSecurityStore
 from .memory import MemoryErrorBase, MemoryNotFoundError, MemoryProvider, MemoryRecord, MemoryValidationError, SQLiteMemoryStore, UntrustedMemoryContext, build_untrusted_memory_context, serialize_untrusted_memory_context
 from .notion_memory import MemorySyncError, NotionMemoryAdapter, NotionMemoryTransport
+from .memory_bridge import CompositeMemorySearchProvider, MemoryBridge
 from .notion_rest import NotionRateLimitError, NotionRESTTransport, NotionTransportError, create_notion_memory_adapter_from_environment
 from .goal_coordinator import GoalCoordinator, GoalExecution
 from .goal_reports import GoalEvidenceReport, GoalReport, build_goal_report
@@ -112,6 +113,14 @@ from .execution_evidence import (
     StrategyBinding,
     TaskClassification,
     VerifiedExecutionResult,
+)
+from .research_acquisition import (
+    ResearchAcquisitionError, ResearchFetchRequest, ResearchFetchedSource,
+    ResearchSourceProvider, acquire_sources,
+)
+from .research_evidence import (
+    ClaimRecord, EvidenceLink, ResearchCheckpoint, ResearchEvidenceError,
+    SourceAssessment, SourceRevision, SourceSnapshot, SQLiteResearchEvidenceStore,
 )
 from .strategy_evidence_store import SQLiteStrategyEvidenceManifestStore
 from .strategy_evidence import HostStrategyEvidenceAuthority
@@ -242,6 +251,8 @@ __all__ = [
     "MemoryErrorBase",
     "MemoryNotFoundError",
     "MemoryProvider",
+    "CompositeMemorySearchProvider",
+    "MemoryBridge",
     "MemoryRecord",
     "UntrustedMemoryContext",
     "build_untrusted_memory_context",
@@ -273,6 +284,19 @@ __all__ = [
     "StrategyBinding",
     "TaskClassification",
     "VerifiedExecutionResult",
+    "ResearchAcquisitionError",
+    "ResearchFetchRequest",
+    "ResearchFetchedSource",
+    "ResearchSourceProvider",
+    "acquire_sources",
+    "ClaimRecord",
+    "EvidenceLink",
+    "ResearchCheckpoint",
+    "ResearchEvidenceError",
+    "SourceAssessment",
+    "SourceRevision",
+    "SourceSnapshot",
+    "SQLiteResearchEvidenceStore",
     "SQLiteStrategyEvidenceManifestStore",
     "HostStrategyEvidenceAuthority",
     "ActiveStrategyRecord",
