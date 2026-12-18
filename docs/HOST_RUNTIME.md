@@ -101,6 +101,55 @@ result = host.run_turn(request_credential, session.session_id, "Hello")
 
 The OpenAI adapter reads `OPENAI_API_KEY` and `CAPRI_OPENAI_MODEL` only when explicitly constructed from the environment. Its first model call can incur separate API charges. This documentation and test suite make no provider request and do not provision credentials.
 
+## Memory bridge composition
+
+```python
+from capri_runtime import (
+    CapriHostRuntime,
+    CompositeMemorySearchProvider,
+    MemoryBridge,
+    SQLiteMemoryStore,
+    create_notion_memory_adapter_from_environment,
+    create_notion_knowledge_graph_provider_from_environment,
+)
+
+local_memory = SQLiteMemoryStore("/private/capri/memory.sqlite3")
+notion_memory = create_notion_memory_adapter_from_environment()
+notion_graph = create_notion_knowledge_graph_provider_from_environment(
+    neuron_data_source_id="YOUR_NEURONS_DATA_SOURCE_ID",
+    synapse_data_source_id="YOUR_SYNAPSES_DATA_SOURCE_ID",
+)
+
+# Keep one composed provider per authorized principal. The callback is trusted
+# host code, not a model tool or a value supplied by the request.
+owner_memory = CompositeMemorySearchProvider((local_memory, notion_memory))
+
+def memory_provider_for_principal(principal_id, session_id, user_text):
+    return owner_memory if principal_id == OWNER_PRINCIPAL_ID else None
+
+def knowledge_provider_for_principal(principal_id, session_id, user_text):
+    return notion_graph if principal_id == OWNER_PRINCIPAL_ID else None
+
+memory_bridge = MemoryBridge(
+    memory_provider_for_principal=memory_provider_for_principal,
+    knowledge_provider_for_principal=knowledge_provider_for_principal,
+)
+host = CapriHostRuntime(
+    authority,
+    sessions,
+    orchestrator,
+    **memory_bridge.host_kwargs(),
+)
+```
+
+The host authenticates the credential and verifies session ownership before either resolver runs. `CompositeMemorySearchProvider` merges SQLite and Notion search results using Capri's shared relevance scorer. Duplicate IDs use the newest revision; conflicting records with the same revision timestamp fail closed. The bridge delivers memory and graph results through the existing separate untrusted-context adapter methods. It does not merge them into transcript history or trusted instructions.
+
+**Principal isolation is the host's responsibility.** The example is for one configured owner. A multi-user host must return a principal-specific provider (or an ACL-enforcing wrapper) for each authenticated principal. A shared SQLite store or workspace-wide Notion data source is not automatically tenant-isolated by this bridge. Do not expose provider selection or raw records as model tools.
+
+The memory query is bounded to 500 characters and the graph query to 4,000 characters; long requests retain both their opening and closing text for retrieval while the model still receives the full user request. GitHub documents can be represented as sourced memory records or graph evidence with their canonical GitHub URLs. This is source-linked retrieval, **not an automatic GitHub crawler or continuous GitHub-to-Notion synchronization service**.
+
+The Notion factories require host-provided credentials/configuration. Construction and offline tests do not make a Notion or model-provider request. The OpenAI adapter's first live request may incur API charges; do not make one without explicit authorization.
+
 ## Execution and worker boundaries
 
 `CapriHostRuntime` returns the committed `OrchestrationResult`. Per the owner's 2026-11-27 directive there is no approval workflow anywhere in the runtime: Capri is the sole decision-maker and executes under the host's trusted permission checks. Do not treat a model-generated tool call as host authority.
