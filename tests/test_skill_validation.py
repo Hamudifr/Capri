@@ -26,8 +26,9 @@ class SkillValidationTests(unittest.TestCase):
     def test_repository_skill_packages_pass_validation(self):
         report = validate_skill_tree(ROOT)
         self.assertEqual(report["status"], "pass", report)
-        self.assertEqual(report["summary"]["skills"], 3)
-        self.assertEqual(report["summary"]["valid"], 3)
+        self.assertEqual(report["summary"]["skills"], 4)
+        self.assertEqual(report["summary"]["valid"], 4)
+        self.assertTrue(any(item["name"] == "visual-production" for item in report["skills"]))
 
     def test_accepts_spec_optional_metadata_and_valid_relative_references(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -279,7 +280,8 @@ class SkillValidationTests(unittest.TestCase):
         report = json.loads(output.getvalue())
         self.assertEqual(exit_code, 0)
         self.assertEqual(report["tool"], "capri-skill-validator")
-        self.assertEqual(report["summary"]["valid"], 3)
+        self.assertEqual(report["summary"]["valid"], 4)
+        self.assertTrue(any(item["name"] == "visual-production" for item in report["skills"]))
 
     def test_cli_returns_nonzero_for_invalid_skill_tree(self):
         with tempfile.TemporaryDirectory() as directory:
