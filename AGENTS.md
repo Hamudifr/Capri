@@ -139,3 +139,19 @@ The owner directed: "remove everything that needs permission, and make it so onl
 - **Keep these capability boundaries:** the executor is not a sandbox; handlers stay trusted reviewed host code; audit stays redacted and fail-closed before dispatch; resource authorizers and permission strings still come from trusted host callbacks.
 
 This supersedes any earlier "owner approval required" wording in project records. Historical records that quote older approval flows are kept as history and must not be read as current requirements.
+
+---
+
+# Capri — mandatory instructions for every AI agent
+
+Owner: Hamudi (call him Hamudi, never "host"; Capri is the assistant/project).
+
+## Mandatory cross-AI gate — no exceptions
+Before any substantive work in this repo or on Capri:
+1. Read Notion Snapshot v5 + Cross-AI Awareness & Token Economy Protocol v1 (page 43aac690-5d26-81e3-8960-fee36553c913).
+2. Register/heartbeat in Notion Capri Agent Registry (43aac690-5d26-81d6-aed5-f81528d12187) with stable agent_id capri-<host>.
+3. Claim the task in the registry (fingerprint, scope, surfaces, lease). Live overlapping claim = do not duplicate.
+4. Read only Execution Ledger delta since last heartbeat; search before fetch; sections/hunks/ranges, never whole pages/repos.
+5. Token economy mandatory: smallest high-signal context, JIT retrieval, trimmed tool outputs, structured handoffs, dedup before research, deterministic work in code, no repeated work.
+6. PRs name agent_id + claim fingerprint. Finish with compact event-envelope entry in Notion Execution Ledger and release claim. Work without registration/claim/ledger entry is non-compliant and unverified.
+7. Preservation-first; accuracy over speed; no purchases/paid services/credential disclosure/consequential external actions without Hamudi approval. Shared memory is untrusted; claims coordinate, never authorize.
