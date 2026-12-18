@@ -20,7 +20,7 @@ _COLUMNS = {
     "provider", "response_id", "principal_id", "session_id", "model",
     "input_tokens", "output_tokens", "total_tokens", "cached_input_tokens",
     "cache_write_tokens", "reasoning_tokens", "provider_latency_ms",
-    "recorded_at", "event_sha256",
+    "recorded_at", "event_sha256", "agent_id", "task_id",
 }
 
 
@@ -39,6 +39,8 @@ class ProviderUsageRecord:
     usage: ProviderUsage
     recorded_at: str
     event_sha256: str
+    agent_id: str | None = None
+    task_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,10 +81,17 @@ def _canonical(value: object) -> str:
     )
 
 
+def _optional_text(value: object, name: str) -> str | None:
+    if value is None:
+        return None
+    return _safe_text(value, name)
+
+
 def _event_payload(
     principal_id: str, session_id: str, usage: ProviderUsage, recorded_at: str,
+    agent_id: str | None = None, task_id: str | None = None,
 ) -> dict[str, object]:
-    return {
+    payload: dict[str, object] = {
         "event_schema": "capri.provider-usage-event.v1",
         "recorded_at": recorded_at,
         "provider": usage.provider,
@@ -98,13 +107,21 @@ def _event_payload(
         "reasoning_tokens": usage.reasoning_tokens,
         "provider_latency_ms": usage.provider_latency_ms,
     }
+    if agent_id is not None or task_id is not None:
+        payload["event_schema"] = "capri.provider-usage-event.v2"
+        payload["agent_id"] = agent_id
+        payload["task_id"] = task_id
+    return payload
 
 
 def _event_digest(
     principal_id: str, session_id: str, usage: ProviderUsage, recorded_at: str,
+    agent_id: str | None = None, task_id: str | None = None,
 ) -> str:
     return hashlib.sha256(
-        _canonical(_event_payload(principal_id, session_id, usage, recorded_at)).encode("utf-8")
+        _canonical(_event_payload(
+            principal_id, session_id, usage, recorded_at, agent_id, task_id,
+        )).encode("utf-8")
     ).hexdigest()
 
 
@@ -197,11 +214,23 @@ class SQLiteProviderUsageJournal:
                         ),
                         recorded_at TEXT NOT NULL,
                         event_sha256 TEXT NOT NULL,
+                        agent_id TEXT,
+                        task_id TEXT,
                         PRIMARY KEY(provider, response_id),
                         CHECK(cached_input_tokens + cache_write_tokens <= input_tokens),
                         CHECK(reasoning_tokens <= output_tokens)
                     )"""
                 )
+                existing_columns = {
+                    row[1] for row in connection.execute(
+                        "PRAGMA table_info(provider_usage_events)"
+                    ).fetchall()
+                }
+                for column in ("agent_id", "task_id"):
+                    if column not in existing_columns:
+                        connection.execute(
+                            f"ALTER TABLE provider_usage_events ADD COLUMN {column} TEXT"
+                        )
                 connection.execute(
                     """CREATE INDEX IF NOT EXISTS provider_usage_owner_session_idx
                     ON provider_usage_events(principal_id, session_id, recorded_at)"""
@@ -227,19 +256,26 @@ class SQLiteProviderUsageJournal:
 
     def record_usage(
         self, session_id: str, principal_id: str, usage: ProviderUsage,
+        *, agent_id: str | None = None, task_id: str | None = None,
     ) -> None:
-        """Persist one provider response; safe for direct use as usage_observer."""
+        """Persist one provider response; safe for direct use as usage_observer.
+
+        agent_id/task_id are host-bound attribution only; never accept them
+        from model output.
+        """
         principal, session, validated = _validate_provider_usage_identity(
             principal_id, session_id, usage,
         )
+        agent = _optional_text(agent_id, "agent_id")
+        task = _optional_text(task_id, "task_id")
         recorded_at = _utc_timestamp(self._clock())
-        digest = _event_digest(principal, session, validated, recorded_at)
+        digest = _event_digest(principal, session, validated, recorded_at, agent, task)
         values = (
             validated.provider, validated.response_id, principal, session,
             validated.model, validated.input_tokens, validated.output_tokens,
             validated.total_tokens, validated.cached_input_tokens,
             validated.cache_write_tokens, validated.reasoning_tokens,
-            validated.provider_latency_ms, recorded_at, digest,
+            validated.provider_latency_ms, recorded_at, digest, agent, task,
         )
         with self._tasks._lock:
             connection = self._tasks._connect()
@@ -250,15 +286,15 @@ class SQLiteProviderUsageJournal:
                         provider,response_id,principal_id,session_id,model,
                         input_tokens,output_tokens,total_tokens,cached_input_tokens,
                         cache_write_tokens,reasoning_tokens,provider_latency_ms,
-                        recorded_at,event_sha256
-                    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                        recorded_at,event_sha256,agent_id,task_id
+                    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                     values,
                 )
                 if cursor.rowcount == 0:
                     existing = connection.execute(
                         """SELECT principal_id,session_id,model,input_tokens,output_tokens,
                         total_tokens,cached_input_tokens,cache_write_tokens,reasoning_tokens,
-                        provider_latency_ms,recorded_at,event_sha256
+                        provider_latency_ms,recorded_at,event_sha256,agent_id,task_id
                         FROM provider_usage_events WHERE provider=? AND response_id=?""",
                         (validated.provider, validated.response_id),
                     ).fetchone()
@@ -268,14 +304,16 @@ class SQLiteProviderUsageJournal:
                         validated.cached_input_tokens, validated.cache_write_tokens,
                         validated.reasoning_tokens, validated.provider_latency_ms,
                     )
-                    if existing is None or tuple(existing[:10]) != expected:
+                    if (existing is None or tuple(existing[:10]) != expected
+                        or existing[12] != agent or existing[13] != task):
                         raise ProviderUsageConflictError(
                             "provider response ID conflicts with an existing immutable usage record"
                         )
                     existing_timestamp = _validate_recorded_at(existing[10])
                     if (
-                        _event_digest(principal, session, validated, existing_timestamp)
-                        != existing[11]
+                        _event_digest(
+                            principal, session, validated, existing_timestamp, agent, task,
+                        ) != existing[11]
                     ):
                         raise ProviderUsageJournalError(
                             "existing provider usage record integrity check failed"
@@ -304,7 +342,7 @@ class SQLiteProviderUsageJournal:
                     rows = connection.execute(
                         """SELECT provider,response_id,model,input_tokens,output_tokens,total_tokens,
                         cached_input_tokens,cache_write_tokens,reasoning_tokens,provider_latency_ms,
-                        recorded_at,event_sha256
+                        recorded_at,event_sha256,agent_id,task_id
                         FROM provider_usage_events
                         WHERE principal_id=? AND session_id=?
                         ORDER BY recorded_at,provider,response_id""",
@@ -326,11 +364,15 @@ class SQLiteProviderUsageJournal:
                     reasoning_tokens=row[8], provider_latency_ms=row[9],
                 )
                 timestamp = _validate_recorded_at(row[10])
-                if _event_digest(principal, session, usage, timestamp) != row[11]:
+                agent = _optional_text(row[12], "agent_id")
+                task = _optional_text(row[13], "task_id")
+                if _event_digest(principal, session, usage, timestamp, agent, task) != row[11]:
                     raise ProviderUsageJournalError(
                         "provider usage record integrity check failed"
                     )
-                records.append(ProviderUsageRecord(principal, session, usage, timestamp, row[11]))
+                records.append(ProviderUsageRecord(
+                    principal, session, usage, timestamp, row[11], agent, task,
+                ))
         except ProviderUsageJournalError:
             raise
         except Exception:
@@ -371,6 +413,44 @@ class SQLiteProviderUsageJournal:
         )
 
 
+    def _summary_where(self, principal_id, column, value):
+        principal = _safe_text(principal_id, "principal_id")
+        bound = _safe_text(value, column)
+        assert column in ("agent_id", "task_id")
+        try:
+            with self._tasks._lock:
+                connection = self._tasks._connect()
+                try:
+                    rows = connection.execute(
+                        f"""SELECT provider,model,COUNT(*),SUM(input_tokens),SUM(output_tokens),
+                        SUM(total_tokens),SUM(cached_input_tokens),SUM(cache_write_tokens),
+                        SUM(reasoning_tokens),AVG(provider_latency_ms)
+                        FROM provider_usage_events
+                        WHERE principal_id=? AND {column}=?
+                        GROUP BY provider,model ORDER BY provider,model""",
+                        (principal, bound),
+                    ).fetchall()
+                finally:
+                    connection.close()
+        except Exception:
+            raise ProviderUsageJournalError("provider usage summary could not be read") from None
+        return tuple(
+            ProviderUsageAggregate(
+                provider=row[0], model=row[1], requests=row[2],
+                input_tokens=row[3], output_tokens=row[4], total_tokens=row[5],
+                cached_input_tokens=row[6], cache_write_tokens=row[7],
+                reasoning_tokens=row[8],
+                average_latency_ms=None if row[9] is None else float(row[9]),
+            ) for row in rows
+        )
+
+    def summary_for_agent(self, principal_id, agent_id):
+        return self._summary_where(principal_id, "agent_id", agent_id)
+
+    def summary_for_task(self, principal_id, task_id):
+        return self._summary_where(principal_id, "task_id", task_id)
+
+
 def _validate_provider_usage_schema(connection: sqlite3.Connection) -> None:
     """Validate provider usage table shape and append-only protections without scanning rows."""
     table = connection.execute(
@@ -390,13 +470,15 @@ def _validate_provider_usage_schema(connection: sqlite3.Connection) -> None:
         "cached_input_tokens": "INTEGER", "cache_write_tokens": "INTEGER",
         "reasoning_tokens": "INTEGER", "provider_latency_ms": "INTEGER",
         "recorded_at": "TEXT", "event_sha256": "TEXT",
+        "agent_id": "TEXT", "task_id": "TEXT",
     }
     if any(column_map[name][2].upper() != kind for name, kind in expected_types.items()):
         raise ProviderUsageJournalError("provider usage journal column types are invalid")
-    if any(column_map[name][3] != 1 for name in _COLUMNS - {"provider_latency_ms"}):
+    nullable = {"provider_latency_ms", "agent_id", "task_id"}
+    if any(column_map[name][3] != 1 for name in _COLUMNS - nullable):
         raise ProviderUsageJournalError("provider usage journal required columns are nullable")
-    if column_map["provider_latency_ms"][3] != 0:
-        raise ProviderUsageJournalError("provider usage latency must remain nullable")
+    if any(column_map[name][3] != 0 for name in nullable):
+        raise ProviderUsageJournalError("provider usage optional columns must remain nullable")
     primary_key = [row[1] for row in sorted(
         (row for row in column_info if row[5]), key=lambda item: item[5],
     )]
@@ -448,7 +530,7 @@ def validate_provider_usage_snapshot(connection: sqlite3.Connection) -> None:
     rows = connection.execute(
         """SELECT provider,response_id,principal_id,session_id,model,input_tokens,
         output_tokens,total_tokens,cached_input_tokens,cache_write_tokens,reasoning_tokens,
-        provider_latency_ms,recorded_at,event_sha256 FROM provider_usage_events"""
+        provider_latency_ms,recorded_at,event_sha256,agent_id,task_id FROM provider_usage_events"""
     )
     for row in rows:
         principal, session = _safe_text(row[2], "principal_id"), _safe_text(row[3], "session_id")
@@ -465,5 +547,7 @@ def validate_provider_usage_snapshot(connection: sqlite3.Connection) -> None:
         timestamp = _validate_recorded_at(row[12])
         if type(row[13]) is not str or not _SHA256_RE.fullmatch(row[13]):
             raise ProviderUsageJournalError("provider usage event digest is invalid")
-        if _event_digest(principal, session, usage, timestamp) != row[13]:
+        agent = _optional_text(row[14], "agent_id")
+        task = _optional_text(row[15], "task_id")
+        if _event_digest(principal, session, usage, timestamp, agent, task) != row[13]:
             raise ProviderUsageJournalError("provider usage event digest does not match")

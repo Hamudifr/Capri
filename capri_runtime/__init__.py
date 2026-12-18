@@ -4,6 +4,9 @@ from .budgets import (
     BudgetError, BudgetExceededError, BudgetPolicy, BudgetReservation,
     BudgetUsage, BudgetValidationError, SQLiteBudgetStore,
 )
+from .token_estimate import (
+    TokenEstimateError, estimate_messages_tokens, estimate_text_tokens,
+)
 from .domain_events import (
     DomainEvent, DomainEventValidationError, project_domain_events,
 )
@@ -180,6 +183,9 @@ __all__ = [
     "BudgetError",
     "BudgetExceededError",
     "BudgetPolicy",
+    "TokenEstimateError",
+    "estimate_messages_tokens",
+    "estimate_text_tokens",
     "BudgetReservation",
     "BudgetUsage",
     "BudgetValidationError",

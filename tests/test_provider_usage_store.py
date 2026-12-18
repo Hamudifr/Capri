@@ -202,7 +202,7 @@ class SQLiteProviderUsageJournalTests(unittest.TestCase):
             "provider", "response_id", "principal_id", "session_id", "model",
             "input_tokens", "output_tokens", "total_tokens", "cached_input_tokens",
             "cache_write_tokens", "reasoning_tokens", "provider_latency_ms",
-            "recorded_at", "event_sha256",
+            "recorded_at", "event_sha256", "agent_id", "task_id",
         })
 
     def test_missing_latency_remains_unknown_not_zero(self):
