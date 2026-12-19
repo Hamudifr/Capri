@@ -773,12 +773,6 @@
    "tokens_est": 9172
   },
   {
-   "bytes": 10046,
-   "path": "capri_runtime/pagination.py",
-   "subsystem": "runtime",
-   "tokens_est": 2508
-  },
-  {
    "bytes": 8517,
    "path": "capri_runtime/principal_binding.py",
    "subsystem": "runtime",
@@ -816,6 +810,12 @@
    "path": "capri_runtime/research_evidence.py",
    "subsystem": "research",
    "tokens_est": 6587
+  },
+  {
+   "bytes": 8241,
+   "path": "capri_runtime/retry_policy.py",
+   "subsystem": "runtime",
+   "tokens_est": 2059
   },
   {
    "bytes": 11808,
@@ -2591,14 +2591,6 @@
    "tokens_est": 894
   },
   {
-   "bytes": 6292,
-   "gate": "tests only for landed subsystems",
-   "path": "tests/test_pagination.py",
-   "subsystem": "tests",
-   "tests_for": "pagination",
-   "tokens_est": 1573
-  },
-  {
    "bytes": 2768,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_persistence_benchmarks.py",
@@ -2725,6 +2717,14 @@
    "subsystem": "tests",
    "tests_for": "resource_authorization",
    "tokens_est": 920
+  },
+  {
+   "bytes": 6459,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_retry_policy.py",
+   "subsystem": "tests",
+   "tests_for": "retry_policy",
+   "tokens_est": 1615
   },
   {
    "bytes": 14755,
@@ -3294,7 +3294,7 @@
   "runtime": {
    "files": 36,
    "gates": [],
-   "tokens_est": 198911
+   "tokens_est": 198462
   },
   "rust": {
    "files": 4,
@@ -3334,7 +3334,7 @@
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 364106
+   "tokens_est": 364148
   },
   "token-economy": {
    "files": 3,
@@ -3356,5 +3356,5 @@
   }
  },
  "total_files": 433,
- "total_tokens_est": 1272037
+ "total_tokens_est": 1271630
 }
