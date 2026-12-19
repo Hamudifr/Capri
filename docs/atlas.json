@@ -400,11 +400,11 @@
    "tokens_est": 3949
   },
   {
-   "bytes": 30082,
+   "bytes": 30296,
    "gate": "entry: capri = capri_core.__main__:main",
    "path": "capri_core/action_capsule.py",
    "subsystem": "core-cli",
-   "tokens_est": 7520
+   "tokens_est": 7573
   },
   {
    "bytes": 14115,
@@ -412,6 +412,13 @@
    "path": "capri_core/adaptation.py",
    "subsystem": "core-cli",
    "tokens_est": 3529
+  },
+  {
+   "bytes": 3561,
+   "gate": "entry: capri = capri_core.__main__:main",
+   "path": "capri_core/canonical_json.py",
+   "subsystem": "core-cli",
+   "tokens_est": 889
   },
   {
    "bytes": 1762,
@@ -484,11 +491,11 @@
    "tokens_est": 3113
   },
   {
-   "bytes": 14552,
+   "bytes": 16105,
    "gate": "entry: capri = capri_core.__main__:main",
    "path": "capri_core/skill_validation.py",
    "subsystem": "core-cli",
-   "tokens_est": 3638
+   "tokens_est": 4027
   },
   {
    "bytes": 12801,
@@ -1799,6 +1806,13 @@
    "tokens_est": 302
   },
   {
+   "bytes": 261,
+   "gate": "per-skill provenance; never bulk import",
+   "path": "skills/registry.json",
+   "subsystem": "skills",
+   "tokens_est": 66
+  },
+  {
    "bytes": 22191,
    "gate": "per-skill provenance; never bulk import",
    "path": "skills/visual-production/SKILL.md",
@@ -1992,6 +2006,14 @@
    "subsystem": "tests",
    "tests_for": "cancellation",
    "tokens_est": 728
+  },
+  {
+   "bytes": 781,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_canonical_json.py",
+   "subsystem": "tests",
+   "tests_for": "canonical_json",
+   "tokens_est": 196
   },
   {
    "bytes": 2912,
@@ -2594,12 +2616,12 @@
    "tokens_est": 5460
   },
   {
-   "bytes": 12994,
+   "bytes": 14139,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_skill_validation.py",
    "subsystem": "tests",
    "tests_for": "skill_validation",
-   "tokens_est": 3249
+   "tokens_est": 3535
   },
   {
    "bytes": 3868,
@@ -3045,11 +3067,11 @@
    "tokens_est": 46346
   },
   "core-cli": {
-   "files": 18,
+   "files": 19,
    "gates": [
     "entry: capri = capri_core.__main__:main"
    ],
-   "tokens_est": 82186
+   "tokens_est": 83517
   },
   "docs": {
    "files": 88,
@@ -3112,11 +3134,11 @@
    "tokens_est": 18280
   },
   "skills": {
-   "files": 10,
+   "files": 11,
    "gates": [
     "per-skill provenance; never bulk import"
    ],
-   "tokens_est": 9769
+   "tokens_est": 9835
   },
   "solvers": {
    "files": 7,
@@ -3133,11 +3155,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 118,
+   "files": 119,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 334394
+   "tokens_est": 334876
   },
   "token-economy": {
    "files": 3,
@@ -3158,6 +3180,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 406,
- "total_tokens_est": 1201295
+ "total_files": 409,
+ "total_tokens_est": 1203174
 }

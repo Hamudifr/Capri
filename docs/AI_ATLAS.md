@@ -3,7 +3,7 @@
 Generated deterministically by `capri_runtime/repo_atlas.py`.
 Machine-readable twin: `docs/atlas.json`. Token costs are chars/4 estimates.
 
-Repo: **406 files, ~1,201,295 tokens** naive full read.
+Repo: **409 files, ~1,203,174 tokens** naive full read.
 
 ## 60-second AI start
 
@@ -28,7 +28,7 @@ Repo: **406 files, ~1,201,295 tokens** naive full read.
 | c-bot | 15 | 52,684 |  |
 | ci | 13 | 9,330 | workflows permission: App cannot edit; record fix, never weaken CI |
 | coordination | 9 | 46,346 | claims coordinate, never authorize; bounded orchestration; leases/idempotency |
-| core-cli | 18 | 82,186 | entry: capri = capri_core.__main__:main |
+| core-cli | 19 | 83,517 | entry: capri = capri_core.__main__:main |
 | docs | 88 | 180,131 | subordinate to AGENTS.md + Protocol v1 |
 | eval | 4 | 7,947 | unavailable actuals stay unavailable |
 | host | 3 | 25,317 | host owns identity/secrets/budgets |
@@ -38,10 +38,10 @@ Repo: **406 files, ~1,201,295 tokens** naive full read.
 | runtime | 29 | 162,758 |  |
 | rust | 4 | 8,803 |  |
 | self-improvement | 4 | 18,280 | adoption security gates |
-| skills | 10 | 9,769 | per-skill provenance; never bulk import |
+| skills | 11 | 9,835 | per-skill provenance; never bulk import |
 | solvers | 7 | 35,252 | brute-force verified |
 | swarm | 2 | 24,041 | network off by default; NullLLM default |
-| tests | 118 | 334,394 | tests only for landed subsystems |
+| tests | 119 | 334,876 | tests only for landed subsystems |
 | token-economy | 3 | 12,657 | fail-closed when set; actuals from provider telemetry; estimator, not tokenizer |
 | trust | 3 | 27,127 | fail-closed pattern layer; host composition explicit; guard+verifier before handler; issue #324 gate; PyNaCl optional, fail-closed |
 
