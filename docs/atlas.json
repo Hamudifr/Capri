@@ -1080,6 +1080,12 @@
    "tokens_est": 389
   },
   {
+   "bytes": 6273,
+   "path": "capri_runtime/tokenization.py",
+   "subsystem": "runtime",
+   "tokens_est": 1569
+  },
+  {
    "bytes": 14247,
    "path": "capri_runtime/tool_bridge.py",
    "subsystem": "runtime",
@@ -3377,6 +3383,14 @@
    "tokens_est": 1187
   },
   {
+   "bytes": 3560,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_tokenization.py",
+   "subsystem": "tests",
+   "tests_for": "tokenization",
+   "tokens_est": 890
+  },
+  {
    "bytes": 9786,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_tool_bridge.py",
@@ -3759,9 +3773,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 59,
+   "files": 60,
    "gates": [],
-   "tokens_est": 253252
+   "tokens_est": 254821
   },
   "rust": {
    "files": 4,
@@ -3797,11 +3811,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 160,
+   "files": 161,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 406071
+   "tokens_est": 406961
   },
   "token-economy": {
    "files": 3,
@@ -3822,6 +3836,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 495,
- "total_tokens_est": 1381575
+ "total_files": 497,
+ "total_tokens_est": 1384034
 }
