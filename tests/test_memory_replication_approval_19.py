@@ -136,3 +136,18 @@ class ApprovalConsumptionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ApprovalBindingTests(unittest.TestCase):
+    def test_success_carries_binding(self):
+        d = verify()
+        self.assertEqual(d.scope, "memory-replication:plan-only")
+        self.assertEqual(d.plan_fingerprint, FP)
+        self.assertEqual(d.approval_id, "appr-1")
+
+    def test_reject_carries_binding_malformed_empty(self):
+        d = verify(approval(scope="other"))
+        self.assertEqual(d.scope, "other")
+        d = verify("junk")
+        self.assertEqual((d.scope, d.plan_fingerprint, d.approval_id),
+                         ("", "", ""))
