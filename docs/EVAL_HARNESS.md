@@ -24,7 +24,21 @@ Stdlib-only; no network; deterministic.
 ```sh
 python -m capri_runtime.eval_harness --format markdown
 python -m capri_runtime.eval_harness --format json --k 2
+python -m capri_runtime.eval_harness --journal-db capri.db --outcomes outcomes.json
 ```
+
+## Usage-journal wiring
+
+`capri_runtime/eval_journal.py` adapts the real provider usage journal
+(`SQLiteProviderUsageJournal`, `provider_usage_events`) into task records:
+actual tokens summed per `(agent_id, task_id)`, duration from provider
+latency (`None` when any event lacks it), evidence from event hashes.
+The journal records no outcome or task type by design, so the host
+supplies `--outcomes` JSON: `{"task_id": {"success": true,
+"task_type": "merge", "tokens_estimated": 123}}`. Tasks without a valid
+outcome are counted unresolved and excluded from denominators;
+unattributed and malformed events are counted by category, never
+repaired into fake actuals. Database access is read-only.
 
 ## Honesty rules
 

@@ -1,0 +1,162 @@
+"""Tests for the provider-usage-journal -> eval harness adapter."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from capri_runtime.eval_harness import main, summarize_tasks
+from capri_runtime.eval_journal import (
+    EvalJournalError,
+    load_outcomes_json,
+    load_provider_usage_journal,
+)
+
+_SCHEMA = """
+CREATE TABLE provider_usage_events (
+    provider TEXT NOT NULL, response_id TEXT NOT NULL,
+    principal_id TEXT NOT NULL, session_id TEXT NOT NULL,
+    model TEXT NOT NULL,
+    input_tokens INTEGER NOT NULL, output_tokens INTEGER NOT NULL,
+    total_tokens INTEGER NOT NULL,
+    cached_input_tokens INTEGER NOT NULL DEFAULT 0,
+    cache_write_tokens INTEGER NOT NULL DEFAULT 0,
+    reasoning_tokens INTEGER NOT NULL DEFAULT 0,
+    provider_latency_ms INTEGER,
+    recorded_at TEXT NOT NULL, event_sha256 TEXT NOT NULL,
+    agent_id TEXT, task_id TEXT
+)
+"""
+
+_SHA = "a" * 64
+
+
+def _db(rows):
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
+    tmp.close()
+    conn = sqlite3.connect(tmp.name)
+    conn.execute(_SCHEMA)
+    conn.executemany(
+        "INSERT INTO provider_usage_events VALUES"
+        " ('openai', ?, 'hamudi', 's1', 'm', ?, ?, ?, 0, 0, 0, ?,"
+        "  '2026-12-19T00:00:00Z', ?, ?, ?)",
+        rows,
+    )
+    conn.commit()
+    conn.close()
+    return Path(tmp.name)
+
+
+def _row(rid, inp, out, total=None, latency=100, sha=_SHA,
+         agent="capri-muse", task="t1"):
+    return (rid, inp, out, inp + out if total is None else total,
+            latency, sha, agent, task)
+
+
+class EvalJournalTests(unittest.TestCase):
+    def test_round_trip_groups_actuals_by_task(self):
+        db = _db([_row("r1", 100, 50), _row("r2", 200, 100, latency=300)])
+        result = load_provider_usage_journal(
+            db, {"t1": {"success": True, "task_type": "merge"}}
+        )
+        self.assertEqual(result.events_read, 2)
+        self.assertEqual(len(result.records), 1)
+        record = result.records[0]
+        self.assertEqual(record.tokens_actual, 450)
+        self.assertEqual(record.tokens_source, "actual")
+        self.assertIsNone(record.tokens_estimated)  # never invented
+        self.assertAlmostEqual(record.duration_seconds, 0.4)
+        self.assertEqual(record.evidence, (_SHA, _SHA))
+
+    def test_unresolved_and_unattributed_counted_not_invented(self):
+        db = _db([
+            _row("r1", 10, 5, task="unknown-task"),
+            _row("r2", 10, 5, agent=None),
+            _row("r3", 10, 5, task=None),
+        ])
+        result = load_provider_usage_journal(db, {})
+        self.assertEqual(result.records, ())
+        self.assertEqual(result.unresolved_tasks, 1)
+        self.assertEqual(result.unattributed_events, 2)
+        summary = summarize_tasks(result.records)["overall"]
+        self.assertIsNone(summary["tokens_per_successful_task"])
+
+    def test_malformed_rows_fail_closed_and_counted(self):
+        db = _db([
+            _row("r1", 100, 50, total=999),          # total mismatch
+            _row("r2", -1, 50),                       # negative
+            _row("r3", 100, 50, latency=-5),          # invalid latency
+            _row("r4", 100, 50),                      # the one good row
+        ])
+        result = load_provider_usage_journal(
+            db, {"t1": {"success": True, "task_type": "merge"}}
+        )
+        self.assertEqual(result.malformed_events, 3)
+        self.assertEqual(result.records[0].tokens_actual, 150)
+
+    def test_invalid_outcome_is_unresolved_and_counted(self):
+        db = _db([_row("r1", 10, 5)])
+        result = load_provider_usage_journal(
+            db, {"t1": {"success": "yes", "task_type": "merge"}}
+        )
+        self.assertEqual(result.records, ())
+        self.assertEqual(result.unresolved_tasks, 1)
+        self.assertEqual(result.malformed_reasons.get("invalid_outcome"), 1)
+
+    def test_missing_latency_duration_unavailable(self):
+        db = _db([_row("r1", 10, 5, latency=None)])
+        result = load_provider_usage_journal(
+            db, {"t1": {"success": False, "task_type": "merge",
+                        "tokens_estimated": 20}}
+        )
+        record = result.records[0]
+        self.assertIsNone(record.duration_seconds)
+        self.assertEqual(record.tokens_estimated, 20)
+
+    def test_by_type_denominators(self):
+        db = _db([
+            _row("r1", 100, 0, task="a"),
+            _row("r2", 300, 0, task="b"),
+            _row("r3", 900, 0, task="c"),
+        ])
+        result = load_provider_usage_journal(db, {
+            "a": {"success": True, "task_type": "merge"},
+            "b": {"success": True, "task_type": "merge"},
+            "c": {"success": False, "task_type": "research"},
+        })
+        by_type = summarize_tasks(result.records)["by_type"]
+        self.assertEqual(by_type["merge"]["tokens_per_successful_task"], 200.0)
+        self.assertEqual(by_type["merge"]["measured_successes"], 2)
+        self.assertIsNone(
+            by_type["research"]["tokens_per_successful_task"])
+
+    def test_missing_db_and_table_fail_closed(self):
+        with self.assertRaises(EvalJournalError):
+            load_provider_usage_journal("/nonexistent/x.db", {})
+        tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
+        tmp.close()
+        with self.assertRaises(EvalJournalError):
+            load_provider_usage_journal(tmp.name, {})
+
+    def test_outcomes_json_and_cli_fixture(self):
+        db = _db([_row("r1", 100, 50)])
+        tmp = tempfile.NamedTemporaryFile(
+            suffix=".json", delete=False, mode="w")
+        outcomes = Path(tmp.name)
+        tmp.write(json.dumps(
+            {"t1": {"success": True, "task_type": "merge"}}))
+        tmp.close()
+        self.assertEqual(
+            load_outcomes_json(outcomes)["t1"]["task_type"], "merge")
+        rc = main(["--journal-db", str(db), "--outcomes", str(outcomes),
+                   "--format", "json"])
+        self.assertEqual(rc, 0)
+        with self.assertRaises(SystemExit):
+            main(["--journal-db", str(db)])  # outcomes required
+
+
+if __name__ == "__main__":
+    unittest.main()

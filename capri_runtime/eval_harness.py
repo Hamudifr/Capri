@@ -244,6 +244,7 @@ class EvalReport:
     retrieval: dict[str, Any]
     gates: list[GateResult] = field(default_factory=list)
     records: list[TaskRecord] = field(default_factory=list)
+    journal: Optional[dict[str, Any]] = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -251,6 +252,7 @@ class EvalReport:
             "retrieval": self.retrieval,
             "gates": [asdict(g) for g in self.gates],
             "records": [asdict(r) for r in self.records],
+            "journal": self.journal,
         }
 
     def to_markdown(self) -> str:
@@ -271,6 +273,15 @@ class EvalReport:
             "",
             "## Quality gates",
         ]
+        if self.journal is not None:
+            lines += [
+                "",
+                "## Usage journal",
+                f"- Events read: {self.journal['events_read']} "
+                f"(malformed {self.journal['malformed_events']}, "
+                f"unattributed {self.journal['unattributed_events']}, "
+                f"unresolved tasks {self.journal['unresolved_tasks']})",
+            ]
         lines += [
             f"- [{'x' if g.passed else ' '}] {g.name}: {g.detail}"
             for g in self.gates
@@ -305,8 +316,36 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Capri eval harness (fixture run)")
     parser.add_argument("--format", choices=("json", "markdown"), default="markdown")
     parser.add_argument("--k", type=int, default=5)
+    parser.add_argument(
+        "--journal-db",
+        help="provider usage journal SQLite db (read-only); "
+        "requires --outcomes",
+    )
+    parser.add_argument(
+        "--outcomes",
+        help="JSON outcomes file {task_id: {success, task_type}}",
+    )
     args = parser.parse_args(argv)
-    report = run_fixture_eval(k=args.k)
+    if bool(args.journal_db) != bool(args.outcomes):
+        parser.error("--journal-db and --outcomes must be given together")
+    if args.journal_db:
+        from .eval_journal import (
+            EvalJournalError,
+            load_outcomes_json,
+            load_provider_usage_journal,
+        )
+
+        try:
+            loaded = load_provider_usage_journal(
+                args.journal_db, load_outcomes_json(args.outcomes)
+            )
+        except EvalJournalError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        report = run_fixture_eval(records=loaded.records, k=args.k)
+        report.journal = loaded.to_dict()
+    else:
+        report = run_fixture_eval(k=args.k)
     if args.format == "json":
         print(json.dumps(report.to_dict(), indent=2, sort_keys=True))
     else:
