@@ -280,12 +280,15 @@ class ToolOrchestrator:
         cancellation_event: threading.Event | None = None,
         memory_context: UntrustedMemoryContext | None = None,
         knowledge_context: UntrustedKnowledgeContext | None = None,
+        operation_context_factory: Callable[[str], ExecutionContext] | None = None,
     ) -> OrchestrationResult:
         """Complete one turn, executing at most max_tool_rounds tool batches.
 
         The returned transcript includes intermediate assistant-call and tool-result
         messages. The host decides how to persist it and must serialize concurrent
-        turns for the same session before invoking this method.
+        turns for the same session before invoking this method. Provenance-enabled
+        executors require a host-only operation-context factory so each proposed
+        tool call receives a fresh, operation-bound seal.
         """
         if cancellation_event is not None and not callable(getattr(cancellation_event, "is_set", None)):
             raise ToolOrchestrationError("cancellation_event must expose is_set()")
@@ -297,6 +300,12 @@ class ToolOrchestrator:
             raise ToolOrchestrationError("user_text must be bounded non-empty valid text")
         if not isinstance(context, ExecutionContext):
             raise ToolOrchestrationError("a trusted host ExecutionContext is required")
+        if operation_context_factory is not None and not callable(operation_context_factory):
+            raise ToolOrchestrationError("operation_context_factory must be callable")
+        if self.bridge.executor.provenance_verifier is not None and operation_context_factory is None:
+            raise ToolOrchestrationError(
+                "provenance-enabled tool execution requires a host operation-context factory"
+            )
         if memory_context is not None and type(memory_context) is not UntrustedMemoryContext:
             raise ToolOrchestrationError("memory_context must be an exact UntrustedMemoryContext")
         if knowledge_context is not None and type(knowledge_context) is not UntrustedKnowledgeContext:
@@ -541,6 +550,7 @@ class ToolOrchestrator:
                     batch_outcomes = self.bridge.execute_batch(
                         list(response.tool_calls), context,
                         cancellation_event=cancellation_event,
+                        operation_context_factory=operation_context_factory,
                     )
                 except ToolBridgeValidationError:
                     raise ToolOrchestrationError("model proposed an invalid tool-call batch") from None
@@ -621,6 +631,7 @@ class SessionTurnCoordinator:
         *,
         memory_context: UntrustedMemoryContext | None = None,
         knowledge_context: UntrustedKnowledgeContext | None = None,
+        operation_context_factory: Callable[[str], ExecutionContext] | None = None,
     ) -> CommittedOrchestration:
         """Run and persist one turn under local and available durable lease locks."""
         if not callable(getattr(orchestrator, "run", None)):
@@ -631,6 +642,8 @@ class SessionTurnCoordinator:
             raise ToolOrchestrationError("store must support complete-turn commits")
         if not isinstance(session_id, str) or not session_id.strip() or len(session_id) > 256:
             raise ToolOrchestrationError("session_id must be bounded non-empty text")
+        if operation_context_factory is not None and not callable(operation_context_factory):
+            raise ToolOrchestrationError("operation_context_factory must be callable")
 
         lease_methods = (
             "claim_turn_lease",
@@ -697,15 +710,16 @@ class SessionTurnCoordinator:
                         "user_text exceeds the session store input limit"
                     )
 
+                run_kwargs = {
+                    "max_total_messages": store.max_session_messages,
+                    "cancellation_event": lease_lost,
+                    "memory_context": memory_context,
+                    "knowledge_context": knowledge_context,
+                }
+                if operation_context_factory is not None:
+                    run_kwargs["operation_context_factory"] = operation_context_factory
                 result = orchestrator.run(
-                    session_id,
-                    user_text,
-                    snapshot.messages,
-                    context,
-                    max_total_messages=store.max_session_messages,
-                    cancellation_event=lease_lost,
-                    memory_context=memory_context,
-                    knowledge_context=knowledge_context,
+                    session_id, user_text, snapshot.messages, context, **run_kwargs,
                 )
                 prefix_length = len(snapshot.messages)
                 if result.messages[:prefix_length] != snapshot.messages:

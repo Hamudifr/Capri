@@ -18,8 +18,9 @@ connect/invocation paths instead of leaving them as standalone objects:
 
 The Arena modules named in #324 (AgentNetworkHost/SQLiteAgentNetwork) are
 not on main; this composition is the main-line equivalent and the contract
-those modules must adopt. It does not by itself close #324: PyNaCl-env
-lifecycle and adversarial end-to-end evidence remain owed. Stdlib only,
+those modules must adopt. It does not by itself close #324: Adversarial e2e evidence:
+tests/test_host_composition_adversarial.py. PyNaCl-env lifecycle owed
+separately; arena adoption remains the #324 closure blocker. Stdlib only,
 no environment reads, no sockets, model output is never authority.
 """
 from __future__ import annotations
@@ -65,15 +66,20 @@ class HostComposition:
             raise BindingError("host credential authentication failed")
         return principal
 
+    def _check_not_revoked(self, credential):
+        """Live revocation check: connect, invoke and tool listing."""
+        if self._token_revoked is None:
+            return
+        try:
+            revoked = self._token_revoked(credential)
+        except Exception as exc:
+            raise BindingError("token revocation check failed") from exc
+        if revoked is not False:
+            raise BindingError("token is revoked or unregistered")
+
     def connect(self, credential, *, agent_id, operation_id, now=None):
         principal = self._principal(credential)  # authenticate first
-        if self._token_revoked is not None:
-            try:
-                revoked = self._token_revoked(credential)
-            except Exception as exc:
-                raise BindingError("token revocation check failed") from exc
-            if revoked is not False:
-                raise BindingError("token is revoked or unregistered")
+        self._check_not_revoked(credential)
         binding = self._authorizer.registry.get(agent_id)
         import time
         now = time.time() if now is None else now
@@ -87,22 +93,22 @@ class HostComposition:
     def invoke(self, session: HostSession, credential, requests, *,
                now=None):
         principal = self._principal(credential)
+        self._check_not_revoked(credential)
         if principal != session.principal_id:
             raise BindingError("principal does not match session")
         requests = tuple(requests)
         if not requests:
             raise BindingError("no requests to invoke")
-        for index, request in enumerate(requests):
-            self._authorizer.authorize(
-                principal_id=principal, agent_id=session.agent_id,
-                operation=request.name,
-                operation_id=session.operation_id if index == 0 else None,
-                now=now)
+        self._authorizer.authorize_batch(
+            principal_id=principal, agent_id=session.agent_id,
+            operations=[r.name for r in requests],
+            operation_id=session.operation_id, now=now)
         return self._gateway.execute_batch(
             credential, requests, operation_id=session.operation_id)
 
     def available_tools(self, session: HostSession, credential):
         principal = self._principal(credential)
+        self._check_not_revoked(credential)
         if principal != session.principal_id:
             raise BindingError("principal does not match session")
         binding = self._authorizer.registry.get(session.agent_id)

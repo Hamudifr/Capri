@@ -649,11 +649,11 @@
    "tokens_est": 595
   },
   {
-   "bytes": 5694,
+   "bytes": 5936,
    "gate": "host owns identity/secrets/budgets",
    "path": "capri_runtime/host_composition.py",
    "subsystem": "host",
-   "tokens_est": 1424
+   "tokens_est": 1484
   },
   {
    "bytes": 93191,
@@ -737,16 +737,16 @@
    "tokens_est": 7107
   },
   {
-   "bytes": 35506,
+   "bytes": 36685,
    "path": "capri_runtime/orchestration.py",
    "subsystem": "runtime",
-   "tokens_est": 8877
+   "tokens_est": 9172
   },
   {
-   "bytes": 6606,
+   "bytes": 8517,
    "path": "capri_runtime/principal_binding.py",
    "subsystem": "runtime",
-   "tokens_est": 1652
+   "tokens_est": 2130
   },
   {
    "bytes": 24733,
@@ -855,10 +855,10 @@
    "tokens_est": 389
   },
   {
-   "bytes": 10941,
+   "bytes": 14247,
    "path": "capri_runtime/tool_bridge.py",
    "subsystem": "runtime",
-   "tokens_est": 2736
+   "tokens_est": 3562
   },
   {
    "bytes": 47422,
@@ -2216,6 +2216,14 @@
    "tokens_est": 1283
   },
   {
+   "bytes": 7390,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_host_composition_adversarial.py",
+   "subsystem": "tests",
+   "tests_for": "host_composition_adversarial",
+   "tokens_est": 1848
+  },
+  {
    "bytes": 4257,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_host_gateway.py",
@@ -2438,6 +2446,14 @@
    "subsystem": "tests",
    "tests_for": "openai_responses",
    "tokens_est": 5664
+  },
+  {
+   "bytes": 3573,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_operation_context_factory.py",
+   "subsystem": "tests",
+   "tests_for": "operation_context_factory",
+   "tokens_est": 894
   },
   {
    "bytes": 2768,
@@ -3092,7 +3108,7 @@
    "gates": [
     "host owns identity/secrets/budgets"
    ],
-   "tokens_est": 25317
+   "tokens_est": 25377
   },
   "memory": {
    "files": 7,
@@ -3119,7 +3135,7 @@
   "runtime": {
    "files": 29,
    "gates": [],
-   "tokens_est": 162758
+   "tokens_est": 164357
   },
   "rust": {
    "files": 4,
@@ -3155,11 +3171,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 119,
+   "files": 121,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 334876
+   "tokens_est": 337618
   },
   "token-economy": {
    "files": 3,
@@ -3180,6 +3196,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 409,
- "total_tokens_est": 1203174
+ "total_files": 411,
+ "total_tokens_est": 1207575
 }

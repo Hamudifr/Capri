@@ -8,13 +8,15 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import secrets
 import threading
 from dataclasses import dataclass
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from .tools import (
     AuditError,
     ExecutionContext,
+    InputBlockedError,
     PermissionDeniedError,
     ToolExecutionError,
     ToolCancelledError,
@@ -122,17 +124,25 @@ class ToolExecutionBridge:
         context: ExecutionContext,
         *,
         cancellation_event: threading.Event | None = None,
+        operation_context_factory: Callable[[str], ExecutionContext] | None = None,
     ) -> tuple[ToolCallOutcome, ...]:
         """Execute a fully validated batch in order using host-supplied authority.
 
         Envelope validation completes before the first handler can run. Execution
         outcomes are per-call; an audit failure is marked uncertain and is never
-        retried by this bridge.
+        retried by this bridge. When provenance verification is configured, a
+        host operation-context factory is mandatory. The bridge generates a
+        fresh operation ID for each call and preflights all returned contexts
+        before the first handler can run.
         """
         if not isinstance(context, ExecutionContext):
             raise ToolBridgeValidationError("a trusted ExecutionContext is required")
         if cancellation_event is not None and not callable(getattr(cancellation_event, "is_set", None)):
             raise ToolBridgeValidationError("cancellation_event must expose is_set()")
+        if operation_context_factory is not None and not callable(operation_context_factory):
+            raise ToolBridgeValidationError("operation_context_factory must be callable")
+        if not isinstance(context.permissions, frozenset):
+            raise ToolBridgeValidationError("host permissions must be a frozenset")
         if not isinstance(requests, (list, tuple)):
             raise ToolBridgeValidationError("requests must be a list or tuple")
         if not requests or len(requests) > self.max_calls:
@@ -182,8 +192,54 @@ class ToolExecutionBridge:
             seen.add(call_id)
             prepared.append((call_id, name, normalized, digest, idempotency_key, request_bytes))
 
+        if cancellation_event is not None and cancellation_event.is_set():
+            return tuple(
+                ToolCallOutcome(
+                    call_id, name, "cancelled", error_code="cancelled",
+                    argument_digest=digest,
+                )
+                for call_id, name, _, digest, _, _ in prepared
+            )
+
+        if self.executor.provenance_verifier is not None and operation_context_factory is None:
+            raise ToolBridgeValidationError(
+                "provenance-enabled tool execution requires a host operation-context factory"
+            )
+        operation_contexts: list[ExecutionContext] = []
+        if operation_context_factory is None:
+            operation_contexts = [context] * len(prepared)
+        else:
+            generated_operation_ids: set[str] = set()
+            for _ in prepared:
+                operation_id = secrets.token_hex(16)
+                while operation_id in generated_operation_ids:
+                    operation_id = secrets.token_hex(16)
+                generated_operation_ids.add(operation_id)
+                try:
+                    operation_context = operation_context_factory(operation_id)
+                except Exception:
+                    raise ToolBridgeValidationError(
+                        "host operation authority could not be established"
+                    ) from None
+                if (
+                    not isinstance(operation_context, ExecutionContext)
+                    or operation_context.operation_id != operation_id
+                    or operation_context.principal_id != context.principal_id
+                    or not isinstance(operation_context.permissions, frozenset)
+                    or not operation_context.permissions.issubset(context.permissions)
+                    or operation_context.trust_level is not context.trust_level
+                    or (
+                        self.executor.provenance_verifier is not None
+                        and operation_context.provenance_seal is None
+                    )
+                ):
+                    raise ToolBridgeValidationError(
+                        "host operation authority changed or omitted required provenance"
+                    )
+                operation_contexts.append(operation_context)
+
         outcomes = []
-        for call_id, name, arguments, digest, idempotency_key, _ in prepared:
+        for (call_id, name, arguments, digest, idempotency_key, _), call_context in zip(prepared, operation_contexts):
             if cancellation_event is not None and cancellation_event.is_set():
                 outcomes.extend(
                     ToolCallOutcome(
@@ -195,7 +251,7 @@ class ToolExecutionBridge:
                 break
             try:
                 result = self.executor.execute(
-                    name, arguments, context,
+                    name, arguments, call_context,
                     cancellation_event=cancellation_event,
                     idempotency_key=idempotency_key,
                 )
@@ -227,6 +283,12 @@ class ToolExecutionBridge:
                         call_id, name, "cancelled", error_code="cancelled",
                         argument_digest=digest,
                     ))
+            except InputBlockedError as exc:
+                outcomes.append(ToolCallOutcome(
+                    call_id, name, "input_blocked",
+                    error_code=exc.error_code,
+                    argument_digest=digest,
+                ))
             except PermissionDeniedError:
                 outcomes.append(ToolCallOutcome(
                     call_id, name, "permission_denied", error_code="permission_denied",
