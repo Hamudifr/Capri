@@ -721,11 +721,11 @@
    "tokens_est": 595
   },
   {
-   "bytes": 5786,
+   "bytes": 7057,
    "gate": "host owns identity/secrets/budgets",
    "path": "capri_runtime/host_composition.py",
    "subsystem": "host",
-   "tokens_est": 1447
+   "tokens_est": 1765
   },
   {
    "bytes": 94737,
@@ -2457,12 +2457,12 @@
    "tokens_est": 942
   },
   {
-   "bytes": 5131,
+   "bytes": 7382,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_host_composition.py",
    "subsystem": "tests",
    "tests_for": "host_composition",
-   "tokens_est": 1283
+   "tokens_est": 1846
   },
   {
    "bytes": 7390,
@@ -3470,7 +3470,7 @@
    "gates": [
     "host owns identity/secrets/budgets"
    ],
-   "tokens_est": 25727
+   "tokens_est": 26045
   },
   "memory": {
    "files": 9,
@@ -3537,7 +3537,7 @@
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 378411
+   "tokens_est": 378974
   },
   "token-economy": {
    "files": 3,
@@ -3559,5 +3559,5 @@
   }
  },
  "total_files": 462,
- "total_tokens_est": 1311773
+ "total_tokens_est": 1312654
 }
