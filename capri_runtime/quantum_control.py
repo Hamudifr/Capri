@@ -129,3 +129,26 @@ class QuantumControl:
                 if k in r: r[k]=tuple(r[k])
             skills.append(Skill(**r))
         return cls(skills,**kw)
+
+    def adapt_from_records(self,records):
+        """Real eval outcomes only: records are dicts with 'skills' (iterable)
+        and 'success' (bool|None). Unresolved (success None) are skipped and
+        counted, never invented. Returns (feedback, applied, skipped)."""
+        applied=skipped=0
+        for r in records:
+            ok=r.get("success")
+            if ok is None: skipped+=1; continue
+            names=[n for n in r.get("skills",()) if n in self.skills]
+            if not names: skipped+=1; continue
+            self.adapt({n:bool(ok) for n in names}); applied+=1
+        return dict(self.feedback),applied,skipped
+    def feedback_json(self):
+        return json.dumps(self.feedback,sort_keys=True)
+    def load_feedback_json(self,text):
+        raw=json.loads(text)
+        if not isinstance(raw,dict): raise ValueError("feedback must be object")
+        for k,v in raw.items():
+            if k not in self.skills: raise ValueError(f"unknown skill {k}")
+            if not isinstance(v,(int,float)) or not -1.0<=float(v)<=1.0: raise ValueError("feedback range")
+        self.feedback={k:float(v) for k,v in raw.items()}
+        return dict(self.feedback)
