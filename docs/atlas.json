@@ -717,18 +717,18 @@
    "tokens_est": 2027
   },
   {
-   "bytes": 15147,
+   "bytes": 19667,
    "gate": "unavailable actuals stay unavailable",
    "path": "capri_runtime/eval_harness.py",
    "subsystem": "eval",
-   "tokens_est": 3787
+   "tokens_est": 4917
   },
   {
-   "bytes": 9493,
+   "bytes": 10825,
    "gate": "unavailable actuals stay unavailable",
    "path": "capri_runtime/eval_journal.py",
    "subsystem": "eval",
-   "tokens_est": 2374
+   "tokens_est": 2707
   },
   {
    "bytes": 7345,
@@ -834,11 +834,11 @@
    "tokens_est": 12731
   },
   {
-   "bytes": 13291,
+   "bytes": 14126,
    "gate": "preservation-first; invalidate, never delete",
    "path": "capri_runtime/memory_bridge.py",
    "subsystem": "memory",
-   "tokens_est": 3323
+   "tokens_est": 3532
   },
   {
    "bytes": 3668,
@@ -848,11 +848,11 @@
    "tokens_est": 917
   },
   {
-   "bytes": 7954,
+   "bytes": 8654,
    "gate": "preservation-first; invalidate, never delete",
    "path": "capri_runtime/memory_replication_plan.py",
    "subsystem": "memory",
-   "tokens_est": 1988
+   "tokens_est": 2163
   },
   {
    "bytes": 767,
@@ -983,11 +983,11 @@
    "tokens_est": 1420
   },
   {
-   "bytes": 26345,
+   "bytes": 28434,
    "gate": "primary sources; evidence vs inference",
    "path": "capri_runtime/research_evidence.py",
    "subsystem": "research",
-   "tokens_est": 6587
+   "tokens_est": 7109
   },
   {
    "bytes": 8241,
@@ -1276,11 +1276,11 @@
    "tokens_est": 764
   },
   {
-   "bytes": 3570,
+   "bytes": 4889,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/EVAL_HARNESS.md",
    "subsystem": "docs",
-   "tokens_est": 891
+   "tokens_est": 1219
   },
   {
    "bytes": 3948,
@@ -1834,6 +1834,24 @@
    "path": "docs/superpowers/specs/2026-12-13-host-owned-worker-dispatch.md",
    "subsystem": "docs",
    "tokens_est": 4065
+  },
+  {
+   "bytes": 945,
+   "path": "evals/pilot40/README.md",
+   "subsystem": "eval",
+   "tokens_est": 235
+  },
+  {
+   "bytes": 16037,
+   "path": "evals/pilot40/fixtures.json",
+   "subsystem": "eval",
+   "tokens_est": 4010
+  },
+  {
+   "bytes": 10279,
+   "path": "evals/pilot40/run_pilot.py",
+   "subsystem": "eval",
+   "tokens_est": 2570
   },
   {
    "bytes": 4561,
@@ -2568,20 +2586,28 @@
    "tokens_est": 4538
   },
   {
-   "bytes": 5163,
+   "bytes": 7922,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_eval_harness.py",
    "subsystem": "tests",
    "tests_for": "eval_harness",
-   "tokens_est": 1291
+   "tokens_est": 1981
   },
   {
-   "bytes": 7311,
+   "bytes": 8140,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_eval_journal.py",
    "subsystem": "tests",
    "tests_for": "eval_journal",
-   "tokens_est": 1828
+   "tokens_est": 2035
+  },
+  {
+   "bytes": 1435,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_eval_pilot40.py",
+   "subsystem": "tests",
+   "tests_for": "eval_pilot40",
+   "tokens_est": 359
   },
   {
    "bytes": 4196,
@@ -2856,12 +2882,12 @@
    "tokens_est": 1163
   },
   {
-   "bytes": 13277,
+   "bytes": 13767,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_memory_bridge.py",
    "subsystem": "tests",
    "tests_for": "memory_bridge",
-   "tokens_est": 3320
+   "tokens_est": 3442
   },
   {
    "bytes": 8163,
@@ -2888,12 +2914,12 @@
    "tokens_est": 1082
   },
   {
-   "bytes": 4230,
+   "bytes": 4673,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_memory_replication_plan_19.py",
    "subsystem": "tests",
    "tests_for": "memory_replication_plan_19",
-   "tokens_est": 1058
+   "tokens_est": 1169
   },
   {
    "bytes": 1106,
@@ -3160,12 +3186,12 @@
    "tokens_est": 1123
   },
   {
-   "bytes": 8394,
+   "bytes": 10525,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_research_evidence.py",
    "subsystem": "tests",
    "tests_for": "research_evidence",
-   "tokens_est": 2099
+   "tokens_est": 2632
   },
   {
    "bytes": 3679,
@@ -3658,7 +3684,7 @@
     "budget",
     "measure"
    ],
-   "tokens_est": 15362
+   "tokens_est": 17153
   },
   "memory-notion": {
    "files": [
@@ -3679,7 +3705,7 @@
     "claim",
     "heartbeat"
    ],
-   "tokens_est": 29799
+   "tokens_est": 30008
   },
   "notion-ledger": {
    "files": [
@@ -3783,14 +3809,14 @@
    "gates": [
     "subordinate to AGENTS.md + Protocol v1"
    ],
-   "tokens_est": 190860
+   "tokens_est": 191188
   },
   "eval": {
-   "files": 4,
+   "files": 7,
    "gates": [
     "unavailable actuals stay unavailable"
    ],
-   "tokens_est": 9139
+   "tokens_est": 17417
   },
   "host": {
    "files": 3,
@@ -3806,7 +3832,7 @@
     "preservation-first; invalidate, never delete",
     "additive dated updates only"
    ],
-   "tokens_est": 43017
+   "tokens_est": 43401
   },
   "research": {
    "files": 12,
@@ -3814,7 +3840,7 @@
     "primary sources; evidence vs inference",
     "curated; subordinate to AGENTS.md"
    ],
-   "tokens_est": 25156
+   "tokens_est": 25678
   },
   "root": {
    "files": 62,
@@ -3860,11 +3886,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 164,
+   "files": 165,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 412514
+   "tokens_est": 414536
   },
   "token-economy": {
    "files": 3,
@@ -3885,6 +3911,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 504,
- "total_tokens_est": 1396384
+ "total_files": 508,
+ "total_tokens_est": 1407918
 }
