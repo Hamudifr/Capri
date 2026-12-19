@@ -576,6 +576,12 @@
    "tokens_est": 6084
   },
   {
+   "bytes": 7521,
+   "path": "capri_runtime/context_budget.py",
+   "subsystem": "runtime",
+   "tokens_est": 1881
+  },
+  {
    "bytes": 8613,
    "path": "capri_runtime/cryptanalysis.py",
    "subsystem": "runtime",
@@ -2103,6 +2109,14 @@
    "tokens_est": 951
   },
   {
+   "bytes": 5850,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_context_budget.py",
+   "subsystem": "tests",
+   "tests_for": "context_budget",
+   "tokens_est": 1463
+  },
+  {
    "bytes": 3355,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_coordinator_cancellation.py",
@@ -3236,9 +3250,9 @@
    "tokens_est": 99751
   },
   "runtime": {
-   "files": 32,
+   "files": 33,
    "gates": [],
-   "tokens_est": 190106
+   "tokens_est": 191987
   },
   "rust": {
    "files": 4,
@@ -3274,11 +3288,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 129,
+   "files": 130,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 358306
+   "tokens_est": 359769
   },
   "token-economy": {
    "files": 3,
@@ -3299,6 +3313,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 425,
- "total_tokens_est": 1257432
+ "total_files": 427,
+ "total_tokens_est": 1260776
 }
