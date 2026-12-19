@@ -606,10 +606,10 @@
    "tokens_est": 1442
   },
   {
-   "bytes": 16427,
+   "bytes": 18863,
    "path": "capri_runtime/checkpoint_writer.py",
    "subsystem": "runtime",
-   "tokens_est": 4107
+   "tokens_est": 4716
   },
   {
    "bytes": 8196,
@@ -2261,12 +2261,12 @@
    "tokens_est": 933
   },
   {
-   "bytes": 9579,
+   "bytes": 10840,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_checkpoint_writer_246.py",
    "subsystem": "tests",
    "tests_for": "checkpoint_writer_246",
-   "tokens_est": 2395
+   "tokens_est": 2710
   },
   {
    "bytes": 5631,
@@ -3525,7 +3525,7 @@
   "runtime": {
    "files": 47,
    "gates": [],
-   "tokens_est": 224848
+   "tokens_est": 225457
   },
   "rust": {
    "files": 4,
@@ -3565,7 +3565,7 @@
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 384342
+   "tokens_est": 384657
   },
   "token-economy": {
    "files": 3,
@@ -3587,5 +3587,5 @@
   }
  },
  "total_files": 466,
- "total_tokens_est": 1325925
+ "total_tokens_est": 1326849
 }

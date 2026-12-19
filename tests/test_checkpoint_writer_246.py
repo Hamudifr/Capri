@@ -36,6 +36,8 @@ class Harness:
         self.pending = 0
         self.fence_entries = 0
         self.now = NOW
+        self.registry_heads = {3: "a" * 64, 4: "c" * 64, 5: "d" * 64}
+        self.lifecycle_heads = {5: "b" * 64, 6: "e" * 64, 7: "f" * 64}
 
         @contextlib.contextmanager
         def fence():
@@ -49,6 +51,8 @@ class Harness:
             scope_id=SCOPE,
             registry_position=lambda: self.registry,
             lifecycle_position=lambda: self.lifecycle,
+            registry_anchor_head=lambda seq: self.registry_heads.get(seq),
+            lifecycle_anchor_head=lambda seq: self.lifecycle_heads.get(seq),
             fencing_epoch=lambda: self.epoch,
             fence=fence,
             pending_markers=lambda: self.pending,
@@ -215,6 +219,31 @@ class WriterTests(unittest.TestCase):
         release.set()
         thread.join(5)
         self.assertEqual(results, ["written"])
+
+    def test_divergent_prefix_blocks_extension(self):
+        h = Harness()
+        h.writer.write_once()
+        h.registry = pos(REG, 4, "c", schema=2)
+        h.registry_heads[3] = "9" * 64  # prefix rewritten behind anchor
+        with self.assertRaises(Exception):
+            h.writer.write_once()
+        self.assertEqual(h.store.read_latest(SCOPE).generation, 1)
+
+    def test_missing_anchor_head_blocks_extension(self):
+        h = Harness()
+        h.writer.write_once()
+        h.registry = pos(REG, 4, "c", schema=2)
+        h.registry_heads.clear()
+        with self.assertRaises(Exception):
+            h.writer.write_once()
+        self.assertEqual(h.store.read_latest(SCOPE).generation, 1)
+
+    def test_matching_prefix_extends(self):
+        h = Harness()
+        h.writer.write_once()
+        h.registry = pos(REG, 4, "c", schema=2)
+        result = h.writer.write_once()
+        self.assertEqual((result.status, result.generation), ("written", 2))
 
     def test_constructor_validation(self):
         h = Harness()

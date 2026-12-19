@@ -84,6 +84,8 @@ class CheckpointWriter:
     def __init__(self, *, store, signer, verifier, scope_id,
                  registry_position: Callable[[], StreamPosition],
                  lifecycle_position: Callable[[], StreamPosition],
+                 registry_anchor_head: Callable[[int], str | None] | None = None,
+                 lifecycle_anchor_head: Callable[[int], str | None] | None = None,
                  fencing_epoch,
                  fence: Callable,
                  pending_markers: Callable[[], int] | None = None,
@@ -107,6 +109,10 @@ class CheckpointWriter:
                           ("fence", fence), ("clock", clock)):
             if not callable(fn):
                 raise CheckpointWriterError(f"{label} must be callable")
+        for label, fn in (("registry_anchor_head", registry_anchor_head),
+                          ("lifecycle_anchor_head", lifecycle_anchor_head)):
+            if fn is not None and not callable(fn):
+                raise CheckpointWriterError(f"{label} must be callable")
         if pending_markers is not None and not callable(pending_markers):
             raise CheckpointWriterError("pending_markers must be callable")
         if not callable(fencing_epoch):
@@ -127,6 +133,8 @@ class CheckpointWriter:
         self._scope = scope_id
         self._registry_position = registry_position
         self._lifecycle_position = lifecycle_position
+        self._registry_anchor_head = registry_anchor_head
+        self._lifecycle_anchor_head = lifecycle_anchor_head
         self._fencing_epoch = fencing_epoch
         self._fence = fence
         self._pending_markers = pending_markers
@@ -215,6 +223,42 @@ class CheckpointWriter:
             unanchored.append(position.sequence - anchored.sequence)
         return tuple(unanchored)
 
+    def _verify_latest_against_local(self, latest, registry, lifecycle):
+        """F1: verify prior anchor against advanced local chains.
+
+        Anchor-aware readers supply the stored head at the latest
+        checkpoint's anchor sequence. Missing reader/head or a divergent
+        prefix fails closed before any successor is signed. Runs on every
+        loop iteration, so a CAS reload re-verifies the new latest too.
+        """
+        if latest is None:
+            return
+        checkpoint = latest.signed.checkpoint
+        states = {}
+        for label, position, anchored, reader in (
+                ("registry", registry, checkpoint.registry,
+                 self._registry_anchor_head),
+                ("lifecycle", lifecycle, checkpoint.lifecycle,
+                 self._lifecycle_anchor_head)):
+            head_at_anchor = None
+            if position.sequence > anchored.sequence:
+                if reader is None:
+                    raise CheckpointWriterError(
+                        f"{label} anchor-head reader is required to extend "
+                        "an advanced chain; refusing unverified prefix")
+                head_at_anchor = reader(anchored.sequence)
+                if head_at_anchor is None:
+                    raise CheckpointWriterError(
+                        f"{label} head at the checkpoint anchor is "
+                        "unavailable; refusing unverified prefix")
+            states[label] = LocalChainState(
+                position.schema_version, position.sequence,
+                position.head_sha256, head_at_anchor=head_at_anchor)
+        verify_composite_checkpoint(
+            latest.signed, verifier=self._verifier,
+            expected_scope=self._scope,
+            registry=states["registry"], lifecycle=states["lifecycle"])
+
     def _landed(self, intended, registry, lifecycle):
         """Reconcile an ambiguous append by reading the external store."""
         latest = self._store.read_latest(self._scope)
@@ -267,6 +311,7 @@ class CheckpointWriter:
             registry, lifecycle = self._capture()
             unanchored = self._check_against_latest(
                 latest, registry, lifecycle, epoch)
+            self._verify_latest_against_local(latest, registry, lifecycle)
             if latest is not None and unanchored == (0, 0):
                 self._set_health("healthy", latest, unanchored)
                 return CheckpointWriteResult(
