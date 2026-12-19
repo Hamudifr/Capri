@@ -1213,11 +1213,11 @@
    "tokens_est": 1795
   },
   {
-   "bytes": 27155,
+   "bytes": 28187,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/PLUGIN_CAPABILITY_EVALUATION.md",
    "subsystem": "docs",
-   "tokens_est": 6779
+   "tokens_est": 7037
   },
   {
    "bytes": 5597,
@@ -1302,6 +1302,13 @@
    "path": "docs/SECURITY_REVIEW.md",
    "subsystem": "docs",
    "tokens_est": 3851
+  },
+  {
+   "bytes": 953,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/SKILLS_PROVENANCE.md",
+   "subsystem": "docs",
+   "tokens_est": 238
   },
   {
    "bytes": 5230,
@@ -3148,11 +3155,11 @@
    "tokens_est": 83517
   },
   "docs": {
-   "files": 88,
+   "files": 89,
    "gates": [
     "subordinate to AGENTS.md + Protocol v1"
    ],
-   "tokens_est": 180239
+   "tokens_est": 180735
   },
   "eval": {
    "files": 4,
@@ -3254,6 +3261,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 419,
- "total_tokens_est": 1248705
+ "total_files": 420,
+ "total_tokens_est": 1249201
 }
