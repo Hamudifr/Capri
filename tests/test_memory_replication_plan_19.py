@@ -2,7 +2,12 @@ from __future__ import annotations
 
 import unittest
 
-from capri_runtime.memory_replication_plan import ReplicationRecord, plan_replication
+from capri_runtime.memory_replication_plan import (
+    ReplicationRecord,
+    plan_fingerprint,
+    plan_replication,
+    verify_plan_approval,
+)
 
 D1, D2 = "a" * 64, "b" * 64
 
@@ -58,6 +63,33 @@ class MemoryReplicationPlanTests(unittest.TestCase):
         plan = plan_replication([rec("z"), rec("a")], [rec("m")])
         self.assertEqual([a.record_id for a in plan.actions], ["a", "m", "z"])
         self.assertEqual(plan.counts(), {"copy_to_source": 1, "copy_to_target": 2})
+
+    def test_fingerprint_deterministic_and_order_independent(self):
+        a = plan_replication([rec("b"), rec("a")], [rec("c")])
+        b = plan_replication([rec("a"), rec("b")], [rec("c")])
+        self.assertEqual(plan_fingerprint(a), plan_fingerprint(b))
+        self.assertRegex(plan_fingerprint(a), r"^[0-9a-f]{64}$")
+
+    def test_fingerprint_changes_when_plan_changes(self):
+        a = plan_replication([rec("a")], [])
+        b = plan_replication([rec("a", ts=20)], [rec("a")])
+        self.assertNotEqual(plan_fingerprint(a), plan_fingerprint(b))
+
+    def test_approval_binding_fail_closed(self):
+        plan = plan_replication([rec("a")], [])
+        self.assertTrue(verify_plan_approval(plan, plan_fingerprint(plan)))
+        self.assertFalse(verify_plan_approval(plan, "0" * 64))
+        self.assertFalse(verify_plan_approval(plan, "not-a-digest"))
+        self.assertFalse(verify_plan_approval(plan, None))
+        # Provider changed after approval: old fingerprint no longer binds.
+        changed = plan_replication([rec("a"), rec("b")], [])
+        self.assertFalse(
+            verify_plan_approval(changed, plan_fingerprint(plan)))
+
+    def test_conflict_plan_never_approvable(self):
+        plan = plan_replication([rec("a")], [rec("a", digest=D2)])
+        self.assertFalse(plan.executable)
+        self.assertFalse(verify_plan_approval(plan, plan_fingerprint(plan)))
 
 
 if __name__ == "__main__":

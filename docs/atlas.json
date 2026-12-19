@@ -817,11 +817,11 @@
    "tokens_est": 3323
   },
   {
-   "bytes": 6047,
+   "bytes": 7954,
    "gate": "preservation-first; invalidate, never delete",
    "path": "capri_runtime/memory_replication_plan.py",
    "subsystem": "memory",
-   "tokens_est": 1512
+   "tokens_est": 1988
   },
   {
    "bytes": 1183,
@@ -1309,11 +1309,11 @@
    "tokens_est": 2788
   },
   {
-   "bytes": 3537,
+   "bytes": 3955,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/MEMORY_SYNC_CONFLICT_INVENTORY.md",
    "subsystem": "docs",
-   "tokens_est": 885
+   "tokens_est": 989
   },
   {
    "bytes": 32323,
@@ -2762,12 +2762,12 @@
    "tokens_est": 1451
   },
   {
-   "bytes": 2775,
+   "bytes": 4230,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_memory_replication_plan_19.py",
    "subsystem": "tests",
    "tests_for": "memory_replication_plan_19",
-   "tokens_est": 694
+   "tokens_est": 1058
   },
   {
    "bytes": 1440,
@@ -3593,7 +3593,7 @@
    "gates": [
     "subordinate to AGENTS.md + Protocol v1"
    ],
-   "tokens_est": 190436
+   "tokens_est": 190540
   },
   "eval": {
    "files": 4,
@@ -3616,7 +3616,7 @@
     "preservation-first; invalidate, never delete",
     "additive dated updates only"
    ],
-   "tokens_est": 41174
+   "tokens_est": 41650
   },
   "research": {
    "files": 12,
@@ -3674,7 +3674,7 @@
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 392240
+   "tokens_est": 392604
   },
   "token-economy": {
    "files": 3,
@@ -3696,5 +3696,5 @@
   }
  },
  "total_files": 477,
- "total_tokens_est": 1348947
+ "total_tokens_est": 1349891
 }
