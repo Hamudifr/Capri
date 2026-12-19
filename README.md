@@ -7,6 +7,7 @@ An agent's work should be provable, not just plausible.
 
 [![Python quality](https://github.com/Hamudifr/Capri/actions/workflows/quality.yml/badge.svg)](https://github.com/Hamudifr/Capri/actions/workflows/quality.yml)
 [![CodeQL](https://github.com/Hamudifr/Capri/actions/workflows/codeql.yml/badge.svg)](https://github.com/Hamudifr/Capri/actions/workflows/codeql.yml)
+[![Keep-alive](https://github.com/Hamudifr/Capri/actions/workflows/keep-alive.yml/badge.svg)](https://github.com/Hamudifr/Capri/actions/workflows/keep-alive.yml)
 [![Python 3.15](https://img.shields.io/badge/python-3.15-blue)](docs/PYTHON_SUPPORT_POLICY.md)
 [![Runtime deps: stdlib only](https://img.shields.io/badge/runtime%20deps-stdlib%20only-teal)](pyproject.toml)
 

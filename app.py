@@ -20,7 +20,7 @@ _PAGE = b"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Capri &mdash; status</title>
+<title>Capri</title>
 <meta name="description" content="Capri agent runtime: repository and infrastructure status.">
 <script>
   window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
