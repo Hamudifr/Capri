@@ -690,6 +690,18 @@
    "tokens_est": 2152
   },
   {
+   "bytes": 6001,
+   "path": "capri_runtime/delivery_gate.py",
+   "subsystem": "runtime",
+   "tokens_est": 1501
+  },
+  {
+   "bytes": 13900,
+   "path": "capri_runtime/delivery_gate_patterns.py",
+   "subsystem": "runtime",
+   "tokens_est": 3475
+  },
+  {
    "bytes": 6388,
    "path": "capri_runtime/discord_relay.py",
    "subsystem": "runtime",
@@ -2593,6 +2605,22 @@
    "tokens_est": 3532
   },
   {
+   "bytes": 6772,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_delivery_gate.py",
+   "subsystem": "tests",
+   "tests_for": "delivery_gate",
+   "tokens_est": 1693
+  },
+  {
+   "bytes": 10500,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_delivery_gate_patterns.py",
+   "subsystem": "tests",
+   "tests_for": "delivery_gate_patterns",
+   "tokens_est": 2625
+  },
+  {
    "bytes": 1108,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_digest.py",
@@ -3983,9 +4011,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 71,
+   "files": 73,
    "gates": [],
-   "tokens_est": 283207
+   "tokens_est": 288183
   },
   "rust": {
    "files": 4,
@@ -4021,11 +4049,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 175,
+   "files": 177,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 436059
+   "tokens_est": 440377
   },
   "token-economy": {
    "files": 3,
@@ -4046,6 +4074,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 527,
- "total_tokens_est": 1453422
+ "total_files": 531,
+ "total_tokens_est": 1462716
 }
