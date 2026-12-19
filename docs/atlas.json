@@ -576,6 +576,12 @@
    "tokens_est": 6084
   },
   {
+   "bytes": 8196,
+   "path": "capri_runtime/content_hash_cache.py",
+   "subsystem": "runtime",
+   "tokens_est": 2049
+  },
+  {
    "bytes": 7521,
    "path": "capri_runtime/context_budget.py",
    "subsystem": "runtime",
@@ -739,6 +745,12 @@
    "tokens_est": 3323
   },
   {
+   "bytes": 8808,
+   "path": "capri_runtime/metrics.py",
+   "subsystem": "runtime",
+   "tokens_est": 2201
+  },
+  {
    "bytes": 13301,
    "gate": "additive dated updates only",
    "path": "capri_runtime/notion_knowledge_graph.py",
@@ -779,6 +791,12 @@
    "tokens_est": 9172
   },
   {
+   "bytes": 10046,
+   "path": "capri_runtime/pagination.py",
+   "subsystem": "runtime",
+   "tokens_est": 2508
+  },
+  {
    "bytes": 8517,
    "path": "capri_runtime/principal_binding.py",
    "subsystem": "runtime",
@@ -816,6 +834,12 @@
    "path": "capri_runtime/research_evidence.py",
    "subsystem": "research",
    "tokens_est": 6587
+  },
+  {
+   "bytes": 8241,
+   "path": "capri_runtime/retry_policy.py",
+   "subsystem": "runtime",
+   "tokens_est": 2059
   },
   {
    "bytes": 11808,
@@ -888,6 +912,12 @@
    "path": "capri_runtime/testing.py",
    "subsystem": "runtime",
    "tokens_est": 1017
+  },
+  {
+   "bytes": 7929,
+   "path": "capri_runtime/token_budget_advisor.py",
+   "subsystem": "runtime",
+   "tokens_est": 1982
   },
   {
    "bytes": 1556,
@@ -2127,6 +2157,14 @@
    "tokens_est": 951
   },
   {
+   "bytes": 5631,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_content_hash_cache.py",
+   "subsystem": "tests",
+   "tests_for": "content_hash_cache",
+   "tokens_est": 1408
+  },
+  {
    "bytes": 5850,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_context_budget.py",
@@ -2543,6 +2581,14 @@
    "tokens_est": 217
   },
   {
+   "bytes": 7562,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_metrics.py",
+   "subsystem": "tests",
+   "tests_for": "metrics",
+   "tokens_est": 1891
+  },
+  {
    "bytes": 2798,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_migration_mirror.py",
@@ -2597,6 +2643,14 @@
    "subsystem": "tests",
    "tests_for": "operation_context_factory",
    "tokens_est": 894
+  },
+  {
+   "bytes": 6292,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_pagination.py",
+   "subsystem": "tests",
+   "tests_for": "pagination",
+   "tokens_est": 1573
   },
   {
    "bytes": 2768,
@@ -2725,6 +2779,14 @@
    "subsystem": "tests",
    "tests_for": "resource_authorization",
    "tokens_est": 920
+  },
+  {
+   "bytes": 6459,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_retry_policy.py",
+   "subsystem": "tests",
+   "tests_for": "retry_policy",
+   "tokens_est": 1615
   },
   {
    "bytes": 14755,
@@ -2933,6 +2995,14 @@
    "subsystem": "tests",
    "tests_for": "tasks",
    "tokens_est": 22631
+  },
+  {
+   "bytes": 5803,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_token_budget_advisor.py",
+   "subsystem": "tests",
+   "tests_for": "token_budget_advisor",
+   "tokens_est": 1451
   },
   {
    "bytes": 4747,
@@ -3292,9 +3362,9 @@
    "tokens_est": 99751
   },
   "runtime": {
-   "files": 36,
+   "files": 41,
    "gates": [],
-   "tokens_est": 198704
+   "tokens_est": 209503
   },
   "rust": {
    "files": 4,
@@ -3330,11 +3400,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 133,
+   "files": 138,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 364309
+   "tokens_est": 372247
   },
   "token-economy": {
    "files": 3,
@@ -3355,6 +3425,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 433,
- "total_tokens_est": 1272033
+ "total_files": 443,
+ "total_tokens_est": 1290770
 }
