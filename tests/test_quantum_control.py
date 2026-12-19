@@ -42,3 +42,18 @@ class T2(unittest.TestCase):
     def test_mode_validation_and_pareto(self):
         with self.assertRaises(ValueError): qc().measure("design",mode="bogus")
         r=qc().measure("design dashboard",budget_tokens=2000,mode="token"); self.assertEqual(r["mode"],"token")
+
+class TestAdaptFeedback(unittest.TestCase):
+    def qc(self):
+        from capri_runtime.quantum_control import QuantumControl,Skill
+        return QuantumControl([Skill("a",triggers=("alpha",)),Skill("b",triggers=("beta",))])
+    def test_records_skip_unresolved(self):
+        qc=self.qc(); fb,applied,skipped=qc.adapt_from_records([
+            {"skills":["a"],"success":True},{"skills":["b"],"success":None},
+            {"skills":["nope"],"success":True},{"skills":["a","b"],"success":False}])
+        self.assertEqual((applied,skipped),(2,2)); self.assertAlmostEqual(fb["a"],0.0); self.assertAlmostEqual(fb["b"],-0.2)
+    def test_feedback_roundtrip_and_bounds(self):
+        qc=self.qc(); qc.adapt({"a":True}); s=qc.feedback_json()
+        qc2=self.qc(); qc2.load_feedback_json(s); self.assertEqual(qc2.feedback,{"a":0.2})
+        with self.assertRaises(ValueError): qc2.load_feedback_json('{"a":2}')
+        with self.assertRaises(ValueError): qc2.load_feedback_json('{"zzz":0}')
