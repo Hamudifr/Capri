@@ -59,6 +59,8 @@ The report is a status projection, not an independent verification of external e
 
 ## Composition
 
+The default `security_mode="required"` fails closed at construction if signed provenance (matching issuer/verifier, bounded expiry, durable replay protection, replay-age validation) or an enabled `InstructionOverrideGuard` on the orchestrator bridge executor is missing or inconsistent. The explicit `security_mode="compatibility"` opt-out exists only for isolated tests and legacy migrations; do not use it for production hosts.
+
 The host supplies:
 
 The SQLite session store's `max_output_chars` must be at least the greater of the orchestrator's `max_output_chars` and `max_tool_message_bytes`; `max_tool_chars` must cover `max_tool_message_bytes`. CapriHostRuntime validates these limits at construction and fails early if they are incompatible.

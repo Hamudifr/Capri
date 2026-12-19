@@ -110,6 +110,7 @@ class CapriHostRuntimeTests(unittest.TestCase):
         self.temp.cleanup()
 
     def make_host(self, **kwargs):
+        kwargs.setdefault("security_mode", "compatibility")
         if kwargs.get("worker_registry") is not None:
             kwargs.setdefault("worker_lifecycle_audit_sink", InMemoryAuditSink())
         return CapriHostRuntime(
@@ -1542,6 +1543,7 @@ class CapriHostRuntimeTests(unittest.TestCase):
                 authority,
                 self.store,
                 self.orchestrator,
+                security_mode="compatibility",
                 task_store=self.task_store,
                 strategy_store=untrusted_store,
                 strategy_evidence_authority=evidence_authority,
@@ -1551,6 +1553,7 @@ class CapriHostRuntimeTests(unittest.TestCase):
             authority,
             self.store,
             self.orchestrator,
+            security_mode="compatibility",
             task_worker=worker,
             task_store=self.task_store,
             execution_evidence_journal=journal,
