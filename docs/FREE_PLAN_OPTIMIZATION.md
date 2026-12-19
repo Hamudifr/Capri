@@ -1,3 +1,5 @@
+> **Update 2026-12-19:** the Vercel status-page source (`app.py`, `requirements.txt`, its tests) was removed from this repository at Hamudi's direction. The Vercel project itself was not deleted; sections below describing the status page are historical until revised. The keep-alive workflow still probes the existing deployment and needs a workflow-permission update to drop that probe.
+
 # Free-plan optimization: Vercel Hobby + Supabase Free
 
 Goal: run Capri's two managed platforms on their free plans indefinitely,

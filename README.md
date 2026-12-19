@@ -27,8 +27,7 @@ python -m unittest discover -s tests
 ## Status
 
 Experimental personal project. The runtime is a CLI (`capri`); it is not a
-hosted service. The [status page](https://capri-orcin.vercel.app) only reports
-repository/infrastructure health.
+hosted service and has no website in this repository.
 
 ## Documentation
 
