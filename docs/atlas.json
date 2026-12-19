@@ -1069,6 +1069,18 @@
    "tokens_est": 15660
   },
   {
+   "bytes": 8084,
+   "path": "capri_runtime/strategic_compact.py",
+   "subsystem": "runtime",
+   "tokens_est": 2021
+  },
+  {
+   "bytes": 14146,
+   "path": "capri_runtime/strategic_compact_patterns.py",
+   "subsystem": "runtime",
+   "tokens_est": 3537
+  },
+  {
    "bytes": 8536,
    "path": "capri_runtime/strategy_evidence.py",
    "subsystem": "runtime",
@@ -3405,6 +3417,22 @@
    "tokens_est": 2107
   },
   {
+   "bytes": 7419,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_strategic_compact.py",
+   "subsystem": "tests",
+   "tests_for": "strategic_compact",
+   "tokens_est": 1855
+  },
+  {
+   "bytes": 12088,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_strategic_compact_patterns.py",
+   "subsystem": "tests",
+   "tests_for": "strategic_compact_patterns",
+   "tokens_est": 3022
+  },
+  {
    "bytes": 16672,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_strategy.py",
@@ -3955,9 +3983,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 69,
+   "files": 71,
    "gates": [],
-   "tokens_est": 277649
+   "tokens_est": 283207
   },
   "rust": {
    "files": 4,
@@ -3993,11 +4021,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 173,
+   "files": 175,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 431182
+   "tokens_est": 436059
   },
   "token-economy": {
    "files": 3,
@@ -4018,6 +4046,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 523,
- "total_tokens_est": 1442987
+ "total_files": 527,
+ "total_tokens_est": 1453422
 }
