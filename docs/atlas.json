@@ -170,10 +170,10 @@
    "tokens_est": 13
   },
   {
-   "bytes": 5179,
+   "bytes": 5986,
    "path": "benchmarks/atlas_packet/dataset.json",
    "subsystem": "root",
-   "tokens_est": 1295
+   "tokens_est": 1497
   },
   {
    "bytes": 3957,
@@ -902,10 +902,10 @@
    "tokens_est": 2073
   },
   {
-   "bytes": 16923,
+   "bytes": 19313,
    "path": "capri_runtime/repo_atlas.py",
    "subsystem": "runtime",
-   "tokens_est": 4231
+   "tokens_est": 4828
   },
   {
    "bytes": 5680,
@@ -2934,12 +2934,12 @@
    "tokens_est": 1352
   },
   {
-   "bytes": 4959,
+   "bytes": 6192,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_repo_atlas.py",
    "subsystem": "tests",
    "tests_for": "repo_atlas",
-   "tokens_est": 1240
+   "tokens_est": 1548
   },
   {
    "bytes": 2519,
@@ -3395,7 +3395,16 @@
     "workflow",
     "pr",
     "merge",
-    "branch"
+    "branch",
+    "actions",
+    "check",
+    "codeql",
+    "contract",
+    "gate",
+    "squash",
+    "pull",
+    "rate",
+    "429"
    ],
    "tokens_est": 6107
   },
@@ -3445,9 +3454,32 @@
     "notion",
     "ledger",
     "snapshot",
-    "registry"
+    "registry",
+    "recall",
+    "retrieval",
+    "remember",
+    "claim",
+    "heartbeat"
    ],
    "tokens_est": 29799
+  },
+  "notion-ledger": {
+   "files": [
+    "capri_runtime/notion_memory.py",
+    "capri_runtime/memory.py",
+    "AGENTS.md"
+   ],
+   "keywords": [
+    "ledger",
+    "chronology",
+    "execution",
+    "claim",
+    "registry",
+    "heartbeat",
+    "snapshot",
+    "notion"
+   ],
+   "tokens_est": 26476
   },
   "skills": {
    "files": [
@@ -3569,12 +3601,12 @@
   "root": {
    "files": 61,
    "gates": [],
-   "tokens_est": 99909
+   "tokens_est": 100111
   },
   "runtime": {
    "files": 49,
    "gates": [],
-   "tokens_est": 230529
+   "tokens_est": 231126
   },
   "rust": {
    "files": 4,
@@ -3614,7 +3646,7 @@
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 388607
+   "tokens_est": 388915
   },
   "token-economy": {
    "files": 3,
@@ -3636,5 +3668,5 @@
   }
  },
  "total_files": 473,
- "total_tokens_est": 1339636
+ "total_tokens_est": 1340743
 }
