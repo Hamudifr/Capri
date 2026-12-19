@@ -143,9 +143,12 @@ class EvalJournalTests(unittest.TestCase):
 
     def test_outcomes_json_and_cli_fixture(self):
         db = _db([_row("r1", 100, 50)])
-        outcomes = Path(tempfile.mktemp(suffix=".json"))
-        outcomes.write_text(json.dumps(
+        tmp = tempfile.NamedTemporaryFile(
+            suffix=".json", delete=False, mode="w")
+        outcomes = Path(tmp.name)
+        tmp.write(json.dumps(
             {"t1": {"success": True, "task_type": "merge"}}))
+        tmp.close()
         self.assertEqual(
             load_outcomes_json(outcomes)["t1"]["task_type"], "merge")
         rc = main(["--journal-db", str(db), "--outcomes", str(outcomes),
