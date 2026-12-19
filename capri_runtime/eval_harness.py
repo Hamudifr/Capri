@@ -444,6 +444,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             return 2
         report = run_fixture_eval(records=loaded.records, k=args.k)
         report.journal = loaded.to_dict()
+        if not report.journal["usage_totals_complete"]:
+            for group in [report.tasks["overall"], *report.tasks["by_type"].values()]:
+                group["actual_usage_complete"] = False
+                group["tokens_total_actual_complete"] = None
+                group["tokens_per_verified_success"] = None
+                group["tokens_per_successful_task"] = None
     else:
         report = run_fixture_eval(k=args.k)
     if args.format == "json":
