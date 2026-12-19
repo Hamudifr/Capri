@@ -576,6 +576,12 @@
    "tokens_est": 6084
   },
   {
+   "bytes": 8196,
+   "path": "capri_runtime/content_hash_cache.py",
+   "subsystem": "runtime",
+   "tokens_est": 2049
+  },
+  {
    "bytes": 7521,
    "path": "capri_runtime/context_budget.py",
    "subsystem": "runtime",
@@ -2121,6 +2127,14 @@
    "tokens_est": 951
   },
   {
+   "bytes": 5631,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_content_hash_cache.py",
+   "subsystem": "tests",
+   "tests_for": "content_hash_cache",
+   "tokens_est": 1408
+  },
+  {
    "bytes": 5850,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_context_budget.py",
@@ -3278,9 +3292,9 @@
    "tokens_est": 99751
   },
   "runtime": {
-   "files": 35,
+   "files": 36,
    "gates": [],
-   "tokens_est": 196403
+   "tokens_est": 198452
   },
   "rust": {
    "files": 4,
@@ -3316,11 +3330,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 132,
+   "files": 133,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 362533
+   "tokens_est": 363941
   },
   "token-economy": {
    "files": 3,
@@ -3341,6 +3355,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 431,
- "total_tokens_est": 1267956
+ "total_files": 433,
+ "total_tokens_est": 1271413
 }
