@@ -618,10 +618,10 @@
    "tokens_est": 438
   },
   {
-   "bytes": 4827,
+   "bytes": 6069,
    "path": "capri_runtime/checkpoint_restore_drill.py",
    "subsystem": "runtime",
-   "tokens_est": 1207
+   "tokens_est": 1518
   },
   {
    "bytes": 5765,
@@ -1020,6 +1020,12 @@
    "path": "capri_runtime/research_evidence.py",
    "subsystem": "research",
    "tokens_est": 7109
+  },
+  {
+   "bytes": 5224,
+   "path": "capri_runtime/restore_drill_evidence.py",
+   "subsystem": "runtime",
+   "tokens_est": 1306
   },
   {
    "bytes": 8241,
@@ -3316,6 +3322,14 @@
    "tokens_est": 920
   },
   {
+   "bytes": 5201,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_restore_drill_evidence_246.py",
+   "subsystem": "tests",
+   "tests_for": "restore_drill_evidence_246",
+   "tokens_est": 1301
+  },
+  {
    "bytes": 6459,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_retry_policy.py",
@@ -4026,9 +4040,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 73,
+   "files": 74,
    "gates": [],
-   "tokens_est": 288181
+   "tokens_est": 289798
   },
   "rust": {
    "files": 4,
@@ -4064,11 +4078,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 178,
+   "files": 179,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 441800
+   "tokens_est": 443101
   },
   "token-economy": {
    "files": 3,
@@ -4089,6 +4103,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 533,
- "total_tokens_est": 1465483
+ "total_files": 535,
+ "total_tokens_est": 1468401
 }
