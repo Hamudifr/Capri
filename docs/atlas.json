@@ -563,10 +563,10 @@
    "tokens_est": 616
   },
   {
-   "bytes": 29094,
+   "bytes": 33016,
    "path": "capri_runtime/audit_checkpoints.py",
    "subsystem": "runtime",
-   "tokens_est": 7273
+   "tokens_est": 8253
   },
   {
    "bytes": 24334,
@@ -1164,11 +1164,11 @@
    "tokens_est": 2201
   },
   {
-   "bytes": 30083,
+   "bytes": 30905,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/NEXUS_PROTECTED_AUDIT_CHECKPOINTS.md",
    "subsystem": "docs",
-   "tokens_est": 7518
+   "tokens_est": 7723
   },
   {
    "bytes": 13189,
@@ -2025,12 +2025,12 @@
    "tokens_est": 351
   },
   {
-   "bytes": 33008,
+   "bytes": 36129,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_audit_checkpoints.py",
    "subsystem": "tests",
    "tests_for": "audit_checkpoints",
-   "tokens_est": 8252
+   "tokens_est": 9033
   },
   {
    "bytes": 4506,
@@ -3159,7 +3159,7 @@
    "gates": [
     "subordinate to AGENTS.md + Protocol v1"
    ],
-   "tokens_est": 180735
+   "tokens_est": 180940
   },
   "eval": {
    "files": 4,
@@ -3200,7 +3200,7 @@
   "runtime": {
    "files": 32,
    "gates": [],
-   "tokens_est": 189126
+   "tokens_est": 190106
   },
   "rust": {
    "files": 4,
@@ -3240,7 +3240,7 @@
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 353521
+   "tokens_est": 354302
   },
   "token-economy": {
    "files": 3,
@@ -3262,5 +3262,5 @@
   }
  },
  "total_files": 420,
- "total_tokens_est": 1249201
+ "total_tokens_est": 1251167
 }

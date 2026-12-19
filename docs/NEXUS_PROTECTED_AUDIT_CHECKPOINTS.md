@@ -295,3 +295,18 @@ Until the external signer, monotonic checkpoint store, verifier, key lifecycle a
 - [RFC 2104 — HMAC: Keyed-Hashing for Message Authentication](https://www.rfc-editor.org/rfc/rfc2104)
 - [RFC 8785 — JSON Canonicalization Scheme](https://www.rfc-editor.org/rfc/rfc8785)
 - [NIST SP 800-57 Part 1 Rev. 5 — Recommendation for Key Management](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final)
+
+
+## Key rotation and compromise recovery (implemented)
+
+`HmacKeyRing` holds host-supplied HMAC keys with exactly one `active`
+signing key. Normal rotation retires the previous key: it verifies
+historical checkpoints only and cannot sign new ones, so checkpoint history
+verifies across the rotation boundary. Compromise recovery rotates with
+`revoke_previous=True`: the revoked key verifies nothing, history signed by
+it fails verification, and the host must re-anchor from a trusted
+checkpoint under the new key. Key IDs are never reused. Keys are provisioned,
+backed up, and destroyed by the host outside the repository and databases;
+this repository provisions no keys. Writer cadence, host fencing, and
+restore validation remain host configuration, and the supervisor
+operational contract (#246 item 2) is still open.
