@@ -47,3 +47,16 @@ repaired into fake actuals. Database access is read-only.
 - A gate passing is a text check, not proof the work is correct.
 - Evolution claims require measured tokens/success and retrieval scores
   over time; one fixture run proves the harness, not improvement.
+
+## Host composition (recording real runs)
+
+Nothing records by default and nothing reads the environment. A trusted
+host explicitly constructs `EvalRecorder` (`capri_runtime/eval_recording.py`)
+with a `SQLiteProviderUsageJournal`, an outcomes file path, and its agent
+identity; passes `recorder.usage_observer` to `ToolOrchestrator`; and wraps
+each unit of work in `with recorder.task(task_id, task_type):`. Provider
+actuals are journaled with host-bound attribution, and the outcome is
+persisted atomically when the task ends, success or failure. Usage observed
+outside an active task and duplicate outcomes fail closed; recording
+failures propagate instead of being swallowed. Longitudinal numbers start
+only when a host actually runs this composition.
