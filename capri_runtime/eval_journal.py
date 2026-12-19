@@ -136,8 +136,18 @@ def load_provider_usage_journal(
             raise EvalJournalError(
                 f"provider_usage_events missing columns: {sorted(missing)}"
             )
+        optional_columns = {
+            "cached_input_tokens", "cache_write_tokens", "reasoning_tokens",
+        }
+        selected_optional = {
+            name: (name if name in columns else f"NULL AS {name}")
+            for name in optional_columns
+        }
         rows = connection.execute(
             "SELECT input_tokens, output_tokens, total_tokens,"
+            f" {selected_optional['cached_input_tokens']},"
+            f" {selected_optional['cache_write_tokens']},"
+            f" {selected_optional['reasoning_tokens']},"
             " provider_latency_ms, event_sha256, agent_id, task_id"
             " FROM provider_usage_events ORDER BY rowid"
         ).fetchall()
@@ -153,7 +163,10 @@ def load_provider_usage_journal(
     def malformed(reason: str) -> None:
         reasons[reason] = reasons.get(reason, 0) + 1
 
-    for input_t, output_t, total_t, latency, sha, agent_id, task_id in rows:
+    for (
+        input_t, output_t, total_t, cache_read, cache_write, reasoning,
+        latency, sha, agent_id, task_id,
+    ) in rows:
         if not (isinstance(agent_id, str) and agent_id) or not (
             isinstance(task_id, str) and task_id
         ):
@@ -168,6 +181,22 @@ def load_provider_usage_journal(
         if total_t != input_t + output_t:
             malformed("total_mismatch")
             continue
+        optional_usage = (cache_read, cache_write, reasoning)
+        if any(
+            value is not None and (
+                not isinstance(value, int) or isinstance(value, bool) or value < 0
+            )
+            for value in optional_usage
+        ):
+            malformed("invalid_usage_breakdown")
+            continue
+        if cache_read is not None and cache_write is not None:
+            if cache_read + cache_write > input_t:
+                malformed("invalid_cache_token_breakdown")
+                continue
+        if reasoning is not None and reasoning > output_t:
+            malformed("invalid_reasoning_token_breakdown")
+            continue
         if latency is not None and (
             not isinstance(latency, int) or isinstance(latency, bool)
             or latency < 0
@@ -176,10 +205,27 @@ def load_provider_usage_journal(
             continue
         group = groups.setdefault(
             (agent_id, task_id),
-            {"tokens": 0, "latency_ms": 0, "latency_missing": False,
-             "evidence": []},
+            {
+                "tokens": 0, "input_tokens": 0, "output_tokens": 0,
+                "cache_read_tokens": 0, "cache_write_tokens": 0,
+                "reasoning_tokens": 0, "uncached_input_tokens": 0,
+                "cache_breakdown_missing": False, "reasoning_missing": False,
+                "latency_ms": 0, "latency_missing": False, "evidence": [],
+            },
         )
         group["tokens"] += total_t
+        group["input_tokens"] += input_t
+        group["output_tokens"] += output_t
+        if cache_read is None or cache_write is None:
+            group["cache_breakdown_missing"] = True
+        else:
+            group["cache_read_tokens"] += cache_read
+            group["cache_write_tokens"] += cache_write
+            group["uncached_input_tokens"] += input_t - cache_read - cache_write
+        if reasoning is None:
+            group["reasoning_missing"] = True
+        else:
+            group["reasoning_tokens"] += reasoning
         if latency is None:
             group["latency_missing"] = True
         else:
@@ -212,6 +258,24 @@ def load_provider_usage_journal(
                 ),
                 tokens_estimated=estimated,
                 tokens_actual=group["tokens"],
+                input_tokens_actual=group["input_tokens"],
+                output_tokens_actual=group["output_tokens"],
+                cache_read_tokens_actual=(
+                    None if group["cache_breakdown_missing"]
+                    else group["cache_read_tokens"]
+                ),
+                cache_write_tokens_actual=(
+                    None if group["cache_breakdown_missing"]
+                    else group["cache_write_tokens"]
+                ),
+                reasoning_tokens_actual=(
+                    None if group["reasoning_missing"]
+                    else group["reasoning_tokens"]
+                ),
+                uncached_input_tokens_actual=(
+                    None if group["cache_breakdown_missing"]
+                    else group["uncached_input_tokens"]
+                ),
                 evidence=tuple(group["evidence"]),
                 case_id=case_id,
             )
