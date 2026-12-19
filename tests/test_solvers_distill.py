@@ -6,7 +6,11 @@ import unittest
 
 import solve_knapsack as knapsack
 import solve_sat as sat
+import solve_coloring as coloring
+import solve_complex as complex_solver
+import solve_engine as engine
 import solve_setcover as setcover
+import solve_tsp as tsp
 
 
 class SolverDistillTests(unittest.TestCase):
@@ -47,6 +51,38 @@ class SolverDistillTests(unittest.TestCase):
                             setcover.setcover_bnb(sets, 9, elem, order, bound),
                             optimum,
                         )
+
+    def test_coloring_matches_brute_force(self):
+        for seed in range(4):
+            adj = coloring.build_adj(9, coloring.generate_edges(9, 0.5, seed))
+            self.assertEqual(coloring.min_coloring(adj), coloring.brute_force_min_coloring(adj))
+
+    def test_tsp_bnb_matches_brute_force(self):
+        for seed in range(3):
+            d = tsp.generate_distances(7, seed=seed)
+            optimum = tsp.brute_force_tsp(d)
+            for order in ("input", "nearest", "farthest"):
+                for bound in ("mst", "min_edge_half", "zero"):
+                    length, tour = tsp.tsp_bnb(d, order, bound)
+                    self.assertEqual(length, optimum)
+                    self.assertTrue(tsp.verify_tour(d, tour))
+
+    def test_complex_clique_matches_brute_force(self):
+        for seed in range(4):
+            edges = complex_solver.generate_graph(10, 0.5, seed)
+            if isinstance(edges, tuple):
+                edges = edges[0]
+            adj = complex_solver.build_adj(10, edges)
+            size, members, _nodes = complex_solver.exact_max_clique(adj)
+            self.assertEqual(size, complex_solver.brute_force_max_clique(adj)[0])
+            self.assertTrue(complex_solver.verify_clique(members, adj))
+
+    def test_engine_clique_matches_brute_force(self):
+        for seed in range(4):
+            adj = engine.build_adj(10, engine.generate_edges(10, 0.5, seed))
+            size, members, _nodes = engine.tomita_solve(adj)
+            self.assertEqual(size, engine.brute_force_max_clique(adj)[0])
+            self.assertTrue(engine.verify_clique(members, adj) if hasattr(engine, "verify_clique") else len(members) == size)
 
 
 if __name__ == "__main__":
