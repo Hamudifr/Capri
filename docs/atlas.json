@@ -576,12 +576,6 @@
    "tokens_est": 6084
   },
   {
-   "bytes": 8196,
-   "path": "capri_runtime/content_hash_cache.py",
-   "subsystem": "runtime",
-   "tokens_est": 2049
-  },
-  {
    "bytes": 7521,
    "path": "capri_runtime/context_budget.py",
    "subsystem": "runtime",
@@ -777,6 +771,12 @@
    "path": "capri_runtime/orchestration.py",
    "subsystem": "runtime",
    "tokens_est": 9172
+  },
+  {
+   "bytes": 10046,
+   "path": "capri_runtime/pagination.py",
+   "subsystem": "runtime",
+   "tokens_est": 2508
   },
   {
    "bytes": 8517,
@@ -2127,14 +2127,6 @@
    "tokens_est": 951
   },
   {
-   "bytes": 5631,
-   "gate": "tests only for landed subsystems",
-   "path": "tests/test_content_hash_cache.py",
-   "subsystem": "tests",
-   "tests_for": "content_hash_cache",
-   "tokens_est": 1408
-  },
-  {
    "bytes": 5850,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_context_budget.py",
@@ -2597,6 +2589,14 @@
    "subsystem": "tests",
    "tests_for": "operation_context_factory",
    "tokens_est": 894
+  },
+  {
+   "bytes": 6292,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_pagination.py",
+   "subsystem": "tests",
+   "tests_for": "pagination",
+   "tokens_est": 1573
   },
   {
    "bytes": 2768,
@@ -3294,7 +3294,7 @@
   "runtime": {
    "files": 36,
    "gates": [],
-   "tokens_est": 198452
+   "tokens_est": 198911
   },
   "rust": {
    "files": 4,
@@ -3334,7 +3334,7 @@
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 363941
+   "tokens_est": 364106
   },
   "token-economy": {
    "files": 3,
@@ -3356,5 +3356,5 @@
   }
  },
  "total_files": 433,
- "total_tokens_est": 1271413
+ "total_tokens_est": 1272037
 }
