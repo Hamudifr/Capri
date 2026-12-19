@@ -50,6 +50,11 @@ class DrillEvidenceRejectReason(Enum):
 class DrillEvidenceDecision:
     verdict: DrillEvidenceVerdict
     reason: DrillEvidenceRejectReason
+    # Additive binding (host-gate composition): populated from the verified
+    # report; empty/zero when the report itself was malformed.
+    scope_id: str = ""
+    generation: int = 0
+    checkpoint_sha256: str = ""
 
 
 def _is_int(value: object) -> bool:
@@ -71,7 +76,18 @@ def verify_drill_evidence(
 ) -> DrillEvidenceDecision:
     """Verify drill evidence freshness/binding; never restore-authorizing."""
     def reject(reason: DrillEvidenceRejectReason) -> DrillEvidenceDecision:
-        return DrillEvidenceDecision(DrillEvidenceVerdict.REJECTED, reason)
+        scope_id = report.scope_id if isinstance(report, RestoreDrillReport) \
+            and type(report.scope_id) is str and report.scope_id else ""
+        generation = report.generation \
+            if isinstance(report, RestoreDrillReport) \
+            and _is_int(report.generation) and report.generation >= 1 else 0
+        digest = report.checkpoint_sha256 \
+            if isinstance(report, RestoreDrillReport) \
+            and _is_digest(report.checkpoint_sha256) else ""
+        return DrillEvidenceDecision(
+            DrillEvidenceVerdict.REJECTED, reason,
+            scope_id=scope_id, generation=generation,
+            checkpoint_sha256=digest)
 
     R = DrillEvidenceRejectReason
     if not _is_int(now) or now < 0:
@@ -136,4 +152,6 @@ def verify_drill_evidence(
     if now - report.completed_at >= max_age_seconds:
         return reject(R.STALE)
     return DrillEvidenceDecision(
-        DrillEvidenceVerdict.DRILL_EVIDENCE_FRESH, R.FRESH)
+        DrillEvidenceVerdict.DRILL_EVIDENCE_FRESH, R.FRESH,
+        scope_id=report.scope_id, generation=report.generation,
+        checkpoint_sha256=report.checkpoint_sha256)

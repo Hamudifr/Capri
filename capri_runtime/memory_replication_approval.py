@@ -66,6 +66,11 @@ class ApprovalDecision:
     verdict: ApprovalVerdict
     reason: ApprovalRejectReason
     consumed_approval_ids: frozenset
+    # Additive binding (host-gate composition): populated from the verified
+    # approval record; empty when the record itself was malformed.
+    scope: str = ""
+    plan_fingerprint: str = ""
+    approval_id: str = ""
 
 
 def _is_int(value: object) -> bool:
@@ -100,7 +105,19 @@ def verify_approval_consumption(
     consumed = frozenset(consumed_approval_ids) if consumed_ok else frozenset()
 
     def reject(reason: ApprovalRejectReason) -> ApprovalDecision:
-        return ApprovalDecision(ApprovalVerdict.REJECTED, reason, consumed)
+        scope = approval.scope if isinstance(approval, ApprovalRecord) \
+            and _is_text(approval.scope) else ""
+        fingerprint = approval.plan_fingerprint \
+            if isinstance(approval, ApprovalRecord) \
+            and type(approval.plan_fingerprint) is str \
+            and _DIGEST_RE.fullmatch(approval.plan_fingerprint) else ""
+        approval_id = approval.approval_id \
+            if isinstance(approval, ApprovalRecord) \
+            and _is_text(approval.approval_id) else ""
+        return ApprovalDecision(
+            ApprovalVerdict.REJECTED, reason, consumed,
+            scope=scope, plan_fingerprint=fingerprint,
+            approval_id=approval_id)
 
     if not consumed_ok:
         return reject(ApprovalRejectReason.MALFORMED)
@@ -144,4 +161,7 @@ def verify_approval_consumption(
         ApprovalVerdict.APPROVED_FOR_HOST_GATE,
         ApprovalRejectReason.NONE,
         consumed | {approval.approval_id},
+        scope=approval.scope,
+        plan_fingerprint=approval.plan_fingerprint,
+        approval_id=approval.approval_id,
     )

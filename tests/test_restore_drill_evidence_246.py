@@ -124,3 +124,17 @@ class DrillEvidenceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DrillBindingTests(unittest.TestCase):
+    def test_success_carries_binding(self):
+        d = verify(report())
+        self.assertEqual((d.scope_id, d.generation, d.checkpoint_sha256),
+                         ("scope-v1", 1, DIGEST))
+
+    def test_reject_carries_binding_malformed_empty(self):
+        d = verify(report(scope_id="other"))
+        self.assertEqual(d.scope_id, "other")
+        d = verify("junk")
+        self.assertEqual((d.scope_id, d.generation, d.checkpoint_sha256),
+                         ("", 0, ""))
