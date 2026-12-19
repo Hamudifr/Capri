@@ -57,6 +57,10 @@ class JournalLoadResult:
             "unattributed_events": self.unattributed_events,
             "unresolved_tasks": self.unresolved_tasks,
             "outcome_only_unattributed": self.outcome_only_unattributed,
+            "usage_totals_complete": not any((
+                self.malformed_events, self.unattributed_events,
+                self.unresolved_tasks, self.outcome_only_unattributed,
+            )),
             "malformed_reasons": dict(sorted(self.malformed_reasons.items())),
         }
 
@@ -189,6 +193,12 @@ def load_provider_usage_journal(
             for value in optional_usage
         ):
             malformed("invalid_usage_breakdown")
+            continue
+        if cache_read is not None and cache_read > input_t:
+            malformed("invalid_cache_token_breakdown")
+            continue
+        if cache_write is not None and cache_write > input_t:
+            malformed("invalid_cache_token_breakdown")
             continue
         if cache_read is not None and cache_write is not None:
             if cache_read + cache_write > input_t:
