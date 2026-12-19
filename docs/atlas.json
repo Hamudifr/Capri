@@ -859,10 +859,10 @@
    "tokens_est": 6184
   },
   {
-   "bytes": 6512,
+   "bytes": 6504,
    "path": "capri_runtime/quantum_control.py",
    "subsystem": "runtime",
-   "tokens_est": 1628
+   "tokens_est": 1626
   },
   {
    "bytes": 8289,
@@ -1040,6 +1040,12 @@
    "path": "digest.py",
    "subsystem": "root",
    "tokens_est": 2514
+  },
+  {
+   "bytes": 941,
+   "path": "digest_results.jsonl",
+   "subsystem": "root",
+   "tokens_est": 236
   },
   {
    "bytes": 8528,
@@ -3475,14 +3481,14 @@
    "tokens_est": 25156
   },
   "root": {
-   "files": 61,
+   "files": 62,
    "gates": [],
-   "tokens_est": 102318
+   "tokens_est": 102554
   },
   "runtime": {
    "files": 45,
    "gates": [],
-   "tokens_est": 216508
+   "tokens_est": 216506
   },
   "rust": {
    "files": 4,
@@ -3543,6 +3549,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 460,
- "total_tokens_est": 1309679
+ "total_files": 461,
+ "total_tokens_est": 1309913
 }
