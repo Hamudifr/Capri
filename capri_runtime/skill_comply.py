@@ -31,7 +31,6 @@ __all__ = [
     "SpecStep",
     "parse_spec",
     "Scenario",
-    "Strictness",
     "STRICTNESS_LEVELS",
     "generate_scenarios",
     "ToolCall",

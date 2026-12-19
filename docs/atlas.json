@@ -1039,10 +1039,10 @@
    "tokens_est": 2421
   },
   {
-   "bytes": 8473,
+   "bytes": 8455,
    "path": "capri_runtime/skill_comply.py",
    "subsystem": "runtime",
-   "tokens_est": 2119
+   "tokens_est": 2114
   },
   {
    "bytes": 13828,
@@ -3957,7 +3957,7 @@
   "runtime": {
    "files": 69,
    "gates": [],
-   "tokens_est": 277654
+   "tokens_est": 277649
   },
   "rust": {
    "files": 4,
@@ -4019,5 +4019,5 @@
   }
  },
  "total_files": 523,
- "total_tokens_est": 1442992
+ "total_tokens_est": 1442987
 }
