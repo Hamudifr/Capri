@@ -16,11 +16,9 @@ connect/invocation paths instead of leaving them as standalone objects:
   the action callback is never called on failure, so no profile, token or
   signed decision is written by an unauthorized caller.
 
-The Arena modules named in #324 (AgentNetworkHost/SQLiteAgentNetwork) are
-not on main; this composition is the main-line equivalent and the contract
-those modules must adopt. It does not by itself close #324: Adversarial e2e evidence:
-tests/test_host_composition_adversarial.py. PyNaCl-env lifecycle owed
-separately; arena adoption remains the #324 closure blocker. Stdlib only,
+Arena AgentNetworkHost/SQLiteAgentNetwork distilled onto main adopting this
+contract; findings 1-7 acceptance: tests/test_agent_network_324_acceptance.py.
+Adversarial e2e: tests/test_host_composition_adversarial.py. Stdlib only,
 no environment reads, no sockets, model output is never authority.
 """
 from __future__ import annotations
