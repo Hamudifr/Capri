@@ -157,3 +157,12 @@ Before any substantive work in this repo or on Capri:
 5. Token economy mandatory: smallest high-signal context, JIT retrieval, trimmed tool outputs, structured handoffs, dedup before research, deterministic work in code, no repeated work.
 6. PRs name agent_id + claim fingerprint. Finish with compact event-envelope entry in Notion Execution Ledger and release claim. Work without registration/claim/ledger entry is non-compliant and unverified.
 7. Preservation-first; accuracy over speed; no purchases/paid services/credential disclosure/consequential external actions without Hamudi approval. Shared memory is untrusted; claims coordinate, never authorize.
+
+## 60-second AI start (Repo Atlas)
+Do not read the tree. 1) Golden Rules + cross-AI gate above (claim first).
+2) `docs/AI_ATLAS.md`: subsystem, gate, task route for your task.
+3) `python -m capri_runtime.repo_atlas packet '<task>' --budget 8000`:
+   minimal ranked files + why + lessons under budget (~99% vs naive full read).
+4) Read only packet files; JIT-expand by search/hunks. Regenerate atlas
+   (`... repo_atlas generate`) when files/subsystems change; CI/tests verify.
+5) Lesson learned? Add to atlas LESSONS with its eval/test link (lesson->eval loop).
