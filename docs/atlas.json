@@ -868,6 +868,13 @@
    "tokens_est": 192
   },
   {
+   "bytes": 3462,
+   "gate": "preservation-first; invalidate, never delete",
+   "path": "capri_runtime/memory_replication_simulate.py",
+   "subsystem": "memory",
+   "tokens_est": 866
+  },
+  {
    "bytes": 2216,
    "gate": "preservation-first; invalidate, never delete",
    "path": "capri_runtime/memory_replication_snapshot.py",
@@ -2944,6 +2951,14 @@
    "tokens_est": 277
   },
   {
+   "bytes": 3260,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_memory_replication_simulate_19.py",
+   "subsystem": "tests",
+   "tests_for": "memory_replication_simulate_19",
+   "tokens_est": 815
+  },
+  {
    "bytes": 1440,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_memory_replication_snapshot_19.py",
@@ -3840,13 +3855,13 @@
    "tokens_est": 26045
   },
   "memory": {
-   "files": 11,
+   "files": 12,
    "gates": [
     "provenance required",
     "preservation-first; invalidate, never delete",
     "additive dated updates only"
    ],
-   "tokens_est": 43401
+   "tokens_est": 44267
   },
   "research": {
    "files": 12,
@@ -3900,11 +3915,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 166,
+   "files": 167,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 416243
+   "tokens_est": 417058
   },
   "token-economy": {
    "files": 3,
@@ -3925,6 +3940,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 510,
- "total_tokens_est": 1411418
+ "total_files": 512,
+ "total_tokens_est": 1413099
 }
