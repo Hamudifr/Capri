@@ -3,7 +3,7 @@
 Generated deterministically by `capri_runtime/repo_atlas.py`.
 Machine-readable twin: `docs/atlas.json`. Token costs are chars/4 estimates.
 
-Repo: **531 files, ~1,462,716 tokens** naive full read.
+Repo: **533 files, ~1,465,483 tokens** naive full read.
 
 ## 60-second AI start
 
@@ -32,16 +32,16 @@ Repo: **531 files, ~1,462,716 tokens** naive full read.
 | docs | 95 | 191,188 | subordinate to AGENTS.md + Protocol v1 |
 | eval | 7 | 17,768 | unavailable actuals stay unavailable |
 | host | 3 | 26,045 | host owns identity/secrets/budgets |
-| memory | 12 | 44,267 | provenance required; preservation-first; invalidate, never delete; additive dated updates only |
+| memory | 13 | 45,613 | provenance required; preservation-first; invalidate, never delete; additive dated updates only |
 | research | 12 | 25,678 | primary sources; evidence vs inference; curated; subordinate to AGENTS.md |
 | root | 61 | 100,111 |  |
-| runtime | 73 | 288,183 |  |
+| runtime | 73 | 288,181 |  |
 | rust | 4 | 8,803 |  |
 | self-improvement | 4 | 18,280 | adoption security gates |
 | skills | 12 | 11,062 | per-skill provenance; never bulk import |
 | solvers | 7 | 35,252 | brute-force verified |
 | swarm | 2 | 24,041 | network off by default; NullLLM default |
-| tests | 177 | 440,377 | tests only for landed subsystems |
+| tests | 178 | 441,800 | tests only for landed subsystems |
 | token-economy | 3 | 12,657 | fail-closed when set; actuals from provider telemetry; estimator, not tokenizer |
 | trust | 3 | 27,127 | fail-closed pattern layer; host composition explicit; guard+verifier before handler; issue #324 gate; PyNaCl optional, fail-closed |
 
