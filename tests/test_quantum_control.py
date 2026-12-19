@@ -1,0 +1,33 @@
+import unittest
+from capri_runtime.quantum_control import Skill,QuantumControl
+def qc(**kw):
+    return QuantumControl([
+      Skill("capri-design",("design dashboard taste",),"design",800,depth="full"),
+      Skill("capri-anti-slop-design",("design slop",),"design",400),
+      Skill("capri-security-audit",("security audit trust",),"security",500,permissions=("read-code",)),
+      Skill("capri-operations",("github pr merge",),"agent",900,depth="full",depends_on=("capri-security-audit",)),
+      Skill("stale",("design",),"design",100,age_days=120),
+    ],**kw)
+class T(unittest.TestCase):
+    def test_superposition_normalized(self):
+        cs=qc().superposition("design dashboard"); self.assertAlmostEqual(sum(c.probability for c in cs),1.0,places=6)
+        self.assertEqual(cs[0].skill.name,"capri-design")
+    def test_decoherence_decays_stale(self):
+        cs={c.skill.name:c for c in qc().superposition("design")}
+        self.assertLess(cs["stale"].probability,cs["capri-design"].probability)
+    def test_measure_budget_permission_entanglement(self):
+        r=qc().measure("github pr merge security",budget_tokens=2000,granted_permissions=("read-code",))
+        self.assertIn("capri-operations",r["selected"]); self.assertIn("capri-security-audit",r["selected"]); self.assertLessEqual(r["spent_tokens"],2000)
+        r2=qc().measure("security audit",budget_tokens=2000)
+        self.assertNotIn("capri-security-audit",r2["selected"]); self.assertIn(("capri-security-audit","permission"),r2["rejected"])
+    def test_license_provenance_gate(self):
+        with self.assertRaises(ValueError): QuantumControl([Skill("x",license="AGPL-3.0")])
+        with self.assertRaises(ValueError): QuantumControl([Skill("x",provenance="")])
+    def test_adapt_bounded(self):
+        q=qc()
+        for _ in range(10): q.adapt({"capri-design":True})
+        self.assertEqual(q.feedback["capri-design"],1.0)
+    def test_conflict_rejected(self):
+        q=QuantumControl([Skill("a",("x",),conflicts_with=("b",)),Skill("b",("x",))])
+        r=q.measure("x"); self.assertEqual(len(r["selected"]),1)
+if __name__=="__main__": unittest.main()
