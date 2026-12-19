@@ -606,6 +606,12 @@
    "tokens_est": 1442
   },
   {
+   "bytes": 16427,
+   "path": "capri_runtime/checkpoint_writer.py",
+   "subsystem": "runtime",
+   "tokens_est": 4107
+  },
+  {
    "bytes": 8196,
    "path": "capri_runtime/content_hash_cache.py",
    "subsystem": "runtime",
@@ -1287,18 +1293,18 @@
    "tokens_est": 2201
   },
   {
-   "bytes": 31378,
+   "bytes": 32820,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/NEXUS_PROTECTED_AUDIT_CHECKPOINTS.md",
    "subsystem": "docs",
-   "tokens_est": 7841
+   "tokens_est": 8201
   },
   {
-   "bytes": 5822,
+   "bytes": 6022,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/NEXUS_SUPERVISOR_OPERATIONAL_CONTRACT.md",
    "subsystem": "docs",
-   "tokens_est": 1456
+   "tokens_est": 1506
   },
   {
    "bytes": 13189,
@@ -2247,6 +2253,14 @@
    "subsystem": "tests",
    "tests_for": "checkpoint_restore_pair_246",
    "tokens_est": 933
+  },
+  {
+   "bytes": 9579,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_checkpoint_writer_246.py",
+   "subsystem": "tests",
+   "tests_for": "checkpoint_writer_246",
+   "tokens_est": 2395
   },
   {
    "bytes": 5631,
@@ -3456,7 +3470,7 @@
    "gates": [
     "subordinate to AGENTS.md + Protocol v1"
    ],
-   "tokens_est": 184586
+   "tokens_est": 184996
   },
   "eval": {
    "files": 4,
@@ -3495,9 +3509,9 @@
    "tokens_est": 102318
   },
   "runtime": {
-   "files": 45,
+   "files": 46,
    "gates": [],
-   "tokens_est": 218842
+   "tokens_est": 222949
   },
   "rust": {
    "files": 4,
@@ -3533,11 +3547,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 145,
+   "files": 146,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 379993
+   "tokens_est": 382388
   },
   "token-economy": {
    "files": 3,
@@ -3558,6 +3572,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 462,
- "total_tokens_est": 1315160
+ "total_files": 464,
+ "total_tokens_est": 1322072
 }

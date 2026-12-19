@@ -96,6 +96,9 @@ completes a reservation by itself.
 
 ## Remaining host gates (not closed by this contract)
 
-Production writer cadence and fencing configuration, checkpoint writer
-scheduling, restore drills on the production host, and any dispatch
-enablement decision remain open on #246.
+The checkpoint writer coordinator (phase 4) is implemented in
+`capri_runtime/checkpoint_writer.py` with cadence policy, generation-fenced
+append, idempotent timeout recovery, and explicit health state. Production
+cadence choice, host fencing-lease integration and writer scheduling,
+restore drills on the production host, and any dispatch enablement
+decision remain open on #246.
