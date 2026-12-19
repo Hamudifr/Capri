@@ -41,7 +41,7 @@ def _db(rows):
     conn.execute(_SCHEMA)
     conn.executemany(
         "INSERT INTO provider_usage_events VALUES"
-        " ('openai', ?, 'hamudi', 's1', 'm', ?, ?, ?, 0, 0, 0, ?,"
+        " ('openai', ?, 'hamudi', 's1', 'm', ?, ?, ?, ?, ?, ?, ?,"
         "  '2026-12-19T00:00:00Z', ?, ?, ?)",
         rows,
     )
@@ -51,9 +51,10 @@ def _db(rows):
 
 
 def _row(rid, inp, out, total=None, latency=100, sha=_SHA,
-         agent="capri-muse", task="t1"):
+         agent="capri-muse", task="t1", cache_read=0, cache_write=0,
+         reasoning=0):
     return (rid, inp, out, inp + out if total is None else total,
-            latency, sha, agent, task)
+            cache_read, cache_write, reasoning, latency, sha, agent, task)
 
 
 class EvalJournalTests(unittest.TestCase):
@@ -67,9 +68,28 @@ class EvalJournalTests(unittest.TestCase):
         record = result.records[0]
         self.assertEqual(record.tokens_actual, 450)
         self.assertEqual(record.tokens_source, "actual")
+        self.assertEqual(record.input_tokens_actual, 300)
+        self.assertEqual(record.output_tokens_actual, 150)
+        self.assertEqual(record.cache_read_tokens_actual, 0)
+        self.assertEqual(record.cache_write_tokens_actual, 0)
+        self.assertEqual(record.uncached_input_tokens_actual, 300)
         self.assertIsNone(record.tokens_estimated)  # never invented
         self.assertAlmostEqual(record.duration_seconds, 0.4)
         self.assertEqual(record.evidence, (_SHA, _SHA))
+
+    def test_cache_read_write_and_uncached_input_are_exposed(self):
+        db = _db([
+            _row("r1", 100, 50, cache_read=30, cache_write=10, reasoning=20),
+            _row("r2", 200, 100, cache_read=60, cache_write=20, reasoning=40),
+        ])
+        result = load_provider_usage_journal(
+            db, {"t1": {"success": True, "task_type": "merge"}}
+        )
+        record = result.records[0]
+        self.assertEqual(record.cache_read_tokens_actual, 90)
+        self.assertEqual(record.cache_write_tokens_actual, 30)
+        self.assertEqual(record.uncached_input_tokens_actual, 180)
+        self.assertEqual(record.reasoning_tokens_actual, 60)
 
     def test_unresolved_and_unattributed_counted_not_invented(self):
         db = _db([
@@ -132,6 +152,14 @@ class EvalJournalTests(unittest.TestCase):
         self.assertEqual(by_type["merge"]["measured_successes"], 2)
         self.assertIsNone(
             by_type["research"]["tokens_per_successful_task"])
+
+    def test_invalid_cache_breakdown_is_rejected(self):
+        db = _db([_row("r1", 10, 5, cache_read=8, cache_write=5)])
+        result = load_provider_usage_journal(
+            db, {"t1": {"success": True, "task_type": "merge"}}
+        )
+        self.assertEqual(result.records, ())
+        self.assertEqual(result.malformed_reasons.get("invalid_cache_token_breakdown"), 1)
 
     def test_missing_db_and_table_fail_closed(self):
         with self.assertRaises(EvalJournalError):
