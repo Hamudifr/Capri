@@ -624,6 +624,18 @@
    "tokens_est": 4716
   },
   {
+   "bytes": 6196,
+   "path": "capri_runtime/config_gc.py",
+   "subsystem": "runtime",
+   "tokens_est": 1549
+  },
+  {
+   "bytes": 13318,
+   "path": "capri_runtime/config_gc_patterns.py",
+   "subsystem": "runtime",
+   "tokens_est": 3330
+  },
+  {
    "bytes": 8196,
    "path": "capri_runtime/content_hash_cache.py",
    "subsystem": "runtime",
@@ -2318,6 +2330,22 @@
    "tokens_est": 2710
   },
   {
+   "bytes": 3758,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_config_gc.py",
+   "subsystem": "tests",
+   "tests_for": "config_gc",
+   "tokens_est": 940
+  },
+  {
+   "bytes": 9487,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_config_gc_patterns.py",
+   "subsystem": "tests",
+   "tests_for": "config_gc_patterns",
+   "tokens_est": 2372
+  },
+  {
    "bytes": 5631,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_content_hash_cache.py",
@@ -2934,12 +2962,12 @@
    "tokens_est": 1352
   },
   {
-   "bytes": 6192,
+   "bytes": 6242,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_repo_atlas.py",
    "subsystem": "tests",
    "tests_for": "repo_atlas",
-   "tokens_est": 1548
+   "tokens_est": 1561
   },
   {
    "bytes": 2519,
@@ -3604,9 +3632,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 49,
+   "files": 51,
    "gates": [],
-   "tokens_est": 231126
+   "tokens_est": 236005
   },
   "rust": {
    "files": 4,
@@ -3642,11 +3670,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 149,
+   "files": 151,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 388915
+   "tokens_est": 392240
   },
   "token-economy": {
    "files": 3,
@@ -3667,6 +3695,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 473,
- "total_tokens_est": 1340743
+ "total_files": 477,
+ "total_tokens_est": 1348947
 }
