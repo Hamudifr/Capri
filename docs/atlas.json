@@ -672,6 +672,12 @@
    "tokens_est": 1760
   },
   {
+   "bytes": 9211,
+   "path": "capri_runtime/evidence_obligations.py",
+   "subsystem": "runtime",
+   "tokens_est": 2301
+  },
+  {
    "bytes": 40613,
    "path": "capri_runtime/execution_evidence.py",
    "subsystem": "runtime",
@@ -2303,6 +2309,14 @@
    "tokens_est": 1049
   },
   {
+   "bytes": 7102,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_evidence_obligations.py",
+   "subsystem": "tests",
+   "tests_for": "evidence_obligations",
+   "tokens_est": 1776
+  },
+  {
    "bytes": 18233,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_execution_evidence.py",
@@ -3381,9 +3395,9 @@
    "tokens_est": 102318
   },
   "runtime": {
-   "files": 40,
+   "files": 41,
    "gates": [],
-   "tokens_est": 207700
+   "tokens_est": 210001
   },
   "rust": {
    "files": 4,
@@ -3419,11 +3433,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 138,
+   "files": 139,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 371186
+   "tokens_est": 372962
   },
   "token-economy": {
    "files": 3,
@@ -3444,6 +3458,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 446,
- "total_tokens_est": 1290473
+ "total_files": 448,
+ "total_tokens_est": 1294550
 }
