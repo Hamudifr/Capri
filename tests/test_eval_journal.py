@@ -155,6 +155,31 @@ class EvalJournalTests(unittest.TestCase):
         self.assertIsNone(
             by_type["research"]["tokens_per_successful_task"])
 
+    def test_legacy_journal_without_optional_breakdown_keeps_unknowns_none(self):
+        tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
+        tmp.close()
+        conn = sqlite3.connect(tmp.name)
+        conn.execute(
+            "CREATE TABLE provider_usage_events ("
+            "input_tokens INTEGER, output_tokens INTEGER, total_tokens INTEGER,"
+            "provider_latency_ms INTEGER, event_sha256 TEXT, agent_id TEXT, task_id TEXT)"
+        )
+        conn.execute(
+            "INSERT INTO provider_usage_events VALUES (100, 50, 150, 100, ?, ?, ?)",
+            (_SHA, "capri-muse", "legacy"),
+        )
+        conn.commit()
+        conn.close()
+        result = load_provider_usage_journal(
+            tmp.name, {"legacy": {"success": True, "task_type": "merge"}}
+        )
+        record = result.records[0]
+        self.assertEqual(record.tokens_actual, 150)
+        self.assertIsNone(record.cache_read_tokens_actual)
+        self.assertIsNone(record.cache_write_tokens_actual)
+        self.assertIsNone(record.reasoning_tokens_actual)
+        self.assertIsNone(record.uncached_input_tokens_actual)
+
     def test_invalid_cache_breakdown_is_rejected(self):
         db = _db([_row("r1", 10, 5, cache_read=8, cache_write=5)])
         result = load_provider_usage_journal(
