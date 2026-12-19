@@ -1039,6 +1039,18 @@
    "tokens_est": 2421
   },
   {
+   "bytes": 8455,
+   "path": "capri_runtime/skill_comply.py",
+   "subsystem": "runtime",
+   "tokens_est": 2114
+  },
+  {
+   "bytes": 13828,
+   "path": "capri_runtime/skill_comply_patterns.py",
+   "subsystem": "runtime",
+   "tokens_est": 3457
+  },
+  {
    "bytes": 5175,
    "path": "capri_runtime/sqlite_backup.py",
    "subsystem": "runtime",
@@ -3321,6 +3333,22 @@
    "tokens_est": 1470
   },
   {
+   "bytes": 7894,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_skill_comply.py",
+   "subsystem": "tests",
+   "tests_for": "skill_comply",
+   "tokens_est": 1974
+  },
+  {
+   "bytes": 11697,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_skill_comply_patterns.py",
+   "subsystem": "tests",
+   "tests_for": "skill_comply_patterns",
+   "tokens_est": 2925
+  },
+  {
    "bytes": 21837,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_skill_update_apply_atomic.py",
@@ -3927,9 +3955,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 67,
+   "files": 69,
    "gates": [],
-   "tokens_est": 272078
+   "tokens_est": 277649
   },
   "rust": {
    "files": 4,
@@ -3965,11 +3993,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 171,
+   "files": 173,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 426283
+   "tokens_est": 431182
   },
   "token-economy": {
    "files": 3,
@@ -3990,6 +4018,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 519,
- "total_tokens_est": 1432517
+ "total_files": 523,
+ "total_tokens_est": 1442987
 }
