@@ -31,3 +31,14 @@ class T(unittest.TestCase):
         q=QuantumControl([Skill("a",("x",),conflicts_with=("b",)),Skill("b",("x",))])
         r=q.measure("x"); self.assertEqual(len(r["selected"]),1)
 if __name__=="__main__": unittest.main()
+class T2(unittest.TestCase):
+    def test_cluster_margin_pass(self):
+        skills=[Skill(f"s{i}",("design dashboard taste ui",),"design",100) for i in range(4)]
+        r=QuantumControl(skills).measure("design dashboard taste ui",budget_tokens=1000)
+        self.assertGreaterEqual(len(r["selected"]),3)
+    def test_synonym_stem_relevance(self):
+        q=QuantumControl([Skill("capri-gamedev",("gamedev",)),Skill("x",("cooking",))])
+        self.assertEqual(q.superposition("build a game")[0].skill.name,"capri-gamedev")
+    def test_mode_validation_and_pareto(self):
+        with self.assertRaises(ValueError): qc().measure("design",mode="bogus")
+        r=qc().measure("design dashboard",budget_tokens=2000,mode="token"); self.assertEqual(r["mode"],"token")
