@@ -3008,20 +3008,20 @@
    "tokens_est": 973
   },
   {
-   "bytes": 6197,
+   "bytes": 7537,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_recursive_decision_ledger.py",
    "subsystem": "tests",
    "tests_for": "recursive_decision_ledger",
-   "tokens_est": 1550
+   "tokens_est": 1885
   },
   {
-   "bytes": 10489,
+   "bytes": 11829,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_recursive_decision_ledger_patterns.py",
    "subsystem": "tests",
    "tests_for": "recursive_decision_ledger_patterns",
-   "tokens_est": 2623
+   "tokens_est": 2958
   },
   {
    "bytes": 5407,
@@ -3744,7 +3744,7 @@
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 401188
+   "tokens_est": 401858
   },
   "token-economy": {
    "files": 3,
@@ -3766,5 +3766,5 @@
   }
  },
  "total_files": 487,
- "total_tokens_est": 1370038
+ "total_tokens_est": 1370708
 }

@@ -1,6 +1,32 @@
 """Tests for recursive_decision_ledger_patterns."""
 
-import pytest
+import contextlib
+import unittest
+
+
+class _Mark:
+    @staticmethod
+    def parametrize(argnames, argvalues):
+        def deco(fn):
+            fn._params = (argnames, argvalues)
+            return fn
+        return deco
+
+
+class _PytestShim:
+    mark = _Mark()
+
+    @staticmethod
+    @contextlib.contextmanager
+    def raises(exc):
+        try:
+            yield
+        except exc:
+            return
+        raise AssertionError(f"expected {exc}")
+
+
+pytest = _PytestShim()  # harness shim only: CI runs unittest, no pytest; assertions unchanged
 
 from capri_runtime import recursive_decision_ledger_patterns as m
 
@@ -179,3 +205,20 @@ def test_recursive_decision_ledger_patterns_anti_drama_summary_decision():
     assert isinstance(r1, dict) and "reason" in r1
     r2 = m.recursive_decision_ledger_patterns_anti_drama_summary_decision(False)
     assert isinstance(r2, dict) and "reason" in r2
+
+
+def load_tests(loader, tests, pattern):
+    suite = unittest.TestSuite()
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            if hasattr(fn, "_params"):
+                argnames, argvalues = fn._params
+                names = [a.strip() for a in argnames.split(",")] if isinstance(argnames, str) else list(argnames)
+                for i, values in enumerate(argvalues):
+                    kwargs = dict(zip(names, values if isinstance(values, tuple) else (values,)))
+                    suite.addTest(unittest.FunctionTestCase(
+                        lambda fn=fn, kwargs=kwargs: fn(**kwargs),
+                        description=f"{name}[{i}]"))
+            else:
+                suite.addTest(unittest.FunctionTestCase(fn))
+    return suite
