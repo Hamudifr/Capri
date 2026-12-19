@@ -926,6 +926,18 @@
    "tokens_est": 1361
   },
   {
+   "bytes": 6145,
+   "path": "capri_runtime/recursive_decision_ledger.py",
+   "subsystem": "runtime",
+   "tokens_est": 1537
+  },
+  {
+   "bytes": 14459,
+   "path": "capri_runtime/recursive_decision_ledger_patterns.py",
+   "subsystem": "runtime",
+   "tokens_est": 3615
+  },
+  {
    "bytes": 8289,
    "path": "capri_runtime/redaction.py",
    "subsystem": "runtime",
@@ -2996,6 +3008,22 @@
    "tokens_est": 973
   },
   {
+   "bytes": 7537,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_recursive_decision_ledger.py",
+   "subsystem": "tests",
+   "tests_for": "recursive_decision_ledger",
+   "tokens_est": 1885
+  },
+  {
+   "bytes": 11829,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_recursive_decision_ledger_patterns.py",
+   "subsystem": "tests",
+   "tests_for": "recursive_decision_ledger_patterns",
+   "tokens_est": 2958
+  },
+  {
    "bytes": 5407,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_redaction.py",
@@ -3674,9 +3702,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 54,
+   "files": 56,
    "gates": [],
-   "tokens_est": 242346
+   "tokens_est": 247498
   },
   "rust": {
    "files": 4,
@@ -3712,11 +3740,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 154,
+   "files": 156,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 397015
+   "tokens_est": 401858
   },
   "token-economy": {
    "files": 3,
@@ -3737,6 +3765,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 483,
- "total_tokens_est": 1360713
+ "total_files": 487,
+ "total_tokens_est": 1370708
 }
