@@ -866,10 +866,10 @@
    "tokens_est": 6184
   },
   {
-   "bytes": 9900,
+   "bytes": 15850,
    "path": "capri_runtime/quantum_control.py",
    "subsystem": "runtime",
-   "tokens_est": 2475
+   "tokens_est": 3962
   },
   {
    "bytes": 8289,
@@ -2833,12 +2833,12 @@
    "tokens_est": 442
   },
   {
-   "bytes": 3891,
+   "bytes": 7968,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_quantum_control.py",
    "subsystem": "tests",
    "tests_for": "quantum_control",
-   "tokens_est": 973
+   "tokens_est": 1992
   },
   {
    "bytes": 1883,
@@ -3497,7 +3497,7 @@
   "runtime": {
    "files": 45,
    "gates": [],
-   "tokens_est": 217355
+   "tokens_est": 218842
   },
   "rust": {
    "files": 4,
@@ -3537,7 +3537,7 @@
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 378974
+   "tokens_est": 379993
   },
   "token-economy": {
    "files": 3,
@@ -3559,5 +3559,5 @@
   }
  },
  "total_files": 462,
- "total_tokens_est": 1312654
+ "total_tokens_est": 1315160
 }

@@ -57,3 +57,71 @@ class TestAdaptFeedback(unittest.TestCase):
         qc2=self.qc(); qc2.load_feedback_json(s); self.assertEqual(qc2.feedback,{"a":0.2})
         with self.assertRaises(ValueError): qc2.load_feedback_json('{"a":2}')
         with self.assertRaises(ValueError): qc2.load_feedback_json('{"zzz":0}')
+
+class TestAdaptHardening(unittest.TestCase):
+    def qc(self,**kw):
+        return QuantumControl([Skill("a",triggers=("alpha",)),Skill("b",triggers=("beta",))],**kw)
+    def test_adapt_atomic_on_unknown_or_non_bool(self):
+        q=self.qc(); q.adapt({"a":True})
+        with self.assertRaises(ValueError): q.adapt({"a":False,"zzz":True})
+        self.assertEqual(q.feedback,{"a":0.2})  # nothing applied
+        for bad in (1,0,"yes",None,0.5):
+            with self.assertRaises(ValueError): q.adapt({"a":bad})
+        self.assertEqual(q.feedback,{"a":0.2})
+        with self.assertRaises(ValueError): q.adapt({})
+        with self.assertRaises(ValueError): q.adapt([("a",True)])
+    def test_constructor_feedback_validated(self):
+        self.assertEqual(self.qc(feedback={"a":0.5}).feedback,{"a":0.5})
+        for bad in ({"zzz":0.1},{"a":2},{"a":True},{"a":float("nan")},{"a":float("inf")},[("a",0.1)]):
+            with self.assertRaises(ValueError): self.qc(feedback=bad)
+        with self.assertRaises(ValueError): self.qc(half_life_days=0)
+        with self.assertRaises(ValueError): self.qc(half_life_days=True)
+    def test_task_id_idempotent_replay_and_conflict(self):
+        q=self.qc()
+        q.adapt({"a":True},task_id="t1"); q.adapt({"a":True},task_id="t1")
+        self.assertEqual(q.feedback,{"a":0.2})
+        with self.assertRaises(ValueError): q.adapt({"a":False},task_id="t1")
+        self.assertEqual(q.feedback,{"a":0.2})
+        with self.assertRaises(ValueError): q.adapt({"a":True},task_id="")
+        with self.assertRaises(ValueError): q.adapt({"a":True},task_id=7)
+    def test_records_atomic_and_non_bool_rejected(self):
+        q=self.qc()
+        with self.assertRaises(ValueError):
+            q.adapt_from_records([{"skills":["a"],"success":True},
+                                  {"skills":["b"],"success":"yes"}])
+        self.assertEqual(q.feedback,{})  # batch applied nothing
+        with self.assertRaises(ValueError):
+            q.adapt_from_records([{"skills":"a","success":True}])
+        with self.assertRaises(ValueError): q.adapt_from_records({"skills":["a"]})
+    def test_records_task_id_replay_skipped(self):
+        q=self.qc(); rec=[{"task_id":"eval-1","skills":["a","b"],"success":True}]
+        fb,applied,skipped=q.adapt_from_records(rec)
+        self.assertEqual((applied,skipped),(1,0))
+        fb,applied,skipped=q.adapt_from_records(rec)  # journal re-import
+        self.assertEqual((applied,skipped),(0,1)); self.assertEqual(fb,{"a":0.2,"b":0.2})
+        with self.assertRaises(ValueError):
+            q.adapt_from_records([{"task_id":"eval-1","skills":["a"],"success":False}])
+    def test_records_per_skill_attribution_and_selected_alias(self):
+        q=self.qc()
+        fb,applied,skipped=q.adapt_from_records([
+            {"task_id":"e1","skill_outcomes":{"a":True,"b":False,"ghost":True}},
+            {"task_id":"e2","selected":["a"],"success":True}])
+        self.assertEqual((applied,skipped),(2,0))
+        self.assertAlmostEqual(fb["a"],0.4); self.assertAlmostEqual(fb["b"],-0.2)
+        with self.assertRaises(ValueError):
+            q.adapt_from_records([{"skill_outcomes":{"a":1}}])
+    def test_load_feedback_rejects_bool_and_non_finite_atomically(self):
+        q=self.qc(); q.adapt({"a":True})
+        for bad in ('{"a":true}','{"a":NaN}','{"a":Infinity}','{"b":0.1,"zzz":0}'):
+            with self.assertRaises(ValueError): q.load_feedback_json(bad)
+            self.assertEqual(q.feedback,{"a":0.2})
+    def test_skill_validation_hardened(self):
+        for bad in (Skill("x",cost_tokens=True),Skill("x",cost_tokens=0),
+                    Skill("x",prior=float("nan")),Skill("x",age_days=-1),
+                    Skill("x",depth="deep"),Skill("x",triggers="alpha"),
+                    Skill("  ")):
+            with self.assertRaises(ValueError): QuantumControl([bad])
+        with self.assertRaises(ValueError):
+            QuantumControl.from_json('{"name":"x"}')
+        with self.assertRaises(ValueError):
+            QuantumControl.from_json('[{"name":"x","triggers":"alpha"}]')
