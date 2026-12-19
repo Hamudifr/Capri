@@ -128,10 +128,10 @@
    "tokens_est": 388
   },
   {
-   "bytes": 20468,
+   "bytes": 1619,
    "path": "README.md",
    "subsystem": "root",
-   "tokens_est": 5074
+   "tokens_est": 403
   },
   {
    "bytes": 1571,
@@ -140,10 +140,10 @@
    "tokens_est": 393
   },
   {
-   "bytes": 6590,
+   "bytes": 15637,
    "path": "app.py",
    "subsystem": "root",
-   "tokens_est": 1648
+   "tokens_est": 3910
   },
   {
    "bytes": 14278,
@@ -600,6 +600,18 @@
    "tokens_est": 6084
   },
   {
+   "bytes": 6318,
+   "path": "capri_runtime/change_impact.py",
+   "subsystem": "runtime",
+   "tokens_est": 1580
+  },
+  {
+   "bytes": 13872,
+   "path": "capri_runtime/change_impact_patterns.py",
+   "subsystem": "runtime",
+   "tokens_est": 3468
+  },
+  {
    "bytes": 5765,
    "path": "capri_runtime/checkpoint_restore_pair.py",
    "subsystem": "runtime",
@@ -669,18 +681,18 @@
    "tokens_est": 2027
   },
   {
-   "bytes": 12409,
+   "bytes": 15147,
    "gate": "unavailable actuals stay unavailable",
    "path": "capri_runtime/eval_harness.py",
    "subsystem": "eval",
-   "tokens_est": 3103
+   "tokens_est": 3787
   },
   {
-   "bytes": 7769,
+   "bytes": 7970,
    "gate": "unavailable actuals stay unavailable",
    "path": "capri_runtime/eval_journal.py",
    "subsystem": "eval",
-   "tokens_est": 1943
+   "tokens_est": 1993
   },
   {
    "bytes": 7040,
@@ -878,10 +890,10 @@
    "tokens_est": 6184
   },
   {
-   "bytes": 15850,
+   "bytes": 15945,
    "path": "capri_runtime/quantum_control.py",
    "subsystem": "runtime",
-   "tokens_est": 3962
+   "tokens_est": 3986
   },
   {
    "bytes": 8289,
@@ -1166,11 +1178,11 @@
    "tokens_est": 764
   },
   {
-   "bytes": 3031,
+   "bytes": 3570,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/EVAL_HARNESS.md",
    "subsystem": "docs",
-   "tokens_est": 757
+   "tokens_est": 891
   },
   {
    "bytes": 3948,
@@ -1192,6 +1204,13 @@
    "path": "docs/FREE_PLAN_OPTIMIZATION.md",
    "subsystem": "docs",
    "tokens_est": 2887
+  },
+  {
+   "bytes": 3625,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/GOLDEN_RULES.md",
+   "subsystem": "docs",
+   "tokens_est": 901
   },
   {
    "bytes": 18643,
@@ -1348,6 +1367,13 @@
    "tokens_est": 509
   },
   {
+   "bytes": 17058,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/OVERVIEW.md",
+   "subsystem": "docs",
+   "tokens_est": 4226
+  },
+  {
    "bytes": 7183,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/PERSISTENCE_BENCHMARKS.md",
@@ -1395,6 +1421,13 @@
    "path": "docs/QUANTUM_CONTROL.md",
    "subsystem": "docs",
    "tokens_est": 387
+  },
+  {
+   "bytes": 720,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/README.md",
+   "subsystem": "docs",
+   "tokens_est": 179
   },
   {
    "bytes": 31796,
@@ -2245,6 +2278,22 @@
    "tokens_est": 728
   },
   {
+   "bytes": 4121,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_change_impact.py",
+   "subsystem": "tests",
+   "tests_for": "change_impact",
+   "tokens_est": 1031
+  },
+  {
+   "bytes": 9911,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_change_impact_patterns.py",
+   "subsystem": "tests",
+   "tests_for": "change_impact_patterns",
+   "tokens_est": 2478
+  },
+  {
    "bytes": 3803,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_check_probe.py",
@@ -2373,12 +2422,12 @@
    "tokens_est": 4538
   },
   {
-   "bytes": 3895,
+   "bytes": 5163,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_eval_harness.py",
    "subsystem": "tests",
    "tests_for": "eval_harness",
-   "tokens_est": 974
+   "tokens_est": 1291
   },
   {
    "bytes": 6144,
@@ -2861,12 +2910,12 @@
    "tokens_est": 442
   },
   {
-   "bytes": 7968,
+   "bytes": 8464,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_quantum_control.py",
    "subsystem": "tests",
    "tests_for": "quantum_control",
-   "tokens_est": 1992
+   "tokens_est": 2116
   },
   {
    "bytes": 1883,
@@ -3382,7 +3431,7 @@
     "budget",
     "measure"
    ],
-   "tokens_est": 14036
+   "tokens_est": 14904
   },
   "memory-notion": {
    "files": [
@@ -3480,18 +3529,18 @@
    "tokens_est": 83517
   },
   "docs": {
-   "files": 92,
+   "files": 95,
    "gates": [
     "subordinate to AGENTS.md + Protocol v1"
    ],
-   "tokens_est": 184996
+   "tokens_est": 190436
   },
   "eval": {
    "files": 4,
    "gates": [
     "unavailable actuals stay unavailable"
    ],
-   "tokens_est": 7947
+   "tokens_est": 8681
   },
   "host": {
    "files": 3,
@@ -3520,12 +3569,12 @@
   "root": {
    "files": 61,
    "gates": [],
-   "tokens_est": 102318
+   "tokens_est": 99909
   },
   "runtime": {
-   "files": 47,
+   "files": 49,
    "gates": [],
-   "tokens_est": 225457
+   "tokens_est": 230529
   },
   "rust": {
    "files": 4,
@@ -3561,11 +3610,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 147,
+   "files": 149,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 384657
+   "tokens_est": 388607
   },
   "token-economy": {
    "files": 3,
@@ -3586,6 +3635,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 466,
- "total_tokens_est": 1326849
+ "total_files": 473,
+ "total_tokens_est": 1339636
 }
