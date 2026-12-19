@@ -24,7 +24,7 @@ class TaskSummaryTests(unittest.TestCase):
     def test_tokens_per_successful_task_by_type(self):
         rows = [
             record(task_id="a", tokens_actual=100),
-            record(task_id="b", tokens_estimated=300),
+            record(task_id="b", tokens_actual=300),
             record(task_id="c", success=False, tokens_actual=999),
             record(task_id="d", task_type="research", tokens_actual=50),
         ]
