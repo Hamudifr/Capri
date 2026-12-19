@@ -6,3 +6,6 @@ Better than flat skill list: one lead per overlap cluster, stubs discounted, sta
 Limits: lexical relevance, needs labelled benchmark + real outcomes; improvement unproven until measured vs baseline routing.
 
 Benchmark gate: labelled routing queries vs flat-list baseline before improvement claims.
+
+## v2 (2026-12-19)
+Fixes v1 benchmark causes: stemming+synonym richer triggers, interference only vs selected (not all candidates), cluster cap by relevance margin, gentler depth/prior, quality|balanced|token Pareto modes. Held-out 30 paraphrases budget 1000: v2-balanced recall 0.900 = flat, precision 0.356 > 0.349, avg cost 777 < 829. Dev recall 0.944 vs flat 0.917. Confound: richer triggers also lift flat baseline; v1 dev recall was 0.700. Selection improvement modest, Pareto/control real; lexical limits remain.
