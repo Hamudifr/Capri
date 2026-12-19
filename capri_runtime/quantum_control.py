@@ -60,7 +60,6 @@ class QuantumControl:
             c=Candidate(s,amp,rel,reasons=[f"rel={rel:.2f}",f"decoherence={decoh:.2f}",f"feedback={fb:.2f}",f"depth={s.depth}"])
             cands.append(c)
         # interference: same cluster overlap destructive unless dependency-linked
-        by={c.skill.name:c for c in cands}
         for c in cands:
             for o in cands:
                 if o is c or o.amplitude==0: continue

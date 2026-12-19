@@ -410,6 +410,42 @@
    "tokens_est": 3293
   },
   {
+   "bytes": 21349,
+   "path": "capri_agent_runtime.egg-info/PKG-INFO",
+   "subsystem": "root",
+   "tokens_est": 5294
+  },
+  {
+   "bytes": 7716,
+   "path": "capri_agent_runtime.egg-info/SOURCES.txt",
+   "subsystem": "root",
+   "tokens_est": 1929
+  },
+  {
+   "bytes": 1,
+   "path": "capri_agent_runtime.egg-info/dependency_links.txt",
+   "subsystem": "root",
+   "tokens_est": 1
+  },
+  {
+   "bytes": 51,
+   "path": "capri_agent_runtime.egg-info/entry_points.txt",
+   "subsystem": "root",
+   "tokens_est": 13
+  },
+  {
+   "bytes": 26,
+   "path": "capri_agent_runtime.egg-info/requires.txt",
+   "subsystem": "root",
+   "tokens_est": 7
+  },
+  {
+   "bytes": 25,
+   "path": "capri_agent_runtime.egg-info/top_level.txt",
+   "subsystem": "root",
+   "tokens_est": 7
+  },
+  {
    "bytes": 2474,
    "gate": "entry: capri = capri_core.__main__:main",
    "path": "capri_core/__init__.py",
@@ -859,10 +895,10 @@
    "tokens_est": 6184
   },
   {
-   "bytes": 6504,
+   "bytes": 6461,
    "path": "capri_runtime/quantum_control.py",
    "subsystem": "runtime",
-   "tokens_est": 1626
+   "tokens_est": 1616
   },
   {
    "bytes": 8289,
@@ -3475,14 +3511,14 @@
    "tokens_est": 25156
   },
   "root": {
-   "files": 61,
+   "files": 67,
    "gates": [],
-   "tokens_est": 102318
+   "tokens_est": 109569
   },
   "runtime": {
    "files": 45,
    "gates": [],
-   "tokens_est": 216506
+   "tokens_est": 216496
   },
   "rust": {
    "files": 4,
@@ -3543,6 +3579,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 460,
- "total_tokens_est": 1309700
+ "total_files": 466,
+ "total_tokens_est": 1316941
 }
