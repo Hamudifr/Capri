@@ -53,5 +53,11 @@ This is not a continuous synchronization service and does not close #19.
   yes, it needs its own design (identity mapping, tombstones, ordering)
   rather than silent copying.
 - Replication execution (identity mapping, tombstone transport, ordering) remains unimplemented; the planner above is read-only classification with fail-closed conflicts.
+- Approval binding (2026-12-19): `plan_fingerprint` is a domain-separated
+  canonical SHA-256 of the sorted plan actions; `verify_plan_approval`
+  fails closed on conflict plans, malformed/mismatched fingerprints, and
+  plans changed after approval. It authorizes nothing by itself; a future
+  executor must check it before acting on a host-approved exact plan.
+  Evidence: `tests/test_memory_replication_plan_19.py`.
 - Semantic/embedding ranking and background expiry remain unimplemented
   by design until measured need exists.

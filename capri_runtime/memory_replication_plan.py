@@ -13,6 +13,9 @@ Newest-wins is planned only when timestamps differ strictly.
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
+import json
 import re
 from dataclasses import dataclass
 
@@ -136,3 +139,47 @@ def plan_replication(source, target) -> ReplicationPlan:
             kind = "tombstone_to_source" if t.status == "deleted" else "copy_to_source"
             actions.append(ReplicationAction(rid, kind, "present only on target"))
     return ReplicationPlan(actions=tuple(actions))
+
+
+_PLAN_DOMAIN = "capri:memory-replication-plan:v1\0"
+
+
+def plan_fingerprint(plan: ReplicationPlan) -> str:
+    """Canonical SHA-256 fingerprint of a plan, for host approval binding.
+
+    A host approves an exact plan by its fingerprint before any future
+    replication executor may run it: if either provider changes after
+    approval, re-planning yields a different fingerprint and the old
+    approval no longer matches. Domain-separated canonical JSON over the
+    sorted actions; deterministic for the same plan regardless of the
+    input record order that produced it.
+    """
+    if not isinstance(plan, ReplicationPlan):
+        raise TypeError("plan must be a ReplicationPlan")
+    payload = {
+        "actions": [
+            {"record_id": a.record_id, "kind": a.kind, "reason": a.reason}
+            for a in sorted(plan.actions,
+                            key=lambda a: (a.record_id, a.kind, a.reason))
+        ],
+        "executable": plan.executable,
+    }
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"),
+                           ensure_ascii=False)
+    return hashlib.sha256(
+        (_PLAN_DOMAIN + canonical).encode("utf-8")).hexdigest()
+
+
+def verify_plan_approval(plan: ReplicationPlan, fingerprint: object) -> bool:
+    """Fail-closed approval check: exact fingerprint, conflict-free plan.
+
+    A plan with conflicts is never approvable, even with a matching
+    fingerprint; a malformed or mismatched fingerprint never approves.
+    This authorizes nothing by itself -- it is the binding a host checks
+    before a separately approved executor acts.
+    """
+    if not isinstance(plan, ReplicationPlan) or not plan.executable:
+        return False
+    if type(fingerprint) is not str or not _DIGEST_RE.fullmatch(fingerprint):
+        return False
+    return hmac.compare_digest(plan_fingerprint(plan), fingerprint)
