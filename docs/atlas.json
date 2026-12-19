@@ -624,6 +624,12 @@
    "tokens_est": 1881
   },
   {
+   "bytes": 7593,
+   "path": "capri_runtime/coverage_audit.py",
+   "subsystem": "runtime",
+   "tokens_est": 1899
+  },
+  {
    "bytes": 8613,
    "path": "capri_runtime/cryptanalysis.py",
    "subsystem": "runtime",
@@ -2287,6 +2293,14 @@
    "tokens_est": 839
   },
   {
+   "bytes": 7816,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_coverage_audit.py",
+   "subsystem": "tests",
+   "tests_for": "coverage_audit",
+   "tokens_est": 1954
+  },
+  {
    "bytes": 3513,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_cryptanalysis.py",
@@ -3509,9 +3523,9 @@
    "tokens_est": 102318
   },
   "runtime": {
-   "files": 46,
+   "files": 47,
    "gates": [],
-   "tokens_est": 222949
+   "tokens_est": 224848
   },
   "rust": {
    "files": 4,
@@ -3547,11 +3561,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 146,
+   "files": 147,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 382388
+   "tokens_est": 384342
   },
   "token-economy": {
    "files": 3,
@@ -3572,6 +3586,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 464,
- "total_tokens_est": 1322072
+ "total_files": 466,
+ "total_tokens_est": 1325925
 }
