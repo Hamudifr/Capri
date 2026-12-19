@@ -194,6 +194,8 @@ A restore set contains both the task/registry database and the security/lifecycl
 
 Never reset the external checkpoint store because a restored database appears older. Recovery must preserve the highest trusted generation.
 
+Implemented as the pure, fail-closed validator `capri_runtime/checkpoint_restore_pair.py` (`validate_restore_pair`): missing store, mixed capture identity, unfenced capture, pending-operation markers, database-ID/schema mismatch, stale backup, head mismatch, and unprovable anchored prefix all reject; exact and ahead-of-anchor pairs accept with unanchored tail lengths. It requires the caller to have verified checkpoint signature/freshness first and performs no writes.
+
 ## 7. Key lifecycle
 
 ### Ed25519 preferred profile

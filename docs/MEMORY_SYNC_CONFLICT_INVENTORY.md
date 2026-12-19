@@ -12,7 +12,7 @@ This is not a continuous synchronization service and does not close #19.
 | `CompositeMemorySearchProvider` | Read-only merge of 1-8 providers with shared deterministic ranking. Writes/sync stay explicit on the owning provider. |
 | `MemoryBridge` | Host-injected retrieval into model context as untrusted data; no background process, no auto-sync, no crawling. |
 | Background sync / expiry worker | **Not implemented.** Expiry is retrieval-time + explicit sweep. |
-| Cross-provider write replication | **Not implemented.** No protocol copies records between SQLite and Notion; one canonical record per provider, linked by source. |
+| Cross-provider write replication | **Not implemented.** No protocol copies records between SQLite and Notion; one canonical record per provider, linked by source. Read-only planner `capri_runtime/memory_replication_plan.py` classifies copies/tombstones/conflicts without moving anything (decision surface only). |
 
 ## Conflict rules (enforced, fail-closed)
 
@@ -52,5 +52,6 @@ This is not a continuous synchronization service and does not close #19.
 - Decide whether cross-provider write replication is wanted at all; if
   yes, it needs its own design (identity mapping, tombstones, ordering)
   rather than silent copying.
+- Replication execution (identity mapping, tombstone transport, ordering) remains unimplemented; the planner above is read-only classification with fail-closed conflicts.
 - Semantic/embedding ranking and background expiry remain unimplemented
   by design until measured need exists.

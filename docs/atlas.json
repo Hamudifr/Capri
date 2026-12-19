@@ -600,6 +600,12 @@
    "tokens_est": 6084
   },
   {
+   "bytes": 5765,
+   "path": "capri_runtime/checkpoint_restore_pair.py",
+   "subsystem": "runtime",
+   "tokens_est": 1442
+  },
+  {
    "bytes": 8196,
    "path": "capri_runtime/content_hash_cache.py",
    "subsystem": "runtime",
@@ -767,6 +773,13 @@
    "path": "capri_runtime/memory_bridge.py",
    "subsystem": "memory",
    "tokens_est": 3323
+  },
+  {
+   "bytes": 6047,
+   "gate": "preservation-first; invalidate, never delete",
+   "path": "capri_runtime/memory_replication_plan.py",
+   "subsystem": "memory",
+   "tokens_est": 1512
   },
   {
    "bytes": 8808,
@@ -1228,11 +1241,11 @@
    "tokens_est": 2788
   },
   {
-   "bytes": 3217,
+   "bytes": 3537,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/MEMORY_SYNC_CONFLICT_INVENTORY.md",
    "subsystem": "docs",
-   "tokens_est": 805
+   "tokens_est": 885
   },
   {
    "bytes": 32323,
@@ -1249,11 +1262,11 @@
    "tokens_est": 2201
   },
   {
-   "bytes": 30905,
+   "bytes": 31378,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/NEXUS_PROTECTED_AUDIT_CHECKPOINTS.md",
    "subsystem": "docs",
-   "tokens_est": 7723
+   "tokens_est": 7841
   },
   {
    "bytes": 5822,
@@ -2189,6 +2202,14 @@
    "tokens_est": 951
   },
   {
+   "bytes": 3731,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_checkpoint_restore_pair_246.py",
+   "subsystem": "tests",
+   "tests_for": "checkpoint_restore_pair_246",
+   "tokens_est": 933
+  },
+  {
    "bytes": 5631,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_content_hash_cache.py",
@@ -2587,6 +2608,14 @@
    "subsystem": "tests",
    "tests_for": "memory_orchestration_boundary",
    "tokens_est": 1451
+  },
+  {
+   "bytes": 2775,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_memory_replication_plan_19.py",
+   "subsystem": "tests",
+   "tests_for": "memory_replication_plan_19",
+   "tokens_est": 694
   },
   {
    "bytes": 1127,
@@ -3356,7 +3385,7 @@
    "gates": [
     "subordinate to AGENTS.md + Protocol v1"
    ],
-   "tokens_est": 183201
+   "tokens_est": 183399
   },
   "eval": {
    "files": 4,
@@ -3373,13 +3402,13 @@
    "tokens_est": 25727
   },
   "memory": {
-   "files": 7,
+   "files": 8,
    "gates": [
     "provenance required",
     "preservation-first; invalidate, never delete",
     "additive dated updates only"
    ],
-   "tokens_est": 39366
+   "tokens_est": 40878
   },
   "research": {
    "files": 12,
@@ -3395,9 +3424,9 @@
    "tokens_est": 102318
   },
   "runtime": {
-   "files": 41,
+   "files": 42,
    "gates": [],
-   "tokens_est": 210001
+   "tokens_est": 211443
   },
   "rust": {
    "files": 4,
@@ -3433,11 +3462,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 139,
+   "files": 141,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 372962
+   "tokens_est": 374589
   },
   "token-economy": {
    "files": 3,
@@ -3458,6 +3487,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 448,
- "total_tokens_est": 1294550
+ "total_files": 452,
+ "total_tokens_est": 1299329
 }
