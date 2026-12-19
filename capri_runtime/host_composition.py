@@ -104,17 +104,44 @@ class HostComposition:
         return self._gateway.execute_batch(
             credential, requests, operation_id=session.operation_id)
 
-    def available_tools(self, session: HostSession, credential):
+    def available_tools(self, session: HostSession, credential, *,
+                        now=None):
+        """List only tools this session may actually invoke.
+
+        Listing is not authority (invoke() re-authorizes live), but it must
+        not leak schemas the binding cannot use: the binding must still be
+        owned by the session principal (a revoked-then-rebound agent must
+        not serve the old session), and gateway results are filtered to
+        binding scope with host-only operations removed even if a scope
+        mistakenly contains one. Malformed gateway entries fail closed
+        (dropped). ``now`` is injectable like connect()/invoke().
+        """
         principal = self._principal(credential)
         self._check_not_revoked(credential)
         if principal != session.principal_id:
             raise BindingError("principal does not match session")
         binding = self._authorizer.registry.get(session.agent_id)
         import time
-        if binding is None or not binding.active(time.time()):
+        now = time.time() if now is None else now
+        if binding is None or not binding.active(now):
             raise BindingError("no active principal binding for agent")
-        return self._gateway.available_tools(
+        if binding.principal_id != principal or \
+                binding.agent_id != session.agent_id:
+            raise BindingError("principal does not match binding")
+        tools = self._gateway.available_tools(
             credential, operation_id=session.operation_id)
+        kept = []
+        for tool in tools or ():
+            name = tool if isinstance(tool, str) else getattr(
+                tool, "name", None)
+            if not isinstance(name, str) or not name:
+                continue
+            if name.strip().lower() in HOST_ONLY_OPERATIONS:
+                continue
+            if name not in binding.scopes:
+                continue
+            kept.append(tool)
+        return tuple(kept)
 
     def host_only(self, operation, credential, action):
         """Findings 1-3: authenticate + host principal before any write."""

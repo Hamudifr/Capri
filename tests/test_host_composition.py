@@ -123,3 +123,57 @@ class CompositionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AvailableToolsTests(unittest.TestCase):
+    """available_tools: owner check, scope/host-only filter, injectable now."""
+
+    def _comp(self, tools, scopes=("vote", "propose")):
+        reg = PrincipalBindingRegistry()
+        reg.bind("principal-1", "agent-1", set(scopes),
+                 ttl_seconds=600, now=NOW)
+        gw = FakeGateway()
+        gw.available_tools = lambda credential, *, operation_id=None: tools
+        comp = HostComposition(
+            gw, InvocationAuthorizer(reg),
+            authenticate=lambda c: {"cred-1": "principal-1",
+                                    "cred-2": "principal-2"}.get(c),
+            token_revoked=lambda c: False)
+        session = comp.connect("cred-1", agent_id="agent-1",
+                               operation_id="op-tools", now=NOW)
+        return reg, comp, session
+
+    def test_rebound_agent_old_session_cannot_list_tools(self):
+        reg, comp, session = self._comp(("vote",))
+        reg.revoke("agent-1")
+        reg.bind("principal-2", "agent-1", {"vote"},
+                 ttl_seconds=600, now=NOW + 1)
+        with self.assertRaises(BindingError):
+            comp.available_tools(session, "cred-1", now=NOW + 2)
+
+    def test_scope_and_host_only_filtered_even_if_scoped(self):
+        _, comp, session = self._comp(
+            ("vote", "delete", "ratify_decision"),
+            scopes=("vote", "ratify_decision"))
+        self.assertEqual(
+            comp.available_tools(session, "cred-1", now=NOW + 1),
+            ("vote",))
+
+    def test_injectable_now_expiry_boundary(self):
+        _, comp, session = self._comp(("vote",))
+        self.assertEqual(
+            comp.available_tools(session, "cred-1", now=NOW + 599),
+            ("vote",))
+        with self.assertRaises(BindingError):
+            comp.available_tools(session, "cred-1", now=NOW + 600)
+
+    def test_canonical_host_only_and_malformed_entries_dropped(self):
+        class Tool:
+            def __init__(self, name):
+                self.name = name
+        vote = Tool("vote")
+        _, comp, session = self._comp(
+            (vote, Tool(" Ratify_Decision "), Tool(None), 42, ""))
+        self.assertEqual(
+            comp.available_tools(session, "cred-1", now=NOW + 1),
+            (vote,))
