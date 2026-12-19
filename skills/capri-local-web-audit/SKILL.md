@@ -1,6 +1,7 @@
 ---
 name: capri-local-web-audit
 description: Audits HTTP response headers and cookie attributes on a local web application. Use when inspecting a localhost service or a deliberately local security lab.
+license: MIT
 ---
 
 # Capri Local Web Audit

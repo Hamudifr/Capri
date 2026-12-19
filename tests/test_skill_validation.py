@@ -26,8 +26,8 @@ class SkillValidationTests(unittest.TestCase):
     def test_repository_skill_packages_pass_validation(self):
         report = validate_skill_tree(ROOT)
         self.assertEqual(report["status"], "pass", report)
-        self.assertEqual(report["summary"]["skills"], 10)
-        self.assertEqual(report["summary"]["valid"], 10)
+        self.assertEqual(report["summary"]["skills"], 11)
+        self.assertEqual(report["summary"]["valid"], 11)
         self.assertTrue(any(item["name"] == "visual-production" for item in report["skills"]))
 
     def test_ignores_skill_collection_directories_without_a_direct_manifest(self):
@@ -297,7 +297,7 @@ class SkillValidationTests(unittest.TestCase):
         report = json.loads(output.getvalue())
         self.assertEqual(exit_code, 0)
         self.assertEqual(report["tool"], "capri-skill-validator")
-        self.assertEqual(report["summary"]["valid"], 10)
+        self.assertEqual(report["summary"]["valid"], 11)
         self.assertTrue(any(item["name"] == "visual-production" for item in report["skills"]))
 
     def test_cli_returns_nonzero_for_invalid_skill_tree(self):

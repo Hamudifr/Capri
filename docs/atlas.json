@@ -1421,11 +1421,11 @@
    "tokens_est": 3851
   },
   {
-   "bytes": 953,
+   "bytes": 1394,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/SKILLS_PROVENANCE.md",
    "subsystem": "docs",
-   "tokens_est": 238
+   "tokens_est": 348
   },
   {
    "bytes": 5230,
@@ -1885,6 +1885,13 @@
    "tokens_est": 8289
   },
   {
+   "bytes": 4851,
+   "gate": "per-skill provenance; never bulk import",
+   "path": "skills/block-bypass-methodology/SKILL.md",
+   "subsystem": "skills",
+   "tokens_est": 1204
+  },
+  {
    "bytes": 1191,
    "gate": "per-skill provenance; never bulk import",
    "path": "skills/capri-audit/SKILL.md",
@@ -1913,11 +1920,11 @@
    "tokens_est": 318
   },
   {
-   "bytes": 3291,
+   "bytes": 3304,
    "gate": "per-skill provenance; never bulk import",
    "path": "skills/capri-github/SKILL.md",
    "subsystem": "skills",
-   "tokens_est": 823
+   "tokens_est": 826
   },
   {
    "bytes": 1325,
@@ -1927,39 +1934,39 @@
    "tokens_est": 330
   },
   {
-   "bytes": 3267,
+   "bytes": 3280,
    "gate": "per-skill provenance; never bulk import",
    "path": "skills/capri-local-web-audit/SKILL.md",
    "subsystem": "skills",
-   "tokens_est": 817
+   "tokens_est": 820
   },
   {
-   "bytes": 2703,
+   "bytes": 2716,
    "gate": "per-skill provenance; never bulk import",
    "path": "skills/capri-notion/SKILL.md",
    "subsystem": "skills",
-   "tokens_est": 676
+   "tokens_est": 679
   },
   {
-   "bytes": 1205,
+   "bytes": 1218,
    "gate": "per-skill provenance; never bulk import",
    "path": "skills/capri-solve/SKILL.md",
    "subsystem": "skills",
-   "tokens_est": 302
+   "tokens_est": 305
   },
   {
-   "bytes": 261,
+   "bytes": 293,
    "gate": "per-skill provenance; never bulk import",
    "path": "skills/registry.json",
    "subsystem": "skills",
-   "tokens_est": 66
+   "tokens_est": 74
   },
   {
-   "bytes": 22191,
+   "bytes": 22204,
    "gate": "per-skill provenance; never bulk import",
    "path": "skills/visual-production/SKILL.md",
    "subsystem": "skills",
-   "tokens_est": 5538
+   "tokens_est": 5541
   },
   {
    "bytes": 21296,
@@ -3413,7 +3420,7 @@
    "gates": [
     "subordinate to AGENTS.md + Protocol v1"
    ],
-   "tokens_est": 183399
+   "tokens_est": 183509
   },
   "eval": {
    "files": 4,
@@ -3469,11 +3476,11 @@
    "tokens_est": 18280
   },
   "skills": {
-   "files": 11,
+   "files": 12,
    "gates": [
     "per-skill provenance; never bulk import"
    ],
-   "tokens_est": 9835
+   "tokens_est": 11062
   },
   "solvers": {
    "files": 7,
@@ -3515,6 +3522,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 456,
- "total_tokens_est": 1305255
+ "total_files": 457,
+ "total_tokens_est": 1306592
 }

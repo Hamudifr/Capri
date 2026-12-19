@@ -1,6 +1,7 @@
 ---
 name: visual-production
 description: Use when planning, creating, reviewing, or validating 2D/3D visual assets, character models, rigs, animation, rendering, anime/toon shading, compositing, Blender scenes, glTF/GLB exports, or real-time web/mobile 3D experiences.
+license: MIT
 ---
 
 # Visual production engineering: 2D, 3D, animation and real-time delivery
