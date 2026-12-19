@@ -761,6 +761,12 @@
    "tokens_est": 1580
   },
   {
+   "bytes": 5908,
+   "path": "capri_runtime/log_integrity.py",
+   "subsystem": "runtime",
+   "tokens_est": 1477
+  },
+  {
    "bytes": 50922,
    "gate": "preservation-first; invalidate, never delete",
    "path": "capri_runtime/memory.py",
@@ -838,6 +844,12 @@
    "path": "capri_runtime/principal_binding.py",
    "subsystem": "runtime",
    "tokens_est": 2130
+  },
+  {
+   "bytes": 7853,
+   "path": "capri_runtime/provenance.py",
+   "subsystem": "runtime",
+   "tokens_est": 1960
   },
   {
    "bytes": 24733,
@@ -2506,6 +2518,14 @@
    "tokens_est": 1522
   },
   {
+   "bytes": 3356,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_log_integrity.py",
+   "subsystem": "tests",
+   "tests_for": "log_integrity",
+   "tokens_est": 839
+  },
+  {
    "bytes": 2235,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_lora_training.py",
@@ -2744,6 +2764,14 @@
    "subsystem": "tests",
    "tests_for": "promptspec",
    "tokens_est": 4129
+  },
+  {
+   "bytes": 6599,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_provenance.py",
+   "subsystem": "tests",
+   "tests_for": "provenance",
+   "tokens_est": 1650
   },
   {
    "bytes": 18170,
@@ -3424,9 +3452,9 @@
    "tokens_est": 102318
   },
   "runtime": {
-   "files": 42,
+   "files": 44,
    "gates": [],
-   "tokens_est": 211443
+   "tokens_est": 214880
   },
   "rust": {
    "files": 4,
@@ -3462,11 +3490,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 141,
+   "files": 143,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 374589
+   "tokens_est": 377078
   },
   "token-economy": {
    "files": 3,
@@ -3487,6 +3515,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 452,
- "total_tokens_est": 1299329
+ "total_files": 456,
+ "total_tokens_est": 1305255
 }
