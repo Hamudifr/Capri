@@ -79,9 +79,32 @@ class RepoAtlasTests(unittest.TestCase):
         packet = context_packet(self.atlas, "trust provenance guard 324", budget=10)
         self.assertLessEqual(packet["packet_tokens_est"], 10)
         self.assertTrue(packet["files"])
-        self.assertTrue(packet["files"][0]["truncated"])
-        self.assertGreater(packet["files"][0]["full_tokens_est"], 10)
-        self.assertEqual(packet["files"][0]["tokens_est"], 10)
+        self.assertTrue(all(f["truncated"] for f in packet["files"]))
+        self.assertTrue(all(f["tokens_est"] <= 10 for f in packet["files"]))
+
+    def test_budget_fair_share_no_single_file_eats_packet(self):
+        # One oversized route file must not hide the other route files.
+        packet = context_packet(self.atlas, "memory notion ledger snapshot",
+                                budget=300)
+        paths = [f["path"] for f in packet["files"]]
+        self.assertLessEqual(packet["packet_tokens_est"], 300)
+        self.assertGreaterEqual(len(paths), 2)
+        self.assertIn("capri_runtime/notion_memory.py", paths)
+
+    def test_route_synonyms_and_short_keywords(self):
+        for query, expected in [
+                ("recall retrieval claim heartbeat", "capri_runtime/memory.py"),
+                ("execution chronology ledger registry",
+                 "capri_runtime/notion_memory.py"),
+                ("actions checks codeql squash pull", "AGENTS.md"),
+                ("ci pr", "AGENTS.md")]:
+            packet = context_packet(self.atlas, query, budget=4000)
+            self.assertIn(expected, [f["path"] for f in packet["files"]], query)
+        # Short keywords must not substring-hit unrelated routes.
+        packet = context_packet(self.atlas, "ci pr", budget=4000)
+        trust = [f for f in packet["files"]
+                 if f["path"] == "capri_runtime/trust_boundary.py"]
+        self.assertTrue(all(f["score"] < 10 for f in trust))
 
     def test_no_match_savings_is_null(self):
         packet = context_packet(self.atlas, "zzqqxxyy nonexistentwidget", budget=8000)

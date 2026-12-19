@@ -66,9 +66,14 @@ ROUTES: dict[str, dict[str, Any]] = {
                    "files": ["capri_runtime/eval_harness.py", "capri_runtime/eval_journal.py",
                              "capri_runtime/eval_recording.py", "capri_runtime/token_estimate.py",
                              "capri_runtime/budgets.py", "docs/EVAL_HARNESS.md"]},
-    "memory-notion": {"keywords": ["memory", "notion", "ledger", "snapshot", "registry"],
+    "memory-notion": {"keywords": ["memory", "notion", "ledger", "snapshot", "registry",
+                                   "recall", "retrieval", "remember", "claim", "heartbeat"],
                       "files": ["capri_runtime/memory.py", "capri_runtime/memory_bridge.py",
                                 "capri_runtime/notion_memory.py", "AGENTS.md"]},
+    "notion-ledger": {"keywords": ["ledger", "chronology", "execution", "claim", "registry",
+                                   "heartbeat", "snapshot", "notion"],
+                      "files": ["capri_runtime/notion_memory.py", "capri_runtime/memory.py",
+                                "AGENTS.md"]},
     "distill-arena": {"keywords": ["distill", "arena", "332", "341", "342", "slice"],
                       "files": ["docs/DISTILL_RESEARCH_INDEX.md", "AGENTS.md"]},
     "skills": {"keywords": ["skill", "adoption", "evolution"],
@@ -76,7 +81,8 @@ ROUTES: dict[str, dict[str, Any]] = {
                          "skill_update_apply.py"]},
     "swarm-solvers": {"keywords": ["swarm", "solver", "sat", "knapsack", "tsp", "coloring"],
                       "files": ["swarm_harness.py", "swarm_self_improve.py", "solve_engine.py"]},
-    "ci-pr": {"keywords": ["ci", "workflow", "pr", "merge", "branch"],
+    "ci-pr": {"keywords": ["ci", "workflow", "pr", "merge", "branch", "actions", "check",
+                           "codeql", "contract", "gate", "squash", "pull", "rate", "429"],
               "files": ["AGENTS.md", ".github/workflows/quality.yml"]},
 }
 
@@ -174,10 +180,19 @@ def build_atlas(root: Path) -> dict[str, Any]:
 
 
 def context_packet(atlas: dict[str, Any], query: str, budget: int = 8000) -> dict[str, Any]:
-    words = [w for w in re.split(r"[^a-z0-9]+", query.lower()) if len(w) > 2]
+    # Short route keywords ("ci", "pr", "19") must survive tokenisation;
+    # other short words are noise and stay dropped.
+    route_words = {k for route in atlas["routes"].values() for k in route["keywords"]}
+    words = [w for w in re.split(r"[^a-z0-9]+", query.lower())
+             if len(w) > 2 or w in route_words]
     scored: dict[str, dict[str, Any]] = {}
     for name, route in atlas["routes"].items():
-        hits = [w for w in words if any(w in k or k in w for k in route["keywords"])]
+        # Exact or stem-prefix match only: bare substring made short
+        # keywords ("pr", "ci") hit unrelated routes ("provenance").
+        hits = [w for w in words if any(
+            w == k or (len(k) >= 4 and len(w) >= 4
+                       and (w.startswith(k) or k.startswith(w)))
+            for k in route["keywords"])]
         if hits:
             for p in route["files"]:
                 e = scored.setdefault(p, {"path": p, "score": 0, "why": []})
@@ -191,25 +206,54 @@ def context_packet(atlas: dict[str, Any], query: str, budget: int = 8000) -> dic
             e["why"].append(f"path/subsystem match ({','.join(hits)})")
     by_path = {f["path"]: f for f in atlas["files"]}
     ranked = sorted(scored.values(), key=lambda e: (-e["score"], e["path"]))
-    chosen, spent = [], 0
     budget = max(0, budget)
-    for e in ranked:
-        if spent >= budget:
-            break
+    # Budget-aware truncation: route-matched (primary) files share the
+    # budget fairly instead of the first oversized file eating it whole
+    # and hiding every other route file. Each primary file is charged at
+    # most ceil(budget/3) (fewer primaries -> larger share), marked
+    # truncated when partial: packet_tokens_est never exceeds the budget
+    # and a partial read is never reported as a whole-file read.
+    # Secondary path/subsystem matches only fill leftover budget when no
+    # primary file was truncated, so they cannot dilute a route packet.
+    primary = [e for e in ranked if e["score"] >= 10]
+    secondary = [e for e in ranked if e["score"] < 10]
+    pool = primary or secondary
+    cap = -(-budget // min(3, len(pool))) if pool and budget else 0
+    chosen, spent, any_truncated = [], 0, False
+
+    def take(e: dict[str, Any], limit: int) -> None:
+        nonlocal spent, any_truncated
         cost = by_path[e["path"]]["tokens_est"]
-        remaining = budget - spent
-        truncated = cost > remaining
-        # An oversized file is charged only the remaining budget and marked
-        # truncated: packet_tokens_est must never exceed the budget, and a
-        # partial read must never be reported as a whole-file read.
-        charged = remaining if truncated else cost
+        charged = min(cost, limit, budget - spent)
+        truncated = charged < cost
+        any_truncated = any_truncated or truncated
         chosen.append({**e, "tokens_est": charged, "full_tokens_est": cost,
                        "truncated": truncated,
                        "subsystem": by_path[e["path"]]["subsystem"],
                        "gate": by_path[e["path"]].get("gate", "")})
         spent += charged
-        if truncated:
+
+    for e in pool:
+        if spent >= budget:
             break
+        take(e, cap)
+    # Top up truncated pool files with any leftover (small files under
+    # their share) in rank order, before considering secondary matches.
+    for entry in chosen:
+        if spent >= budget:
+            break
+        if entry["truncated"]:
+            extra = min(entry["full_tokens_est"] - entry["tokens_est"],
+                        budget - spent)
+            entry["tokens_est"] += extra
+            spent += extra
+            entry["truncated"] = entry["tokens_est"] < entry["full_tokens_est"]
+    if primary and not any_truncated:
+        for e in secondary:
+            if spent >= budget:
+                break
+            if by_path[e["path"]]["tokens_est"] <= budget - spent:
+                take(e, budget)
     lessons = [l for l in atlas["lessons"]
                if any(w in (l["id"] + l["lesson"]).lower() for w in words)] or atlas["lessons"][:3]
     naive = atlas["total_tokens_est"]

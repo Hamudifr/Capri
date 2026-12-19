@@ -10,13 +10,14 @@
   },
   "baseline": {
     "date": "2026-12-19",
-    "main": "eb34d2b1",
-    "recall": 0.725,
-    "precision": 0.7886,
+    "main": "c881c1c3",
+    "recall": 0.9493,
+    "precision": 0.8391,
     "mrr": 1.0,
     "budget_compliance": 1.0,
     "budget": 8000,
-    "note": "First recorded baseline after budget-honesty fixes; thresholds are floors below baseline, never lowered to pass."
+    "labelled_queries": 23,
+    "note": "Route synonyms (memory-notion/notion-ledger/ci-pr) + budget-aware fair-share truncation. Before on same main, old 20-query set: recall 0.725 precision 0.7936; after on old set: recall 0.9417 precision 0.815. Thresholds unchanged floors, never lowered."
   },
   "queries": [
     {
@@ -191,6 +192,32 @@
       "expected": [
         "solve_engine.py",
         "swarm_harness.py"
+      ]
+    },
+    {
+      "id": "memory-synonyms",
+      "query": "recall retrieval claim heartbeat",
+      "expected": [
+        "capri_runtime/memory.py",
+        "capri_runtime/notion_memory.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "id": "ledger-synonyms",
+      "query": "execution chronology ledger claim registry",
+      "expected": [
+        "capri_runtime/notion_memory.py",
+        "capri_runtime/memory.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "id": "ci-synonyms",
+      "query": "actions checks codeql squash pull request",
+      "expected": [
+        "AGENTS.md",
+        ".github/workflows/quality.yml"
       ]
     },
     {
