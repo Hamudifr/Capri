@@ -1138,6 +1138,18 @@
    "tokens_est": 11559
   },
   {
+   "bytes": 7624,
+   "path": "capri_runtime/verification_loop.py",
+   "subsystem": "runtime",
+   "tokens_est": 1906
+  },
+  {
+   "bytes": 13525,
+   "path": "capri_runtime/verification_loop_patterns.py",
+   "subsystem": "runtime",
+   "tokens_est": 3382
+  },
+  {
    "bytes": 14276,
    "gate": "leases/idempotency",
    "path": "capri_runtime/worker_process.py",
@@ -1166,10 +1178,10 @@
    "tokens_est": 457
   },
   {
-   "bytes": 7069,
+   "bytes": 7059,
    "path": "capri_runtime/workspace_surface_audit.py",
    "subsystem": "runtime",
-   "tokens_est": 1768
+   "tokens_est": 1765
   },
   {
    "bytes": 14443,
@@ -1188,12 +1200,6 @@
    "path": "digest.py",
    "subsystem": "root",
    "tokens_est": 2514
-  },
-  {
-   "bytes": 1882,
-   "path": "digest_results.jsonl",
-   "subsystem": "root",
-   "tokens_est": 471
   },
   {
    "bytes": 8528,
@@ -3555,6 +3561,22 @@
    "tokens_est": 151
   },
   {
+   "bytes": 7199,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_verification_loop.py",
+   "subsystem": "tests",
+   "tests_for": "verification_loop",
+   "tokens_est": 1800
+  },
+  {
+   "bytes": 11648,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_verification_loop_patterns.py",
+   "subsystem": "tests",
+   "tests_for": "verification_loop_patterns",
+   "tokens_est": 2912
+  },
+  {
    "bytes": 2182,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_verify_local.py",
@@ -3900,14 +3922,14 @@
    "tokens_est": 25678
   },
   "root": {
-   "files": 62,
+   "files": 61,
    "gates": [],
-   "tokens_est": 100582
+   "tokens_est": 100111
   },
   "runtime": {
-   "files": 65,
+   "files": 67,
    "gates": [],
-   "tokens_est": 266793
+   "tokens_est": 272078
   },
   "rust": {
    "files": 4,
@@ -3943,11 +3965,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 169,
+   "files": 171,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 421571
+   "tokens_est": 426283
   },
   "token-economy": {
    "files": 3,
@@ -3968,6 +3990,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 516,
- "total_tokens_est": 1422991
+ "total_files": 519,
+ "total_tokens_est": 1432517
 }
