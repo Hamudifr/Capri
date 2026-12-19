@@ -2425,6 +2425,14 @@
    "tokens_est": 7499
   },
   {
+   "bytes": 4652,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_memory_acceptance_19.py",
+   "subsystem": "tests",
+   "tests_for": "memory_acceptance_19",
+   "tokens_est": 1163
+  },
+  {
    "bytes": 13277,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_memory_bridge.py",
@@ -3236,11 +3244,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 126,
+   "files": 127,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 354302
+   "tokens_est": 355465
   },
   "token-economy": {
    "files": 3,
@@ -3261,6 +3269,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 420,
- "total_tokens_est": 1251167
+ "total_files": 421,
+ "total_tokens_est": 1252330
 }
