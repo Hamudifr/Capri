@@ -1171,6 +1171,13 @@
    "tokens_est": 7723
   },
   {
+   "bytes": 5822,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/NEXUS_SUPERVISOR_OPERATIONAL_CONTRACT.md",
+   "subsystem": "docs",
+   "tokens_est": 1456
+  },
+  {
    "bytes": 13189,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/NEXUS_WORKER_REGISTRY.md",
@@ -2817,6 +2824,14 @@
    "tokens_est": 1609
   },
   {
+   "bytes": 6851,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_supervisor_operational_contract_246.py",
+   "subsystem": "tests",
+   "tests_for": "supervisor_operational_contract_246",
+   "tokens_est": 1713
+  },
+  {
    "bytes": 1626,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_swarm_harness_distill.py",
@@ -3163,11 +3178,11 @@
    "tokens_est": 83517
   },
   "docs": {
-   "files": 89,
+   "files": 90,
    "gates": [
     "subordinate to AGENTS.md + Protocol v1"
    ],
-   "tokens_est": 180940
+   "tokens_est": 182396
   },
   "eval": {
    "files": 4,
@@ -3244,11 +3259,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 127,
+   "files": 128,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 355465
+   "tokens_est": 357178
   },
   "token-economy": {
    "files": 3,
@@ -3269,6 +3284,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 421,
- "total_tokens_est": 1252330
+ "total_files": 423,
+ "total_tokens_est": 1255499
 }
