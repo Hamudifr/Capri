@@ -158,6 +158,30 @@
    "tokens_est": 11
   },
   {
+   "bytes": 1074,
+   "path": "benchmarks/atlas_packet/README.md",
+   "subsystem": "root",
+   "tokens_est": 269
+  },
+  {
+   "bytes": 52,
+   "path": "benchmarks/atlas_packet/__init__.py",
+   "subsystem": "root",
+   "tokens_est": 13
+  },
+  {
+   "bytes": 5179,
+   "path": "benchmarks/atlas_packet/dataset.json",
+   "subsystem": "root",
+   "tokens_est": 1295
+  },
+  {
+   "bytes": 3957,
+   "path": "benchmarks/atlas_packet/run.py",
+   "subsystem": "root",
+   "tokens_est": 990
+  },
+  {
    "bytes": 5484,
    "path": "benchmarks/ccel-transfer/README.md",
    "subsystem": "root",
@@ -816,10 +840,10 @@
    "tokens_est": 2073
   },
   {
-   "bytes": 14933,
+   "bytes": 16923,
    "path": "capri_runtime/repo_atlas.py",
    "subsystem": "runtime",
-   "tokens_est": 3733
+   "tokens_est": 4231
   },
   {
    "bytes": 5680,
@@ -2077,6 +2101,14 @@
    "tokens_est": 4127
   },
   {
+   "bytes": 1048,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_atlas_packet_benchmark.py",
+   "subsystem": "tests",
+   "tests_for": "atlas_packet_benchmark",
+   "tokens_est": 262
+  },
+  {
    "bytes": 5425,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_atomic_publish.py",
@@ -2725,12 +2757,12 @@
    "tokens_est": 1352
   },
   {
-   "bytes": 3148,
+   "bytes": 4959,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_repo_atlas.py",
    "subsystem": "tests",
    "tests_for": "repo_atlas",
-   "tokens_est": 787
+   "tokens_est": 1240
   },
   {
    "bytes": 2519,
@@ -3174,6 +3206,7 @@
    "lesson": "Read atlas + context packet before tree; smallest high-signal context; search before fetch."
   }
  ],
+ "missing_route_files": [],
  "routes": {
   "ci-pr": {
    "files": [
@@ -3357,14 +3390,14 @@
    "tokens_est": 25156
   },
   "root": {
-   "files": 57,
+   "files": 61,
    "gates": [],
-   "tokens_est": 99751
+   "tokens_est": 102318
   },
   "runtime": {
    "files": 41,
    "gates": [],
-   "tokens_est": 209503
+   "tokens_est": 210001
   },
   "rust": {
    "files": 4,
@@ -3400,11 +3433,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 138,
+   "files": 139,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 372247
+   "tokens_est": 372962
   },
   "token-economy": {
    "files": 3,
@@ -3425,6 +3458,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 443,
- "total_tokens_est": 1290770
+ "total_files": 448,
+ "total_tokens_est": 1294550
 }
