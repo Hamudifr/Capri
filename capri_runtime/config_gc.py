@@ -141,7 +141,7 @@ def scan_permissions(entries) -> PermissionScan:
         for dup in duplicates)
     candidates += tuple(
         GcCandidate(sh, "shadowed", "high",
-                    f"covered by a wildcard grant")
+                    "covered by a wildcard grant")
         for sh in shadowed)
     # Rank: duplicates first, then shadowed, both already sorted.
     candidates = tuple(sorted(candidates, key=lambda c: (c.signal, c.grant)))
