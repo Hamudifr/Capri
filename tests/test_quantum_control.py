@@ -125,3 +125,12 @@ class TestAdaptHardening(unittest.TestCase):
             QuantumControl.from_json('{"name":"x"}')
         with self.assertRaises(ValueError):
             QuantumControl.from_json('[{"name":"x","triggers":"alpha"}]')
+
+class DepthTierTests(unittest.TestCase):
+    def test_honest_tiers_accepted_and_ordered(self):
+        from capri_runtime.quantum_control import QuantumControl, Skill
+        skills=[Skill(f"s-{d}",triggers=("alpha",),depth=d) for d in ("router","workflow","full")]
+        qc=QuantumControl(skills)
+        amps={c.skill.name:c.amplitude for c in qc.superposition("alpha")}
+        self.assertLess(amps["s-router"],amps["s-workflow"])
+        self.assertLess(amps["s-workflow"],amps["s-full"])

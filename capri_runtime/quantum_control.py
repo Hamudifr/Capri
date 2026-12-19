@@ -20,7 +20,7 @@ class Skill:
     name:str; triggers:tuple[str,...]=(); cluster:str="general"; cost_tokens:int=400
     license:str="own"; provenance:str="first-party"; permissions:tuple[str,...]=()
     depends_on:tuple[str,...]=(); conflicts_with:tuple[str,...]=(); prior:float=0.5
-    age_days:float=0.0; depth:str="stub"  # stub|full
+    age_days:float=0.0; depth:str="router"  # router|workflow|full (stub=legacy router)
     def validate(self):
         if not isinstance(self.name,str) or not self.name.strip(): raise ValueError("invalid skill name")
         if isinstance(self.cost_tokens,bool) or not isinstance(self.cost_tokens,int) or self.cost_tokens<=0: raise ValueError("cost_tokens must be a positive int")
@@ -28,7 +28,7 @@ class Skill:
         if not isinstance(self.provenance,str) or not self.provenance: raise ValueError(f"provenance gate: {self.name}")
         if isinstance(self.prior,bool) or not isinstance(self.prior,(int,float)) or not math.isfinite(self.prior) or not 0<=self.prior<=1: raise ValueError("prior range")
         if isinstance(self.age_days,bool) or not isinstance(self.age_days,(int,float)) or not math.isfinite(self.age_days) or self.age_days<0: raise ValueError("age_days range")
-        if self.depth not in ("stub","full"): raise ValueError("depth must be stub|full")
+        if self.depth not in ("stub","router","workflow","full"): raise ValueError("depth must be router|workflow|full")
         for field_name in ("triggers","permissions","depends_on","conflicts_with"):
             value=getattr(self,field_name)
             if isinstance(value,str) or not all(isinstance(x,str) and x for x in value): raise ValueError(f"{field_name} must be an iterable of non-empty strings")
@@ -101,7 +101,7 @@ class QuantumControl:
             rel=self._relevance(task,s)
             decoh=0.5**(s.age_days/self.half_life) if self.half_life>0 else 1.0
             fb=1.0+0.5*self.feedback.get(s.name,0.0)
-            depth=1.05 if s.depth=="full" else 0.97
+            depth={"full":1.05,"workflow":1.0,"router":0.97,"stub":0.97}[s.depth]
             amp=math.sqrt(max(0.0,rel))*(0.75+0.25*s.prior)*decoh*fb*depth
             cands.append(Candidate(s,amp,rel,reasons=[f"rel={rel:.2f}",f"decoherence={decoh:.2f}",f"feedback={fb:.2f}",f"depth={s.depth}"]))
         norm=math.sqrt(sum(c.probability for c in cands)) or 1.0
