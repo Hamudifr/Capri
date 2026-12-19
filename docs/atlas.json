@@ -618,6 +618,12 @@
    "tokens_est": 438
   },
   {
+   "bytes": 4827,
+   "path": "capri_runtime/checkpoint_restore_drill.py",
+   "subsystem": "runtime",
+   "tokens_est": 1207
+  },
+  {
    "bytes": 5765,
    "path": "capri_runtime/checkpoint_restore_pair.py",
    "subsystem": "runtime",
@@ -724,11 +730,11 @@
    "tokens_est": 4917
   },
   {
-   "bytes": 10825,
+   "bytes": 12230,
    "gate": "unavailable actuals stay unavailable",
    "path": "capri_runtime/eval_journal.py",
    "subsystem": "eval",
-   "tokens_est": 2707
+   "tokens_est": 3058
   },
   {
    "bytes": 7345,
@@ -1165,10 +1171,10 @@
    "tokens_est": 2514
   },
   {
-   "bytes": 941,
+   "bytes": 1882,
    "path": "digest_results.jsonl",
    "subsystem": "root",
-   "tokens_est": 236
+   "tokens_est": 471
   },
   {
    "bytes": 8528,
@@ -2426,6 +2432,14 @@
    "tokens_est": 238
   },
   {
+   "bytes": 5132,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_checkpoint_restore_drill_246.py",
+   "subsystem": "tests",
+   "tests_for": "checkpoint_restore_drill_246",
+   "tokens_est": 1283
+  },
+  {
    "bytes": 3731,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_checkpoint_restore_pair_246.py",
@@ -2594,12 +2608,12 @@
    "tokens_est": 1981
   },
   {
-   "bytes": 8140,
+   "bytes": 9836,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_eval_journal.py",
    "subsystem": "tests",
    "tests_for": "eval_journal",
-   "tokens_est": 2035
+   "tokens_est": 2459
   },
   {
    "bytes": 1435,
@@ -3684,7 +3698,7 @@
     "budget",
     "measure"
    ],
-   "tokens_est": 17153
+   "tokens_est": 17504
   },
   "memory-notion": {
    "files": [
@@ -3816,7 +3830,7 @@
    "gates": [
     "unavailable actuals stay unavailable"
    ],
-   "tokens_est": 17417
+   "tokens_est": 17768
   },
   "host": {
    "files": 3,
@@ -3845,12 +3859,12 @@
   "root": {
    "files": 62,
    "gates": [],
-   "tokens_est": 100347
+   "tokens_est": 100582
   },
   "runtime": {
-   "files": 62,
+   "files": 63,
    "gates": [],
-   "tokens_est": 260207
+   "tokens_est": 261414
   },
   "rust": {
    "files": 4,
@@ -3886,11 +3900,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 165,
+   "files": 166,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 414536
+   "tokens_est": 416243
   },
   "token-economy": {
    "files": 3,
@@ -3911,6 +3925,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 508,
- "total_tokens_est": 1407918
+ "total_files": 510,
+ "total_tokens_est": 1411418
 }
