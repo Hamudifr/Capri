@@ -160,6 +160,16 @@ class CompositeMemorySearchProviderTests(unittest.TestCase):
         with self.assertRaises(MemoryConflictError):
             composite.search("memory bridge")
 
+    def test_supersession_cycle_fails_closed_not_silently_dropped(self):
+        a_id, b_id = str(uuid4()), str(uuid4())
+        a = make_record(a_id, content="Memory bridge cycle a", supersedes_id=b_id)
+        b = make_record(b_id, content="Memory bridge cycle b", supersedes_id=a_id)
+        composite = CompositeMemorySearchProvider((
+            FakeMemoryProvider((a, b)),
+        ))
+        with self.assertRaises(MemoryConflictError):
+            composite.search("memory bridge")
+
     def test_same_revision_conflict_fails_closed(self):
         memory_id = str(uuid4())
         first = make_record(memory_id, content="Memory bridge source A")

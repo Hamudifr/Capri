@@ -3,8 +3,11 @@
 Stdlib-only. Three deterministic components:
 
 1. Task records with agent/task attribution, estimated and actual tokens
-   (actual is ``None`` when unavailable -- never invented), success state,
-   and duration. Summaries report tokens per successful task by type.
+   (actual is ``None`` when unavailable -- never invented), optional
+   provider cache tokens, success state, and duration. Summaries report
+   failure-inclusive tokens per verified success by type: measured tokens
+   from ALL attempts (successes and failures) over verified successes, so
+   failed attempts cannot hide their cost.
 2. A retrieval benchmark over a fixture corpus: precision/recall@k for any
    search callable, deterministic given the callable.
 3. Quality gates over report text: waiver-honesty strings, evidence links,
@@ -45,16 +48,34 @@ class TaskRecord:
     duration_seconds: Optional[float] = None
     tokens_estimated: Optional[int] = None
     tokens_actual: Optional[int] = None  # None = unavailable, never guessed
+    # Provider cache detail, same names/semantics as ProviderUsage
+    # (orchestration.py): subsets of input tokens. None = unavailable.
+    cached_input_tokens: Optional[int] = None
+    cache_write_tokens: Optional[int] = None
     evidence: tuple[str, ...] = ()
     case_id: Optional[str] = None  # repeated-trial grouping for pass^k
 
     def __post_init__(self) -> None:
         if not self.agent_id or not self.task_id or not self.task_type:
             raise ValueError("agent_id, task_id and task_type are required")
-        for name in ("tokens_estimated", "tokens_actual"):
+        for name in (
+            "tokens_estimated", "tokens_actual",
+            "cached_input_tokens", "cache_write_tokens",
+        ):
             value = getattr(self, name)
             if value is not None and value < 0:
                 raise ValueError(f"{name} must be >= 0 or None")
+        # Provider invariant: cached + cache_write <= input <= total, and
+        # tokens_actual is the total, so known cache detail cannot exceed it.
+        known_cache = sum(
+            v for v in (self.cached_input_tokens, self.cache_write_tokens)
+            if v is not None
+        )
+        if self.tokens_actual is not None and known_cache > self.tokens_actual:
+            raise ValueError(
+                "cached_input_tokens + cache_write_tokens must be "
+                "<= tokens_actual when known"
+            )
         if self.duration_seconds is not None and self.duration_seconds < 0:
             raise ValueError("duration_seconds must be >= 0 or None")
 
@@ -75,7 +96,16 @@ class TaskRecord:
 
 
 def summarize_tasks(records: Iterable[TaskRecord]) -> dict[str, Any]:
-    """Tokens per successful task, overall and by type. Honest denominators."""
+    """Failure-inclusive tokens per verified success, overall and by type.
+
+    Headline metric ``tokens_per_verified_success`` = measured tokens over
+    ALL attempts (successes + failures) / verified successes. The legacy
+    key ``tokens_per_successful_task`` is kept as an alias with the same
+    corrected value; it previously summed only measured successes over
+    measured successes, hiding failure cost. When any attempt is
+    unmeasured the metric is a lower bound and
+    ``tokens_per_verified_success_partial`` is True.
+    """
     rows = list(records)
     by_type: dict[str, dict[str, Any]] = {}
     for task_type in sorted({r.task_type for r in rows}):
@@ -86,18 +116,66 @@ def summarize_tasks(records: Iterable[TaskRecord]) -> dict[str, Any]:
 
 def _summarize_group(rows: list[TaskRecord]) -> dict[str, Any]:
     successes = [r for r in rows if r.success]
-    measured = [r for r in successes if r.tokens_used is not None]
-    total_tokens = sum(r.tokens_used or 0 for r in measured)
+    failures = [r for r in rows if not r.success]
+    measured_successes = [r for r in successes if r.tokens_used is not None]
+    measured_failures = [r for r in failures if r.tokens_used is not None]
+    measured = measured_successes + measured_failures
+    success_tokens = sum(r.tokens_used or 0 for r in measured_successes)
+    failure_tokens = sum(r.tokens_used or 0 for r in measured_failures)
+    total_tokens = success_tokens + failure_tokens
+    unmeasured = len(rows) - len(measured)
+    # None (never invented) with zero verified successes or no measurement.
+    per_verified_success = (
+        total_tokens / len(successes) if successes and measured else None
+    )
+    cache_reporting = [r for r in rows if r.cached_input_tokens is not None]
+    write_reporting = [r for r in rows if r.cache_write_tokens is not None]
+    cached_total = (
+        sum(r.cached_input_tokens or 0 for r in cache_reporting)
+        if cache_reporting else None
+    )
+    # Share of measured total (input+output) tokens on cache-reporting
+    # attempts; input split is not recorded, so this is not an input
+    # cache-hit rate. None when unavailable or denominator is zero.
+    cache_denominator = sum(
+        r.tokens_used or 0 for r in cache_reporting
+        if r.tokens_used is not None
+    )
     return {
         "tasks": len(rows),
         "successes": len(successes),
-        "failures": len(rows) - len(successes),
+        "failures": len(failures),
         "success_rate": (len(successes) / len(rows)) if rows else None,
-        "measured_successes": len(measured),
-        "unmeasured_successes": len(successes) - len(measured),
+        "measured_successes": len(measured_successes),
+        "unmeasured_successes": len(successes) - len(measured_successes),
+        "measured_failures": len(measured_failures),
+        "unmeasured_failures": len(failures) - len(measured_failures),
+        "measured_attempts": len(measured),
+        "unmeasured_attempts": unmeasured,
+        # All measured attempts (success + failure); previously successes
+        # only. Class splits below keep the old numerator recoverable.
         "tokens_total_measured": total_tokens if measured else None,
-        "tokens_per_successful_task": (
-            total_tokens / len(measured) if measured else None
+        "tokens_total_measured_successes": (
+            success_tokens if measured_successes else None
+        ),
+        "tokens_total_measured_failures": (
+            failure_tokens if measured_failures else None
+        ),
+        "tokens_per_verified_success": per_verified_success,
+        # Legacy alias, corrected to the failure-inclusive value above.
+        "tokens_per_successful_task": per_verified_success,
+        "tokens_per_verified_success_partial": (
+            per_verified_success is not None and unmeasured > 0
+        ),
+        "cached_input_tokens_total": cached_total,
+        "cache_write_tokens_total": (
+            sum(r.cache_write_tokens or 0 for r in write_reporting)
+            if write_reporting else None
+        ),
+        "cache_reporting_attempts": len(cache_reporting),
+        "cached_share_of_measured_tokens": (
+            cached_total / cache_denominator
+            if cached_total is not None and cache_denominator > 0 else None
         ),
         "tokens_sources": {
             source: sum(1 for r in rows if r.tokens_source == source)
@@ -309,10 +387,20 @@ class EvalReport:
             "",
             f"- Tasks: {overall['tasks']} "
             f"(success {overall['successes']}, failure {overall['failures']})",
-            "- Tokens per successful task: "
-            + _fmt(overall["tokens_per_successful_task"])
-            + f" (measured {overall['measured_successes']}, "
-            f"unmeasured {overall['unmeasured_successes']})",
+            "- Tokens per verified success (failure-inclusive): "
+            + _fmt(overall["tokens_per_verified_success"])
+            + (" (partial: lower bound, unmeasured attempts present)"
+               if overall["tokens_per_verified_success_partial"] else "")
+            + f" (measured successes {overall['measured_successes']}, "
+            f"unmeasured successes {overall['unmeasured_successes']}, "
+            f"measured failures {overall['measured_failures']}, "
+            f"unmeasured failures {overall['unmeasured_failures']})",
+            "- Cached input tokens: "
+            + _fmt(overall["cached_input_tokens_total"])
+            + ", cache-write tokens: "
+            + _fmt(overall["cache_write_tokens_total"])
+            + ", cached share of measured tokens: "
+            + _fmt(overall["cached_share_of_measured_tokens"]),
             f"- Retrieval mean precision@{self.retrieval['k']}: "
             + _fmt(self.retrieval["mean_precision_at_k"]),
             f"- Retrieval mean recall@{self.retrieval['k']}: "

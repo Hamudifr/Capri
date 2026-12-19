@@ -6,10 +6,26 @@ Stdlib-only; no network; deterministic.
 ## Components
 
 1. **Task records** — `TaskRecord` with `agent_id`, `task_id`, `task_type`,
-   success, duration, estimated tokens, and actual tokens. Actual tokens are
-   `None` when unavailable and are never invented. `summarize_tasks` reports
-   tokens per successful task overall and by type, with measured/unmeasured
-   denominators and token sources (actual / estimated / unavailable). This
+   success, duration, estimated tokens, actual tokens, and optional
+   provider cache tokens (`cached_input_tokens`, `cache_write_tokens`;
+   same names/semantics as `ProviderUsage`). Actual and cache tokens are
+   `None` when unavailable and are never invented; known cache detail must
+   not exceed `tokens_actual` (provider invariant: cached + cache-write
+   ≤ input ≤ total). `summarize_tasks` reports the headline
+   **failure-inclusive** metric `tokens_per_verified_success` — measured
+   tokens over ALL attempts (successes + failures) divided by verified
+   successes — overall and by type, with measured/unmeasured counts for
+   successes and failures separately, success/failure token splits, cache
+   totals, and `cached_share_of_measured_tokens` (share of measured total
+   tokens on cache-reporting attempts; the input split is not recorded,
+   so this is not an input cache-hit rate). The legacy key
+   `tokens_per_successful_task` remains as an alias with the same
+   corrected value; it previously summed only measured successes over
+   measured successes, hiding failure cost. `tokens_total_measured`
+   likewise now covers all measured attempts (class splits keep the old
+   numerator recoverable). With zero verified successes or no measured
+   attempts the metric is `None`; when any attempt is unmeasured it is a
+   lower bound and `tokens_per_verified_success_partial` is `true`. This
    complements the token budgets and usage journal attribution: budgets
    reserve, the harness evaluates.
 2. **Retrieval benchmark** — precision/recall@k for any search callable
@@ -31,7 +47,10 @@ python -m capri_runtime.eval_harness --journal-db capri.db --outcomes outcomes.j
 
 `capri_runtime/eval_journal.py` adapts the real provider usage journal
 (`SQLiteProviderUsageJournal`, `provider_usage_events`) into task records:
-actual tokens summed per `(agent_id, task_id)`, duration from provider
+actual tokens summed per `(agent_id, task_id)`, cache tokens summed the
+same way when the journal has the cache columns (`None` for older
+journals without them; rows whose cache detail exceeds input tokens are
+malformed, counted as `invalid_cache_counts`), duration from provider
 latency (`None` when any event lacks it), evidence from event hashes.
 The journal records no outcome or task type by design, so the host
 supplies `--outcomes` JSON: `{"task_id": {"success": true,

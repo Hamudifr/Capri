@@ -136,8 +136,16 @@ def load_provider_usage_journal(
             raise EvalJournalError(
                 f"provider_usage_events missing columns: {sorted(missing)}"
             )
+        # Cache detail is optional: older journals may lack the columns,
+        # in which case cache stays None (unavailable, never invented).
+        has_cache = {"cached_input_tokens", "cache_write_tokens"} <= columns
+        cache_cols = (
+            "cached_input_tokens, cache_write_tokens," if has_cache
+            else "NULL, NULL,"
+        )
         rows = connection.execute(
             "SELECT input_tokens, output_tokens, total_tokens,"
+            f" {cache_cols}"
             " provider_latency_ms, event_sha256, agent_id, task_id"
             " FROM provider_usage_events ORDER BY rowid"
         ).fetchall()
@@ -153,7 +161,8 @@ def load_provider_usage_journal(
     def malformed(reason: str) -> None:
         reasons[reason] = reasons.get(reason, 0) + 1
 
-    for input_t, output_t, total_t, latency, sha, agent_id, task_id in rows:
+    for (input_t, output_t, total_t, cached_t, write_t,
+         latency, sha, agent_id, task_id) in rows:
         if not (isinstance(agent_id, str) and agent_id) or not (
             isinstance(task_id, str) and task_id
         ):
@@ -168,6 +177,15 @@ def load_provider_usage_journal(
         if total_t != input_t + output_t:
             malformed("total_mismatch")
             continue
+        if (cached_t is None) != (write_t is None) or (
+            cached_t is not None
+            and (not isinstance(cached_t, int) or isinstance(cached_t, bool)
+                 or not isinstance(write_t, int) or isinstance(write_t, bool)
+                 or cached_t < 0 or write_t < 0
+                 or cached_t + write_t > input_t)
+        ):
+            malformed("invalid_cache_counts")
+            continue
         if latency is not None and (
             not isinstance(latency, int) or isinstance(latency, bool)
             or latency < 0
@@ -177,9 +195,15 @@ def load_provider_usage_journal(
         group = groups.setdefault(
             (agent_id, task_id),
             {"tokens": 0, "latency_ms": 0, "latency_missing": False,
+             "cached": 0, "cache_write": 0, "cache_missing": False,
              "evidence": []},
         )
         group["tokens"] += total_t
+        if cached_t is None:
+            group["cache_missing"] = True
+        else:
+            group["cached"] += cached_t
+            group["cache_write"] += write_t
         if latency is None:
             group["latency_missing"] = True
         else:
@@ -212,6 +236,12 @@ def load_provider_usage_journal(
                 ),
                 tokens_estimated=estimated,
                 tokens_actual=group["tokens"],
+                cached_input_tokens=(
+                    None if group["cache_missing"] else group["cached"]
+                ),
+                cache_write_tokens=(
+                    None if group["cache_missing"] else group["cache_write"]
+                ),
                 evidence=tuple(group["evidence"]),
                 case_id=case_id,
             )
