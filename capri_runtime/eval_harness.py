@@ -4,7 +4,8 @@ Stdlib-only. Three deterministic components:
 
 1. Task records with agent/task attribution, estimated and actual tokens
    (actual is ``None`` when unavailable -- never invented), success state,
-   and duration. Summaries report tokens per successful task by type.
+   and duration. Summaries charge all attempts to actual tokens per verified
+   success; estimates remain separate and never masquerade as actual usage.
 2. A retrieval benchmark over a fixture corpus: precision/recall@k for any
    search callable, deterministic given the callable.
 3. Quality gates over report text: waiver-honesty strings, evidence links,
