@@ -3,7 +3,7 @@
 Generated deterministically by `capri_runtime/repo_atlas.py`.
 Machine-readable twin: `docs/atlas.json`. Token costs are chars/4 estimates.
 
-Repo: **503 files, ~1,396,125 tokens** naive full read.
+Repo: **504 files, ~1,396,384 tokens** naive full read.
 
 ## 60-second AI start
 
@@ -34,8 +34,8 @@ Repo: **503 files, ~1,396,125 tokens** naive full read.
 | host | 3 | 26,045 | host owns identity/secrets/budgets |
 | memory | 11 | 43,017 | provenance required; preservation-first; invalidate, never delete; additive dated updates only |
 | research | 12 | 25,156 | primary sources; evidence vs inference; curated; subordinate to AGENTS.md |
-| root | 61 | 100,111 |  |
-| runtime | 62 | 260,184 |  |
+| root | 62 | 100,347 |  |
+| runtime | 62 | 260,207 |  |
 | rust | 4 | 8,803 |  |
 | self-improvement | 4 | 18,280 | adoption security gates |
 | skills | 12 | 11,062 | per-skill provenance; never bulk import |

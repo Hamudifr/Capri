@@ -1002,10 +1002,10 @@
    "tokens_est": 2952
   },
   {
-   "bytes": 5918,
+   "bytes": 6012,
    "path": "capri_runtime/safety_guard.py",
    "subsystem": "runtime",
-   "tokens_est": 1480
+   "tokens_est": 1503
   },
   {
    "bytes": 13766,
@@ -1163,6 +1163,12 @@
    "path": "digest.py",
    "subsystem": "root",
    "tokens_est": 2514
+  },
+  {
+   "bytes": 941,
+   "path": "digest_results.jsonl",
+   "subsystem": "root",
+   "tokens_est": 236
   },
   {
    "bytes": 8528,
@@ -3811,14 +3817,14 @@
    "tokens_est": 25156
   },
   "root": {
-   "files": 61,
+   "files": 62,
    "gates": [],
-   "tokens_est": 100111
+   "tokens_est": 100347
   },
   "runtime": {
    "files": 62,
    "gates": [],
-   "tokens_est": 260184
+   "tokens_est": 260207
   },
   "rust": {
    "files": 4,
@@ -3879,6 +3885,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 503,
- "total_tokens_est": 1396125
+ "total_files": 504,
+ "total_tokens_est": 1396384
 }

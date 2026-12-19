@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import os
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass  # lint deviation from arena blob d4bf2e97: unused `field` import removed for pyflakes contract gate
 from typing import List, Tuple
 
 __all__ = [
