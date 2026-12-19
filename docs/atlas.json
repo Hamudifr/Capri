@@ -901,6 +901,13 @@
    "tokens_est": 554
   },
   {
+   "bytes": 8590,
+   "gate": "preservation-first; invalidate, never delete",
+   "path": "capri_runtime/memory_retrieval.py",
+   "subsystem": "memory",
+   "tokens_est": 2147
+  },
+  {
    "bytes": 8808,
    "path": "capri_runtime/metrics.py",
    "subsystem": "runtime",
@@ -3066,6 +3073,14 @@
    "tokens_est": 282
   },
   {
+   "bytes": 1906,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_memory_retrieval_tfidf.py",
+   "subsystem": "tests",
+   "tests_for": "memory_retrieval_tfidf",
+   "tokens_est": 477
+  },
+  {
    "bytes": 4510,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_memory_sync_conflict_19.py",
@@ -4018,13 +4033,13 @@
    "tokens_est": 26045
   },
   "memory": {
-   "files": 13,
+   "files": 14,
    "gates": [
     "provenance required",
     "preservation-first; invalidate, never delete",
     "additive dated updates only"
    ],
-   "tokens_est": 45613
+   "tokens_est": 47760
   },
   "research": {
    "files": 12,
@@ -4078,11 +4093,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 179,
+   "files": 180,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 443101
+   "tokens_est": 443578
   },
   "token-economy": {
    "files": 3,
@@ -4103,6 +4118,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 535,
- "total_tokens_est": 1468401
+ "total_files": 537,
+ "total_tokens_est": 1471025
 }
