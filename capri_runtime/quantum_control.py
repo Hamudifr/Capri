@@ -22,10 +22,16 @@ class Skill:
     depends_on:tuple[str,...]=(); conflicts_with:tuple[str,...]=(); prior:float=0.5
     age_days:float=0.0; depth:str="stub"  # stub|full
     def validate(self):
-        if not self.name or self.cost_tokens<=0: raise ValueError("invalid skill")
+        if not isinstance(self.name,str) or not self.name.strip(): raise ValueError("invalid skill name")
+        if isinstance(self.cost_tokens,bool) or not isinstance(self.cost_tokens,int) or self.cost_tokens<=0: raise ValueError("cost_tokens must be a positive int")
         if self.license not in ALLOWED_LICENSES: raise ValueError(f"license gate: {self.name} {self.license}")
-        if not self.provenance: raise ValueError(f"provenance gate: {self.name}")
-        if not 0<=self.prior<=1: raise ValueError("prior range")
+        if not isinstance(self.provenance,str) or not self.provenance: raise ValueError(f"provenance gate: {self.name}")
+        if isinstance(self.prior,bool) or not isinstance(self.prior,(int,float)) or not math.isfinite(self.prior) or not 0<=self.prior<=1: raise ValueError("prior range")
+        if isinstance(self.age_days,bool) or not isinstance(self.age_days,(int,float)) or not math.isfinite(self.age_days) or self.age_days<0: raise ValueError("age_days range")
+        if self.depth not in ("stub","full"): raise ValueError("depth must be stub|full")
+        for field_name in ("triggers","permissions","depends_on","conflicts_with"):
+            value=getattr(self,field_name)
+            if isinstance(value,str) or not all(isinstance(x,str) and x for x in value): raise ValueError(f"{field_name} must be an iterable of non-empty strings")
 
 @dataclass
 class Candidate:
@@ -35,14 +41,37 @@ class Candidate:
 
 class QuantumControl:
     def __init__(self, skills, *, half_life_days=30.0, feedback=None):
+        skills=tuple(skills)
+        if isinstance(half_life_days,bool) or not isinstance(half_life_days,(int,float)) or not math.isfinite(half_life_days) or half_life_days<=0:
+            raise ValueError("half_life_days must be a positive finite number")
         self.skills={s.name:s for s in skills}
         if len(self.skills)!=len(skills): raise ValueError("duplicate skill")
         for s in skills:
             s.validate()
             for d in s.depends_on:
                 if d not in self.skills: raise ValueError(f"missing dependency {d} for {s.name}")
-        self.half_life=half_life_days; self.feedback=dict(feedback or {})  # name->[-1,1]
+            for c in s.conflicts_with:
+                if c not in self.skills: raise ValueError(f"missing conflict target {c} for {s.name}")
+        self.half_life=float(half_life_days)
+        self.feedback=self._validate_feedback(feedback)  # name->[-1,1]
+        self._adapted_tasks={}  # task_id -> outcome fingerprint (idempotency)
         self.trace=[]
+    def _validate_feedback(self,feedback):
+        if feedback is None: return {}
+        if not isinstance(feedback,dict): raise ValueError("feedback must be an object")
+        out={}
+        for k,v in feedback.items():
+            if k not in self.skills: raise ValueError(f"unknown skill {k}")
+            if isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or not -1.0<=float(v)<=1.0:
+                raise ValueError("feedback values must be finite numbers in [-1,1]")
+            out[k]=float(v)
+        return out
+    @staticmethod
+    def _validate_task_id(task_id):
+        if task_id is None: return None
+        if not isinstance(task_id,str) or not task_id.strip() or len(task_id)>200:
+            raise ValueError("task_id must be a non-empty string of at most 200 chars")
+        return task_id
     # v2: stemming + synonym expansion (richer triggers without registry bloat)
     _SYN={"compress":"compression shrink summarize truncate","diagram":"diagramming architecture flowchart graph visualize","game":"gamedev phaser godot unity pygame play","memory":"remember recall session context learning","security":"audit vulnerability threat trust","design":"dashboard ui ux taste slop visual","agent":"agents fleet swarm orchestration","skill":"skills workflow","token":"tokens budget context cost","code":"codebase engineering software","test":"testing qa verify evaluation benchmark","research":"recent search investigate","video":"ffmpeg motion film animation","bug":"bugs diagnose hunting defect","review":"critique audit qa","build":"builder building create","minimal":"yagni lazy simple","spec":"specification driven plan","human":"humanizer writing voice natural","teach":"tutor socratic learning explain","remote":"control plane sessions approvals","parallel":"fleet swarm worktrees","mcp":"connector server tools","gemini":"embeddings rag live api","reverse":"binary decompile analysis","production":"deploy reliability engineering","harness":"optimization context memory","discord":"chat server general","persona":"voice character capri","operations":"github pr merge ledger protocol"}
     @staticmethod
@@ -114,41 +143,103 @@ class QuantumControl:
                 "budget_tokens":budget_tokens,"mode":mode,"rejected":rejected,
                 "trace":[{"skill":c.skill.name,"p":round(c.probability,4),"reasons":c.reasons} for c in selected]}
         self.trace.append(result); return result
-    def adapt(self,outcomes):
-        """outcomes: name->success bool; bounded feedback, never invented."""
+    def adapt(self,outcomes,*,task_id=None):
+        """outcomes: name->success bool; bounded feedback, never invented.
+
+        Atomic: every entry is validated before any feedback changes, so a
+        poisoned batch (unknown skill, non-bool outcome) applies nothing.
+        With task_id, replaying the same outcome set is an idempotent
+        no-op; reusing the id for different outcomes is an error.
+        """
+        task_id=self._validate_task_id(task_id)
+        if not isinstance(outcomes,dict) or not outcomes:
+            raise ValueError("outcomes must be a non-empty object")
         for name,ok in outcomes.items():
             if name not in self.skills: raise ValueError(f"unknown skill {name}")
-            v=self.feedback.get(name,0.0)+(0.2 if ok else -0.2)
-            self.feedback[name]=max(-1.0,min(1.0,v))
+            if not isinstance(ok,bool): raise ValueError(f"outcome for {name} must be a bool")
+        fingerprint=frozenset(outcomes.items())
+        if task_id is not None:
+            seen=self._adapted_tasks.get(task_id)
+            if seen is not None:
+                if seen!=fingerprint: raise ValueError(f"task_id {task_id} already adapted with different outcomes")
+                return dict(self.feedback)
+        updated=dict(self.feedback)
+        for name,ok in outcomes.items():
+            updated[name]=max(-1.0,min(1.0,updated.get(name,0.0)+(0.2 if ok else -0.2)))
+        self.feedback=updated
+        if task_id is not None: self._adapted_tasks[task_id]=fingerprint
         return dict(self.feedback)
     @classmethod
     def from_json(cls,text,**kw):
-        raw=json.loads(text); skills=[]
+        raw=json.loads(text)
+        if not isinstance(raw,list): raise ValueError("skill registry must be a list")
+        skills=[]
         for r in raw:
+            if not isinstance(r,dict): raise ValueError("skill entries must be objects")
+            r=dict(r)
             for k in ("triggers","permissions","depends_on","conflicts_with"):
-                if k in r: r[k]=tuple(r[k])
+                if k in r:
+                    if not isinstance(r[k],list) or not all(isinstance(x,str) for x in r[k]):
+                        raise ValueError(f"{k} must be a list of strings")
+                    r[k]=tuple(r[k])
             skills.append(Skill(**r))
         return cls(skills,**kw)
 
     def adapt_from_records(self,records):
-        """Real eval outcomes only: records are dicts with 'skills' (iterable)
-        and 'success' (bool|None). Unresolved (success None) are skipped and
-        counted, never invented. Returns (feedback, applied, skipped)."""
-        applied=skipped=0
+        """Real eval outcomes only. Returns (feedback, applied, skipped).
+
+        Record shape: {'skills'|'selected'|'selected_skills': [names],
+        'success': bool|None, 'task_id': optional str,
+        'skill_outcomes': optional {name: bool} per-skill attribution
+        overriding the record-level success for those skills}.
+        Unresolved (success None, no skill_outcomes) and records naming no
+        known skill are skipped and counted, never invented. The whole
+        batch is validated before anything is applied (atomic): a
+        non-bool success, malformed skills, or a task_id reused with
+        different outcomes raises and changes nothing. Replaying a
+        task_id with identical outcomes is skipped (idempotent), so
+        re-importing an eval journal cannot double-count feedback.
+        """
+        if isinstance(records,(str,bytes,dict)): raise ValueError("records must be an iterable of objects")
+        plan=[]; skipped=0; batch_tasks={}
         for r in records:
-            ok=r.get("success")
-            if ok is None: skipped+=1; continue
-            names=[n for n in r.get("skills",()) if n in self.skills]
-            if not names: skipped+=1; continue
-            self.adapt({n:bool(ok) for n in names}); applied+=1
-        return dict(self.feedback),applied,skipped
+            if not isinstance(r,dict): raise ValueError("eval records must be objects")
+            task_id=self._validate_task_id(r.get("task_id"))
+            per_skill=r.get("skill_outcomes")
+            if per_skill is not None:
+                if not isinstance(per_skill,dict) or not per_skill: raise ValueError("skill_outcomes must be a non-empty object")
+                for name,ok in per_skill.items():
+                    if not isinstance(ok,bool): raise ValueError(f"skill_outcomes[{name}] must be a bool")
+                outcomes={n:ok for n,ok in per_skill.items() if n in self.skills}
+                if not outcomes: skipped+=1; continue
+            else:
+                ok=r.get("success")
+                if ok is None: skipped+=1; continue
+                if not isinstance(ok,bool): raise ValueError("success must be a bool or None")
+                names=None
+                for key in ("skills","selected","selected_skills"):
+                    if key in r: names=r[key]; break
+                if names is None: names=()
+                if isinstance(names,(str,bytes)) or not all(isinstance(n,str) for n in names):
+                    raise ValueError("skills must be an iterable of strings")
+                outcomes={n:ok for n in dict.fromkeys(names) if n in self.skills}
+                if not outcomes: skipped+=1; continue
+            fingerprint=frozenset(outcomes.items())
+            if task_id is not None:
+                seen=self._adapted_tasks.get(task_id,batch_tasks.get(task_id))
+                if seen is not None:
+                    if seen!=fingerprint: raise ValueError(f"task_id {task_id} already adapted with different outcomes")
+                    skipped+=1; continue
+                batch_tasks[task_id]=fingerprint
+            plan.append((task_id,outcomes))
+        for task_id,outcomes in plan:
+            self.adapt(outcomes,task_id=task_id)
+        return dict(self.feedback),len(plan),skipped
     def feedback_json(self):
         return json.dumps(self.feedback,sort_keys=True)
     def load_feedback_json(self,text):
-        raw=json.loads(text)
-        if not isinstance(raw,dict): raise ValueError("feedback must be object")
-        for k,v in raw.items():
-            if k not in self.skills: raise ValueError(f"unknown skill {k}")
-            if not isinstance(v,(int,float)) or not -1.0<=float(v)<=1.0: raise ValueError("feedback range")
-        self.feedback={k:float(v) for k,v in raw.items()}
+        def _reject_constant(value): raise ValueError(f"non-finite feedback value {value}")
+        raw=json.loads(text,parse_constant=_reject_constant)
+        # validated as a whole before assignment: a bad payload changes nothing
+        self.feedback=self._validate_feedback(raw)
         return dict(self.feedback)
