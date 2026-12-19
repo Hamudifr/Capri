@@ -167,6 +167,24 @@ class CompositeMemorySearchProvider:
             if existing_successor is not None and existing_successor != record.memory_id:
                 raise MemoryConflictError("providers returned multiple active successors for one memory record")
             successors[predecessor] = record.memory_id
+        # A supersession cycle (A supersedes B supersedes A) has no head:
+        # surface it as a conflict instead of silently dropping every
+        # record in the cycle from current results.
+        predecessor_of = {
+            record.memory_id: record.supersedes_id
+            for record in active_records if record.supersedes_id is not None
+        }
+        for start in predecessor_of:
+            seen: set[str] = set()
+            node: str | None = start
+            while node is not None and node in predecessor_of:
+                if node in seen:
+                    raise MemoryConflictError(
+                        "providers returned a supersession cycle involving "
+                        f"memory record {node}"
+                    )
+                seen.add(node)
+                node = predecessor_of[node]
         superseded_ids = set(successors)
         current_records = tuple(
             record for record in active_records if record.memory_id not in superseded_ids

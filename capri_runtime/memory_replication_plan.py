@@ -97,6 +97,23 @@ def _index(records, label: str, problems: dict[str, str]) -> dict[str, Replicati
         if len(children) > 1:
             for child in children:
                 problems[child] = f"{label}: divergent successors of {predecessor}"
+    # Supersession cycles (including self-supersession) have no head and
+    # must surface as conflicts, never be planned by timestamp.
+    predecessor_of = {
+        record.record_id: record.supersedes_id
+        for record in indexed.values()
+        if record.supersedes_id and record.status == "active"
+    }
+    for start in predecessor_of:
+        seen: set[str] = set()
+        node: str | None = start
+        while node is not None and node in predecessor_of:
+            if node in seen:
+                problems.setdefault(
+                    node, f"{label}: supersession cycle involving {node}")
+                break
+            seen.add(node)
+            node = predecessor_of[node]
     return indexed
 
 

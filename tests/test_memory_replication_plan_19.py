@@ -59,6 +59,15 @@ class MemoryReplicationPlanTests(unittest.TestCase):
         self.assertEqual(kinds["n2"], "conflict")
         self.assertFalse(plan.executable)
 
+    def test_supersession_cycle_and_self_supersession_conflict(self):
+        plan = plan_replication(
+            [rec("a", supersedes="b"), rec("b", supersedes="a")], [])
+        kinds = self.kinds(plan)
+        self.assertEqual(kinds, {"a": "conflict", "b": "conflict"})
+        self.assertFalse(plan.executable)
+        plan = plan_replication([rec("a", supersedes="a")], [])
+        self.assertEqual(self.kinds(plan), {"a": "conflict"})
+
     def test_deterministic_order_and_counts(self):
         plan = plan_replication([rec("z"), rec("a")], [rec("m")])
         self.assertEqual([a.record_id for a in plan.actions], ["a", "m", "z"])

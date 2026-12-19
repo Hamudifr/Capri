@@ -75,6 +75,44 @@ class ResearchEvidenceTests(unittest.TestCase):
         source = store.add_source(canonical_url="https://example.org", content="memory-backed")
         self.assertEqual(store.get_source(source.source_id), source)
 
+    def test_dedup_hit_rechecks_stored_digest(self):
+        # Corruption/attacker with DB write access drops the trigger and
+        # tampers content; a deduplicated re-add must not return it.
+        self.store.add_source(canonical_url="https://example.org/a", content="hello")
+        with sqlite3.connect(self.store._db) as db:
+            db.execute("DROP TRIGGER research_sources_immutable_update")
+            db.execute("UPDATE research_sources SET content='tampered'")
+        with self.assertRaises(ResearchEvidenceError):
+            self.store.add_source(canonical_url="https://example.org/a", content="hello")
+
+    def test_checkpoint_replay_rechecks_stored_digest_and_is_immutable(self):
+        self.store.save_checkpoint("run", "k", {"v": "original"})
+        with sqlite3.connect(self.store._db) as db:
+            with self.assertRaises(sqlite3.IntegrityError):
+                db.execute("UPDATE research_checkpoints SET payload_json='x'")
+            db.execute("DROP TRIGGER research_checkpoints_immutable_update")
+            db.execute(
+                "UPDATE research_checkpoints SET payload_json=?",
+                ('{"v":"tampered"}',))
+        with self.assertRaises(ResearchEvidenceError):
+            self.store.save_checkpoint("run", "k", {"v": "original"})
+
+    def test_in_memory_store_concurrent_writers(self):
+        # Shared-cache in-memory table locks bypass busy_timeout; the
+        # store must serialize instead of leaking OperationalError.
+        store = SQLiteResearchEvidenceStore()
+        def work(i):
+            for j in range(10):
+                store.add_source(
+                    canonical_url=f"https://example.org/{i}",
+                    content=f"content {i} {j}")
+                store.save_checkpoint(f"run{i}", f"k{j}", {"i": i, "j": j})
+            return store.save_checkpoint("shared", "k", {"v": 1})
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results = list(pool.map(work, range(8)))
+        self.assertTrue(all(r == results[0] for r in results))
+        self.assertEqual(len(store.list_source_revisions("https://example.org/3")), 10)
+
     def test_rejects_non_http_url_and_naive_time(self):
         with self.assertRaises(ResearchEvidenceError):
             self.store.add_source(canonical_url="file:///etc/passwd", content="x")

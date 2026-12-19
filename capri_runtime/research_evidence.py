@@ -8,6 +8,8 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+import threading
+from functools import wraps
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
@@ -17,6 +19,22 @@ from uuid import uuid4
 
 class ResearchEvidenceError(ValueError):
     """Invalid research evidence input or persistence operation."""
+
+
+def _serialized(method):
+    """Serialize store operations per instance.
+
+    Shared-cache in-memory SQLite takes table locks that bypass
+    busy_timeout (SQLITE_LOCKED), so concurrent writers on one store
+    otherwise fail with raw OperationalError. A per-store lock makes
+    the documented :memory: mode safe for threaded hosts; file-backed
+    stores keep cross-process busy_timeout behavior.
+    """
+    @wraps(method)
+    def wrapper(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+    return wrapper
 
 
 RELATIONS = frozenset({"supports", "contradicts", "qualifies"})
@@ -139,8 +157,10 @@ class SQLiteResearchEvidenceStore:
     """Append-only source/evidence archive with versioned claims and checkpoints.
 
     Source snapshots, assessments, claim events, and evidence links are immutable.
-    Claim/checkpoint reads verify their content digests. Checkpoint keys are
-    idempotent and reject a replay whose payload differs.
+    All reads, deduplicated source hits, and checkpoint replays verify
+    stored content digests before returning stored data. Checkpoint keys are
+    idempotent and reject a replay whose payload differs. Operations are
+    serialized per store instance, so shared in-memory use is thread-safe.
     """
 
     def __init__(self, path: str = ":memory:") -> None:
@@ -148,6 +168,7 @@ class SQLiteResearchEvidenceStore:
             raise ResearchEvidenceError("database path is required")
         self._uri = path == ":memory:"
         self._db = f"file:capri-research-{uuid4().hex}?mode=memory&cache=shared" if self._uri else path
+        self._lock = threading.RLock()
         self._keeper = sqlite3.connect(self._db, uri=self._uri) if self._uri else None
         with self._connect() as db:
             db.executescript("""
@@ -205,6 +226,10 @@ class SQLiteResearchEvidenceStore:
                     BEGIN SELECT RAISE(ABORT, 'evidence links are immutable'); END;
                 CREATE TRIGGER IF NOT EXISTS research_links_immutable_delete BEFORE DELETE ON research_evidence_links
                     BEGIN SELECT RAISE(ABORT, 'evidence links are immutable'); END;
+                CREATE TRIGGER IF NOT EXISTS research_checkpoints_immutable_update BEFORE UPDATE ON research_checkpoints
+                    BEGIN SELECT RAISE(ABORT, 'checkpoints are immutable'); END;
+                CREATE TRIGGER IF NOT EXISTS research_checkpoints_immutable_delete BEFORE DELETE ON research_checkpoints
+                    BEGIN SELECT RAISE(ABORT, 'checkpoints are immutable'); END;
             """)
             # Backfill revision identities for databases created before revision tracking.
             existing_sources = db.execute(
@@ -263,6 +288,7 @@ class SQLiteResearchEvidenceStore:
             record.metadata_json,
         ))
 
+    @_serialized
     def add_source(self, *, canonical_url: str, content: str, source_type: str = "other",
                    title: str = "", publisher: str = "", published_at: str | None = None,
                    retrieved_at: datetime | str | None = None,
@@ -278,6 +304,7 @@ class SQLiteResearchEvidenceStore:
             "metadata": metadata,
         },))[0]
 
+    @_serialized
     def add_sources(self, sources: tuple[dict[str, Any], ...]) -> tuple[SourceSnapshot, ...]:
         """Validate and atomically capture a bounded batch, deduplicating exact revisions."""
         if type(sources) is not tuple or not 1 <= len(sources) <= 10:
@@ -300,7 +327,10 @@ class SQLiteResearchEvidenceStore:
                     (item.canonical_url, item.content_sha256),
                 ).fetchone()
                 if existing is not None:
-                    output.append(SourceSnapshot(**dict(existing)))
+                    stored = SourceSnapshot(**dict(existing))
+                    if hashlib.sha256(stored.content.encode("utf-8")).hexdigest() != stored.content_sha256:
+                        raise ResearchEvidenceError("source snapshot digest verification failed")
+                    output.append(stored)
                     continue
                 revision = db.execute(
                     "SELECT COALESCE(MAX(revision), 0) + 1 FROM research_source_revisions WHERE canonical_url=?",
@@ -314,6 +344,7 @@ class SQLiteResearchEvidenceStore:
                 output.append(item)
         return tuple(output)
 
+    @_serialized
     def list_source_revisions(self, canonical_url: str) -> tuple[SourceRevision, ...]:
         url = _url(canonical_url)
         with self._connect() as db:
@@ -333,6 +364,7 @@ class SQLiteResearchEvidenceStore:
             output.append(SourceRevision(revision, snapshot))
         return tuple(output)
 
+    @_serialized
     def get_source(self, source_id: str) -> SourceSnapshot | None:
         with self._connect() as db:
             row = db.execute("SELECT * FROM research_sources WHERE source_id=?", (_text(source_id, "source_id", 64),)).fetchone()
@@ -343,6 +375,7 @@ class SQLiteResearchEvidenceStore:
             raise ResearchEvidenceError("source snapshot digest verification failed")
         return record
 
+    @_serialized
     def add_claim(self, wording: str, *, status: str = "open", confidence: str = "unresolved",
                   rationale: str = "", created_at: datetime | str | None = None) -> ClaimRecord:
         wording, rationale = _text(wording, "claim wording", 4096), _text(rationale, "rationale", 4096, empty=True)
@@ -354,6 +387,7 @@ class SQLiteResearchEvidenceStore:
             db.execute("INSERT INTO research_claim_events VALUES(?,?,?,?,?,?)", (uuid4().hex, claim_id, status, confidence, rationale, now))
         return ClaimRecord(claim_id, wording, status, confidence, now, now)
 
+    @_serialized
     def update_claim_assessment(self, claim_id: str, *, status: str, confidence: str,
                                 rationale: str, updated_at: datetime | str | None = None) -> ClaimRecord:
         claim_id, rationale = _text(claim_id, "claim_id", 64), _text(rationale, "rationale", 4096)
@@ -369,6 +403,7 @@ class SQLiteResearchEvidenceStore:
             db.execute("INSERT INTO research_claim_events VALUES(?,?,?,?,?,?)", (uuid4().hex, claim_id, status, confidence, rationale, now))
         return ClaimRecord(claim_id, row["wording"], status, confidence, row["created_at"], now)
 
+    @_serialized
     def assess_source(self, source_id: str, *, independence: str, proximity: str, quality: str,
                       limitations: str = "", rationale: str,
                       assessed_at: datetime | str | None = None) -> SourceAssessment:
@@ -393,6 +428,7 @@ class SQLiteResearchEvidenceStore:
                 raise ResearchEvidenceError("source does not exist") from exc
         return record
 
+    @_serialized
     def list_source_assessments(self, source_id: str) -> tuple[SourceAssessment, ...]:
         source_id = _text(source_id, "source_id", 64)
         with self._connect() as db:
@@ -406,6 +442,7 @@ class SQLiteResearchEvidenceStore:
             output.append(SourceAssessment(**item))
         return tuple(output)
 
+    @_serialized
     def link_evidence(self, claim_id: str, source_id: str, *, relation: str, excerpt: str,
                       locator: str = "", rationale: str,
                       created_at: datetime | str | None = None) -> EvidenceLink:
@@ -419,7 +456,9 @@ class SQLiteResearchEvidenceStore:
         digest = hashlib.sha256(_json(body).encode("utf-8")).hexdigest()
         record = EvidenceLink(uuid4().hex, claim_id, source_id, relation, excerpt, locator, rationale, digest, now)
         with self._connect() as db:
-            source = db.execute("SELECT content FROM research_sources WHERE source_id=?", (source_id,)).fetchone()
+            source = db.execute("SELECT content, content_sha256 FROM research_sources WHERE source_id=?", (source_id,)).fetchone()
+            if source is not None and hashlib.sha256(source["content"].encode("utf-8")).hexdigest() != source["content_sha256"]:
+                raise ResearchEvidenceError("source snapshot digest verification failed")
             if source is None or excerpt not in source["content"]:
                 raise ResearchEvidenceError("excerpt must occur exactly in the captured source snapshot")
             try:
@@ -430,6 +469,7 @@ class SQLiteResearchEvidenceStore:
                 raise ResearchEvidenceError("claim missing or duplicate evidence link") from exc
         return record
 
+    @_serialized
     def list_evidence(self, claim_id: str) -> tuple[EvidenceLink, ...]:
         claim_id = _text(claim_id, "claim_id", 64)
         with self._connect() as db:
@@ -443,6 +483,7 @@ class SQLiteResearchEvidenceStore:
             output.append(EvidenceLink(**item))
         return tuple(output)
 
+    @_serialized
     def save_checkpoint(self, run_id: str, checkpoint_key: str, payload: dict[str, Any],
                         *, updated_at: datetime | str | None = None) -> ResearchCheckpoint:
         run_id, key = _text(run_id, "run_id", 128), _text(checkpoint_key, "checkpoint_key", 128)
@@ -456,12 +497,15 @@ class SQLiteResearchEvidenceStore:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT * FROM research_checkpoints WHERE run_id=? AND checkpoint_key=?", (run_id, key)).fetchone()
             if row:
+                if hashlib.sha256(row["payload_json"].encode("utf-8")).hexdigest() != row["payload_sha256"]:
+                    raise ResearchEvidenceError("checkpoint digest verification failed")
                 if row["payload_sha256"] != digest:
                     raise ResearchEvidenceError("checkpoint key already exists with different payload")
                 return ResearchCheckpoint(run_id, key, row["payload_json"], row["payload_sha256"], row["updated_at"])
             db.execute("INSERT INTO research_checkpoints VALUES(?,?,?,?,?)", (run_id, key, encoded, digest, now))
         return ResearchCheckpoint(run_id, key, encoded, digest, now)
 
+    @_serialized
     def get_checkpoint(self, run_id: str, checkpoint_key: str) -> ResearchCheckpoint | None:
         run_id, key = _text(run_id, "run_id", 128), _text(checkpoint_key, "checkpoint_key", 128)
         with self._connect() as db:

@@ -29,7 +29,14 @@ class TaskSummaryTests(unittest.TestCase):
             record(task_id="d", task_type="research", tokens_actual=50),
         ]
         summary = summarize_tasks(rows)
-        self.assertEqual(summary["overall"]["tokens_per_successful_task"], 150.0)
+        # Failure-inclusive: (100+300+999+50) measured / 3 successes.
+        # Was 150.0 when failure cost was hidden (intentional change).
+        self.assertEqual(summary["overall"]["tokens_per_verified_success"], 1449 / 3)
+        self.assertEqual(summary["overall"]["tokens_per_successful_task"], 1449 / 3)
+        self.assertEqual(summary["overall"]["measured_failures"], 1)
+        self.assertEqual(summary["overall"]["tokens_total_measured_failures"], 999)
+        self.assertFalse(
+            summary["overall"]["tokens_per_verified_success_partial"])
         self.assertEqual(summary["by_type"]["pr"]["successes"], 2)
         self.assertEqual(summary["by_type"]["research"]["tasks"], 1)
 
@@ -43,6 +50,51 @@ class TaskSummaryTests(unittest.TestCase):
         r = record(tokens_estimated=10, tokens_actual=42)
         self.assertEqual(r.tokens_used, 42)
         self.assertEqual(r.tokens_source, "actual")
+
+    def test_unmeasured_failure_flags_partial_lower_bound(self):
+        rows = [record(task_id="a", tokens_actual=100),
+                record(task_id="b", success=False)]  # unmeasured failure
+        overall = summarize_tasks(rows)["overall"]
+        self.assertEqual(overall["tokens_per_verified_success"], 100.0)
+        self.assertTrue(overall["tokens_per_verified_success_partial"])
+        self.assertEqual(overall["unmeasured_failures"], 1)
+        self.assertIsNone(overall["tokens_total_measured_failures"])
+
+    def test_zero_successes_metric_unavailable(self):
+        rows = [record(success=False, tokens_actual=500)]
+        overall = summarize_tasks(rows)["overall"]
+        self.assertIsNone(overall["tokens_per_verified_success"])
+        self.assertIsNone(overall["tokens_per_successful_task"])
+        self.assertEqual(overall["tokens_total_measured"], 500)
+
+    def test_cache_totals_and_share(self):
+        rows = [
+            record(task_id="a", tokens_actual=200,
+                   cached_input_tokens=80, cache_write_tokens=20),
+            record(task_id="b", success=False, tokens_actual=100,
+                   cached_input_tokens=10, cache_write_tokens=0),
+            record(task_id="c", tokens_actual=50),  # cache unavailable
+        ]
+        overall = summarize_tasks(rows)["overall"]
+        self.assertEqual(overall["cached_input_tokens_total"], 90)
+        self.assertEqual(overall["cache_write_tokens_total"], 20)
+        self.assertEqual(overall["cache_reporting_attempts"], 2)
+        self.assertAlmostEqual(
+            overall["cached_share_of_measured_tokens"], 90 / 300)
+
+    def test_cache_unavailable_never_invented(self):
+        overall = summarize_tasks([record(tokens_actual=10)])["overall"]
+        self.assertIsNone(overall["cached_input_tokens_total"])
+        self.assertIsNone(overall["cache_write_tokens_total"])
+        self.assertIsNone(overall["cached_share_of_measured_tokens"])
+
+    def test_cache_validation(self):
+        with self.assertRaises(ValueError):
+            record(cached_input_tokens=-1)
+        with self.assertRaises(ValueError):
+            # cached + write cannot exceed total tokens_actual
+            record(tokens_actual=100, cached_input_tokens=80,
+                   cache_write_tokens=30)
 
     def test_validation(self):
         with self.assertRaises(ValueError):

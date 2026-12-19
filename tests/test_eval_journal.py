@@ -133,6 +133,22 @@ class EvalJournalTests(unittest.TestCase):
         self.assertIsNone(
             by_type["research"]["tokens_per_successful_task"])
 
+    def test_cache_tokens_summed_from_journal(self):
+        db = _db([_row("r1", 100, 50), _row("r2", 200, 100)])
+        conn = sqlite3.connect(db)
+        conn.execute(
+            "UPDATE provider_usage_events SET cached_input_tokens=40,"
+            " cache_write_tokens=10 WHERE response_id='r1'")
+        conn.execute(
+            "UPDATE provider_usage_events SET cached_input_tokens=999"
+            " WHERE response_id='r2'")  # exceeds input: malformed
+        conn.commit(); conn.close()
+        result = load_provider_usage_journal(
+            db, {"t1": {"success": True, "task_type": "merge"}})
+        self.assertEqual(result.malformed_reasons.get("invalid_cache_counts"), 1)
+        self.assertEqual(result.records[0].cached_input_tokens, 40)
+        self.assertEqual(result.records[0].cache_write_tokens, 10)
+
     def test_missing_db_and_table_fail_closed(self):
         with self.assertRaises(EvalJournalError):
             load_provider_usage_journal("/nonexistent/x.db", {})
