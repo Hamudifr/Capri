@@ -13,3 +13,20 @@ Fixes v1 benchmark causes: stemming+synonym richer triggers, interference only v
 
 ## v6/v7 desaturation
 HELD4 frozen: recall +.122 @600, +.067 @1000, +.045 @1500 vs old; MRR .872->.983. Flat with same relevance ties/beats quantum; interference/cap machinery unproven. Benchmark local evidence RESULTS_V7.md.
+
+## v8 abstention floor + cheap-polluter prior (2026-12-19)
+`measure(abstention_floor=True)` (default): effective relevance floor
+`max(min_relevance, 0.18, 0.40*top_relevance*scale)`,
+`scale=min(1, max_per_cluster/capacity)` relaxing only the relative part as
+budget grows; selection score shrunk by cheap prior
+`(min(1, cost/median_cost))**0.25`. Result gains
+`relevance_floor`/`top_relevance`/`abstained`. `abstention_floor=False`
+restores exact pre-v8 selection (test-asserted). Parameters chosen on
+tuning-exposed HELD4/HELD5/ALL90 only. Frozen HELD6 (30 terse
+German/fragment queries, first and only evaluation): new == flat_new
+exactly at every budget (recall .456/.589/.611 @600/1000/1500) — quantum
+machinery still unproven vs flat given equal relevance+floor. The floor
+itself is a precision/cost win vs pre-v8 on fresh data: precision
++.039/+.042/+.068, avg cost -34/-89/-173, recall tie @600 and -0.011
+@1000/@1500. HELD6 is now tuning-exposed for future changes. Next lever:
+trigger vocabulary, not selection machinery.

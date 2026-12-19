@@ -68,6 +68,24 @@ class T2(unittest.TestCase):
         old=QuantumControl(skills,desaturated_relevance=False)
         old_rel=[old._relevance("design stitch screens",s) for s in skills]
         self.assertEqual(old_rel.count(1.0),3)  # pre-v7: all tied at cap
+    def test_abstention_floor_and_cheap_prior(self):
+        # v8: a weak generic match must abstain instead of filling budget,
+        # the opt-out restores pre-v8 filler selection, and an ultra-cheap
+        # polluter with equal relevance loses to a median-cost skill.
+        skills=[Skill("capri-persona",("voice character capri persona tone style writing speaking acting roleplay identity",),"general",350),
+                Skill("capri-design",("design dashboard taste",),"design",316)]
+        q=QuantumControl(skills)
+        r=q.measure("voice",budget_tokens=1000)  # single weak token match
+        self.assertLess(r["top_relevance"],0.18); self.assertEqual(r["selected"],[]); self.assertTrue(r["abstained"])
+        old=q.measure("voice",budget_tokens=1000,abstention_floor=False)
+        self.assertEqual(old["selected"],["capri-persona"])
+        pair=[Skill("cheap",("design dashboard",),"design",120),
+              Skill("median",("design dashboard",),"general",316),
+              Skill("filler",("cooking recipes",),"general",316)]
+        r2=QuantumControl(pair).measure("design dashboard",budget_tokens=316)
+        self.assertEqual(r2["selected"],["median"])  # cheap prior, not leftover-fit
+        r3=QuantumControl(pair).measure("design dashboard",budget_tokens=316,abstention_floor=False)
+        self.assertEqual(r3["selected"],["cheap"])  # pre-v8: cost term wins
     def test_mode_validation_and_pareto(self):
         with self.assertRaises(ValueError): qc().measure("design",mode="bogus")
         r=qc().measure("design dashboard",budget_tokens=2000,mode="token"); self.assertEqual(r["mode"],"token")
