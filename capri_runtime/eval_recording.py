@@ -114,6 +114,7 @@ class EvalRecorder:
         task_type: str,
         *,
         tokens_estimated: Optional[int] = None,
+        case_id: Optional[str] = None,
     ) -> Iterator[None]:
         """Record the outcome of one unit of work when it ends.
 
@@ -124,6 +125,7 @@ class EvalRecorder:
         task_id = _safe_id(task_id, "task_id")
         task_type = _safe_id(task_type, "task_type")
         estimate = _safe_estimate(tokens_estimated)
+        case = _safe_id(case_id, "case_id") if case_id is not None else None
         if self._active.get() is not None:
             raise EvalRecordingError("nested eval tasks are not supported")
         token = self._active.set(task_id)
@@ -132,12 +134,12 @@ class EvalRecorder:
         except BaseException:
             self._active.reset(token)
             self.record_outcome(
-                task_id, task_type, success=False, tokens_estimated=estimate
+                task_id, task_type, success=False, tokens_estimated=estimate, case_id=case
             )
             raise
         self._active.reset(token)
         self.record_outcome(
-            task_id, task_type, success=True, tokens_estimated=estimate
+            task_id, task_type, success=True, tokens_estimated=estimate, case_id=case
         )
 
     def record_outcome(
@@ -147,6 +149,7 @@ class EvalRecorder:
         *,
         success: bool,
         tokens_estimated: Optional[int] = None,
+        case_id: Optional[str] = None,
     ) -> None:
         """Persist one outcome atomically; duplicates fail closed."""
         task_id = _safe_id(task_id, "task_id")
@@ -157,6 +160,8 @@ class EvalRecorder:
         outcome: dict[str, object] = {"success": success, "task_type": task_type}
         if estimate is not None:
             outcome["tokens_estimated"] = estimate
+        if case_id is not None:
+            outcome["case_id"] = _safe_id(case_id, "case_id")
         with self._lock:
             outcomes: dict[str, dict] = {}
             if self._outcomes_path.is_file():

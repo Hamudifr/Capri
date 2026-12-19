@@ -636,6 +636,18 @@
    "tokens_est": 3330
   },
   {
+   "bytes": 6373,
+   "path": "capri_runtime/config_health.py",
+   "subsystem": "runtime",
+   "tokens_est": 1594
+  },
+  {
+   "bytes": 13541,
+   "path": "capri_runtime/config_health_patterns.py",
+   "subsystem": "runtime",
+   "tokens_est": 3386
+  },
+  {
    "bytes": 8196,
    "path": "capri_runtime/content_hash_cache.py",
    "subsystem": "runtime",
@@ -707,11 +719,11 @@
    "tokens_est": 1993
   },
   {
-   "bytes": 7040,
+   "bytes": 7317,
    "gate": "unavailable actuals stay unavailable",
    "path": "capri_runtime/eval_recording.py",
    "subsystem": "eval",
-   "tokens_est": 1760
+   "tokens_est": 1830
   },
   {
    "bytes": 9211,
@@ -906,6 +918,12 @@
    "path": "capri_runtime/quantum_control.py",
    "subsystem": "runtime",
    "tokens_est": 3986
+  },
+  {
+   "bytes": 5444,
+   "path": "capri_runtime/recording_host.py",
+   "subsystem": "runtime",
+   "tokens_est": 1361
   },
   {
    "bytes": 8289,
@@ -2346,6 +2364,22 @@
    "tokens_est": 2372
   },
   {
+   "bytes": 4047,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_config_health.py",
+   "subsystem": "tests",
+   "tests_for": "config_health",
+   "tokens_est": 1012
+  },
+  {
+   "bytes": 9703,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_config_health_patterns.py",
+   "subsystem": "tests",
+   "tests_for": "config_health_patterns",
+   "tokens_est": 2426
+  },
+  {
    "bytes": 5631,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_content_hash_cache.py",
@@ -2954,6 +2988,14 @@
    "tokens_est": 471
   },
   {
+   "bytes": 3892,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_recording_host.py",
+   "subsystem": "tests",
+   "tests_for": "recording_host",
+   "tokens_est": 973
+  },
+  {
    "bytes": 5407,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_redaction.py",
@@ -3468,7 +3510,7 @@
     "budget",
     "measure"
    ],
-   "tokens_est": 14904
+   "tokens_est": 14974
   },
   "memory-notion": {
    "files": [
@@ -3600,7 +3642,7 @@
    "gates": [
     "unavailable actuals stay unavailable"
    ],
-   "tokens_est": 8681
+   "tokens_est": 8751
   },
   "host": {
    "files": 3,
@@ -3632,9 +3674,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 51,
+   "files": 54,
    "gates": [],
-   "tokens_est": 236005
+   "tokens_est": 242346
   },
   "rust": {
    "files": 4,
@@ -3670,11 +3712,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 151,
+   "files": 154,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 392604
+   "tokens_est": 397015
   },
   "token-economy": {
    "files": 3,
@@ -3695,6 +3737,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 477,
- "total_tokens_est": 1349891
+ "total_files": 483,
+ "total_tokens_est": 1360713
 }
