@@ -1150,6 +1150,13 @@
    "tokens_est": 2788
   },
   {
+   "bytes": 3217,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/MEMORY_SYNC_CONFLICT_INVENTORY.md",
+   "subsystem": "docs",
+   "tokens_est": 805
+  },
+  {
    "bytes": 32323,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/MODEL_ADAPTATION_ARCHITECTURE.md",
@@ -2472,6 +2479,14 @@
    "tokens_est": 282
   },
   {
+   "bytes": 4510,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_memory_sync_conflict_19.py",
+   "subsystem": "tests",
+   "tests_for": "memory_sync_conflict_19",
+   "tokens_est": 1128
+  },
+  {
    "bytes": 867,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_meta_invention_distill.py",
@@ -3178,11 +3193,11 @@
    "tokens_est": 83517
   },
   "docs": {
-   "files": 90,
+   "files": 91,
    "gates": [
     "subordinate to AGENTS.md + Protocol v1"
    ],
-   "tokens_est": 182396
+   "tokens_est": 183201
   },
   "eval": {
    "files": 4,
@@ -3259,11 +3274,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 128,
+   "files": 129,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 357178
+   "tokens_est": 358306
   },
   "token-economy": {
    "files": 3,
@@ -3284,6 +3299,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 423,
- "total_tokens_est": 1255499
+ "total_files": 425,
+ "total_tokens_est": 1257432
 }
