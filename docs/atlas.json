@@ -1002,6 +1002,18 @@
    "tokens_est": 2952
   },
   {
+   "bytes": 6012,
+   "path": "capri_runtime/safety_guard.py",
+   "subsystem": "runtime",
+   "tokens_est": 1503
+  },
+  {
+   "bytes": 13766,
+   "path": "capri_runtime/safety_guard_patterns.py",
+   "subsystem": "runtime",
+   "tokens_est": 3442
+  },
+  {
    "bytes": 40852,
    "path": "capri_runtime/security_store.py",
    "subsystem": "runtime",
@@ -1151,6 +1163,12 @@
    "path": "digest.py",
    "subsystem": "root",
    "tokens_est": 2514
+  },
+  {
+   "bytes": 941,
+   "path": "digest_results.jsonl",
+   "subsystem": "root",
+   "tokens_est": 236
   },
   {
    "bytes": 8528,
@@ -3190,6 +3208,22 @@
    "tokens_est": 13179
   },
   {
+   "bytes": 5542,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_safety_guard.py",
+   "subsystem": "tests",
+   "tests_for": "safety_guard",
+   "tokens_est": 1386
+  },
+  {
+   "bytes": 10941,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_safety_guard_patterns.py",
+   "subsystem": "tests",
+   "tests_for": "safety_guard_patterns",
+   "tokens_est": 2736
+  },
+  {
    "bytes": 22685,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_security_store.py",
@@ -3783,14 +3817,14 @@
    "tokens_est": 25156
   },
   "root": {
-   "files": 61,
+   "files": 62,
    "gates": [],
-   "tokens_est": 100111
+   "tokens_est": 100347
   },
   "runtime": {
-   "files": 60,
+   "files": 62,
    "gates": [],
-   "tokens_est": 255262
+   "tokens_est": 260207
   },
   "rust": {
    "files": 4,
@@ -3826,11 +3860,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 162,
+   "files": 164,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 408392
+   "tokens_est": 412514
   },
   "token-economy": {
    "files": 3,
@@ -3851,6 +3885,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 499,
- "total_tokens_est": 1387081
+ "total_files": 504,
+ "total_tokens_est": 1396384
 }
