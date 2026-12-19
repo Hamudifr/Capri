@@ -712,18 +712,18 @@
    "tokens_est": 3787
   },
   {
-   "bytes": 7970,
+   "bytes": 9493,
    "gate": "unavailable actuals stay unavailable",
    "path": "capri_runtime/eval_journal.py",
    "subsystem": "eval",
-   "tokens_est": 1993
+   "tokens_est": 2374
   },
   {
-   "bytes": 7317,
+   "bytes": 7345,
    "gate": "unavailable actuals stay unavailable",
    "path": "capri_runtime/eval_recording.py",
    "subsystem": "eval",
-   "tokens_est": 1830
+   "tokens_est": 1837
   },
   {
    "bytes": 9211,
@@ -920,10 +920,10 @@
    "tokens_est": 3986
   },
   {
-   "bytes": 5444,
+   "bytes": 5497,
    "path": "capri_runtime/recording_host.py",
    "subsystem": "runtime",
-   "tokens_est": 1361
+   "tokens_est": 1375
   },
   {
    "bytes": 6145,
@@ -2504,12 +2504,12 @@
    "tokens_est": 1291
   },
   {
-   "bytes": 6144,
+   "bytes": 7311,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_eval_journal.py",
    "subsystem": "tests",
    "tests_for": "eval_journal",
-   "tokens_est": 1536
+   "tokens_est": 1828
   },
   {
    "bytes": 4196,
@@ -3538,7 +3538,7 @@
     "budget",
     "measure"
    ],
-   "tokens_est": 14974
+   "tokens_est": 15362
   },
   "memory-notion": {
    "files": [
@@ -3670,7 +3670,7 @@
    "gates": [
     "unavailable actuals stay unavailable"
    ],
-   "tokens_est": 8751
+   "tokens_est": 9139
   },
   "host": {
    "files": 3,
@@ -3704,7 +3704,7 @@
   "runtime": {
    "files": 56,
    "gates": [],
-   "tokens_est": 247498
+   "tokens_est": 247512
   },
   "rust": {
    "files": 4,
@@ -3744,7 +3744,7 @@
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 401858
+   "tokens_est": 402150
   },
   "token-economy": {
    "files": 3,
@@ -3766,5 +3766,5 @@
   }
  },
  "total_files": 487,
- "total_tokens_est": 1370708
+ "total_tokens_est": 1371402
 }
