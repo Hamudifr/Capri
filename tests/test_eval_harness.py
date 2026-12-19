@@ -48,6 +48,15 @@ class TaskSummaryTests(unittest.TestCase):
         self.assertEqual(r.tokens_used, 42)
         self.assertEqual(r.tokens_source, "actual")
 
+    def test_estimates_do_not_masquerade_as_actual_verified_cost(self):
+        summary = summarize_tasks([
+            record(task_id="a", tokens_estimated=100),
+            record(task_id="b", success=False, tokens_estimated=200),
+        ])["overall"]
+        self.assertEqual(summary["tokens_total_measured"], 300)
+        self.assertIsNone(summary["tokens_total_actual_complete"])
+        self.assertIsNone(summary["tokens_per_verified_success"])
+
     def test_validation(self):
         with self.assertRaises(ValueError):
             record(agent_id="")
