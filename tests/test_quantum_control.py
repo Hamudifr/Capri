@@ -39,6 +39,35 @@ class T2(unittest.TestCase):
     def test_synonym_stem_relevance(self):
         q=QuantumControl([Skill("capri-gamedev",("gamedev",)),Skill("x",("cooking",))])
         self.assertEqual(q.superposition("build a game")[0].skill.name,"capri-gamedev")
+    def test_budget_aware_cap_relaxation(self):
+        # 5 same-cluster skills, median cost 300: budget 600 -> capacity 2.0
+        # (tight, old cap=2, margin floor rejects rel<0.45); budget 1500 ->
+        # capacity 5.0, cap relaxes to max_skills, interference fades to 1.
+        skills=[Skill(f"s{i}",("design dashboard taste ui",) if i<2 else ("design",),"design",300) for i in range(5)]
+        q=QuantumControl(skills)
+        tight=q.measure("design dashboard taste ui",budget_tokens=600)
+        self.assertEqual(tight["cap_relaxation"],0.0); self.assertEqual(tight["cluster_cap_effective"],2)
+        ample=q.measure("design dashboard taste ui",budget_tokens=1500)
+        self.assertEqual(ample["cap_relaxation"],1.0); self.assertEqual(ample["cluster_cap_effective"],5)
+        self.assertEqual(len(ample["selected"]),5)
+        # opt-out restores budget-blind cap even at ample budget
+        blind=q.measure("design dashboard taste ui",budget_tokens=1500,budget_aware_cap=False)
+        self.assertEqual(blind["cap_relaxation"],0.0); self.assertLess(len(blind["selected"]),5)
+    def test_relevance_desaturation(self):
+        # v7: generic cluster word repeated across triggers must not tie
+        # every sibling at rel=1.0; the distinctive token decides, order
+        # above the old ceiling survives, and the opt-out restores the tie.
+        skills=[Skill("capri-design-x",("design dashboard","design ui","design taste"),"design",300),
+                Skill("capri-stitch-design",("design stitch",),"design",300),
+                Skill("capri-design-y",("design visual","design slop","typography grids"),"design",300)]
+        q=QuantumControl(skills)
+        rel={s.name:q._relevance("design stitch screens",s) for s in skills}
+        self.assertLess(max(rel.values()),1.0)
+        self.assertEqual(max(rel,key=rel.get),"capri-stitch-design")
+        self.assertEqual(len(set(rel.values())),3)  # no saturation tie
+        old=QuantumControl(skills,desaturated_relevance=False)
+        old_rel=[old._relevance("design stitch screens",s) for s in skills]
+        self.assertEqual(old_rel.count(1.0),3)  # pre-v7: all tied at cap
     def test_mode_validation_and_pareto(self):
         with self.assertRaises(ValueError): qc().measure("design",mode="bogus")
         r=qc().measure("design dashboard",budget_tokens=2000,mode="token"); self.assertEqual(r["mode"],"token")

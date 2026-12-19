@@ -11,7 +11,7 @@ real control mechanisms:
 Goal is control/observability over many skills, not intelligence.
 """
 from __future__ import annotations
-import json, math, re
+import json, math, re, statistics
 from dataclasses import dataclass, field
 
 ALLOWED_LICENSES={"MIT","Apache-2.0","BSD-3-Clause","own","first-party"}
@@ -40,7 +40,7 @@ class Candidate:
     def probability(self): return self.amplitude**2
 
 class QuantumControl:
-    def __init__(self, skills, *, half_life_days=30.0, feedback=None):
+    def __init__(self, skills, *, half_life_days=30.0, feedback=None, desaturated_relevance=True):
         skills=tuple(skills)
         if isinstance(half_life_days,bool) or not isinstance(half_life_days,(int,float)) or not math.isfinite(half_life_days) or half_life_days<=0:
             raise ValueError("half_life_days must be a positive finite number")
@@ -56,6 +56,15 @@ class QuantumControl:
         self.feedback=self._validate_feedback(feedback)  # name->[-1,1]
         self._adapted_tasks={}  # task_id -> outcome fingerprint (idempotency)
         self.trace=[]
+        self.desaturated_relevance=desaturated_relevance
+        self._token_cache={}; self._trigger_union={}; self._name_tokens={}; df={}
+        for sk in skills:
+            union=set()
+            for t in sk.triggers: union|=self._tokens(t)
+            self._trigger_union[sk.name]=union
+            self._name_tokens[sk.name]={self._stem(x) for x in sk.name.replace("capri-","").replace("_","-").split("-")}
+            for tok in union|self._name_tokens[sk.name]: df[tok]=df.get(tok,0)+1
+        self._df=df
     def _validate_feedback(self,feedback):
         if feedback is None: return {}
         if not isinstance(feedback,dict): raise ValueError("feedback must be an object")
@@ -80,19 +89,49 @@ class QuantumControl:
             if len(w)>4 and w.endswith(suf): return w[:-len(suf)]
         return w
     def _tokens(self,text):
+        cached=self._token_cache.get(text)
+        if cached is not None: return cached
         out=set()
         for w in re.findall(r"[a-z0-9]+",text.lower()):
             out.add(self._stem(w))
             for syn in self._SYN.get(w,"").split(): out.add(self._stem(syn))
+        self._token_cache[text]=out
         return out
     def _relevance(self,task,skill):
-        words=self._tokens(task); hits=0.0; total=0
+        """Relevance in [0,1).
+
+        Pre-v7 defect (saturation): hits were counted per trigger, so a
+        generic cluster word synonym-expanded into every sibling's triggers
+        (design -> dashboard/ui/ux/taste/slop/visual) was counted again and
+        again, every name token earned the same flat bonus, and min(1.0, raw)
+        then erased the ordering raw still carried (1.91 vs 1.42 vs 1.19 all
+        became 1.0; 7 design skills tied, cheap polluters won on cost).
+        v7, one mechanism: count each distinct trigger token once (union),
+        weight tokens by rarity 1/sqrt(df) over the expanded registry
+        vocabulary (name bonus scaled so a df=3 token counts as one hit),
+        and squash with 1-exp(-raw) instead of the hard cap so order above
+        the old ceiling survives. desaturated_relevance=False = pre-v7."""
+        words=self._tokens(task)
+        if not self.desaturated_relevance:
+            hits=0.0; total=0
+            for t in skill.triggers:
+                tw=self._tokens(t); total+=max(1,len(tw)); hits+=len(words&tw)
+                if t.lower() in task.lower(): hits+=1.0  # exact phrase bonus
+            name_hits=len(words & self._name_tokens[skill.name])
+            if not skill.triggers and not name_hits: return 0.0
+            return min(1.0,(hits/max(1,total))*1.4 + name_hits*0.22)
+        def weight(tok): return 1.0/math.sqrt(self._df.get(tok,1))
+        union=self._trigger_union[skill.name]
+        hits=sum(weight(tok) for tok in words&union)
+        total=sum(weight(tok) for tok in union)
         for t in skill.triggers:
-            tw=self._tokens(t); total+=max(1,len(tw)); hits+=len(words&tw)
-            if t.lower() in task.lower(): hits+=1.0  # exact phrase bonus
-        name_hits=len(words & {self._stem(x) for x in skill.name.replace("capri-","").replace("_","-").split("-")})
-        if not skill.triggers and not name_hits: return 0.0
-        return min(1.0,(hits/max(1,total))*1.4 + name_hits*0.22)
+            if t.lower() in task.lower():  # exact phrase bonus, rarity-weighted
+                hits+=weight(self._stem(t.split()[0])) if t.split() else 1.0
+        name_toks=words & self._name_tokens[skill.name]
+        if not skill.triggers and not name_toks: return 0.0
+        name_hits=sum(weight(tok) for tok in name_toks)/(1.0/math.sqrt(3))
+        raw=(hits/max(1e-9,total))*1.4 + name_hits*0.22
+        return 1.0-math.exp(-raw)
     def superposition(self,task):
         # v2: NO global interference here (v1 demoted correct skills before
         # selection). Interference is applied in measure() only vs selected.
@@ -107,12 +146,17 @@ class QuantumControl:
         norm=math.sqrt(sum(c.probability for c in cands)) or 1.0
         for c in cands: c.amplitude/=norm
         return sorted(cands,key=lambda c:-c.probability)
-    def measure(self,task,*,budget_tokens=4000,granted_permissions=(),max_skills=5,max_per_cluster=2,mode="balanced",min_relevance=0.05):
+    def measure(self,task,*,budget_tokens=4000,granted_permissions=(),max_skills=5,max_per_cluster=2,mode="balanced",min_relevance=0.05,budget_aware_cap=True):
         """mode: quality|balanced|token — token/quality Pareto knob.
         Interference only vs already-selected; cluster cap by relevance
         margin (strong same-cluster skills are not dropped by a hard cap)."""
         lam={"quality":0.0,"balanced":0.15,"token":0.45}.get(mode)
         if lam is None: raise ValueError(f"unknown mode {mode}")
+        median_cost=statistics.median(x.cost_tokens for x in self.skills.values())
+        capacity=budget_tokens/median_cost if median_cost else 0.0
+        relax=max(0.0,min(1.0,capacity-max_per_cluster)) if budget_aware_cap else 0.0
+        cap_effective=max_per_cluster+round(relax*max(0,max_skills-max_per_cluster))
+        interference=0.88**(1.0-relax)
         granted=set(granted_permissions); selected=[]; spent=0; rejected=[]
         pool=[c for c in self.superposition(task) if c.probability>0 and c.relevance>=min_relevance]
         while pool and len(selected)<max_skills:
@@ -120,11 +164,11 @@ class QuantumControl:
                 s=c.skill; f=1.0
                 for x in selected:
                     if x.skill.name in s.depends_on or s.name in x.skill.depends_on: f*=1.20
-                    elif x.skill.cluster==s.cluster and s.cluster!="general": f*=0.88
+                    elif x.skill.cluster==s.cluster and s.cluster!="general": f*=interference
                 return c.probability*f/(1.0+lam*s.cost_tokens/400.0)
             pool.sort(key=lambda c:-score(c)); c=pool.pop(0); s=c.skill
             same=[x for x in selected if x.skill.cluster==s.cluster]
-            if len(same)>=max_per_cluster:
+            if len(same)>=cap_effective:
                 best=max(x.relevance for x in same)
                 if not (len(same)<4 and c.relevance>=max(0.45,0.75*best)):
                     rejected.append((s.name,"cluster-cap")); continue
@@ -140,7 +184,7 @@ class QuantumControl:
             for d in deps: selected.append(Candidate(d,0,0,reasons=[f"entangled-by:{s.name}"])); spent+=d.cost_tokens
             c.reasons.append(f"mode={mode}"); selected.append(c); spent+=s.cost_tokens
         result={"task":task,"selected":[c.skill.name for c in selected],"spent_tokens":spent,
-                "budget_tokens":budget_tokens,"mode":mode,"rejected":rejected,
+                "budget_tokens":budget_tokens,"mode":mode,"rejected":rejected,"cluster_cap_effective":cap_effective,"cap_relaxation":round(relax,3),"budget_capacity":round(capacity,3),
                 "trace":[{"skill":c.skill.name,"p":round(c.probability,4),"reasons":c.reasons} for c in selected]}
         self.trace.append(result); return result
     def adapt(self,outcomes,*,task_id=None):
