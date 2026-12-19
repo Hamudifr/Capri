@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "packages": [
+    "block-bypass-methodology",
     "capri-audit",
     "capri-bughunt",
     "capri-converge",

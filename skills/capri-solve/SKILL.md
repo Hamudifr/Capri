@@ -1,6 +1,7 @@
 ---
 name: capri-solve
 description: Run the Capri swarm's real problem solvers across the six classes (clique, coloring, sat, tsp, setcover, knapsack) with real routing, verification and invention. Use when a goal needs an exact solve, a class needs to be solved, or the swarm should route and solve a problem.
+license: MIT
 ---
 
 # Capri Solve

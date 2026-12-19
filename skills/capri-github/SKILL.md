@@ -1,6 +1,7 @@
 ---
 name: capri-github
 description: Use when Capri inspects, changes, tests, documents, reviews, or releases software in a connected GitHub repository.
+license: MIT
 ---
 
 # Capri GitHub Repository Operations

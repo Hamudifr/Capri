@@ -1,6 +1,7 @@
 ---
 name: capri-notion
 description: Use when Capri retrieves, creates, updates, organizes, or validates Notion knowledge, memory, project records, and reusable skills.
+license: MIT
 ---
 
 # Capri Notion Knowledge & Skill Stewardship
