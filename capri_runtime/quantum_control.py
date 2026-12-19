@@ -12,7 +12,7 @@ Goal is control/observability over many skills, not intelligence.
 """
 from __future__ import annotations
 import json, math, re
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field
 
 ALLOWED_LICENSES={"MIT","Apache-2.0","BSD-3-Clause","own","first-party"}
 @dataclass(frozen=True)
