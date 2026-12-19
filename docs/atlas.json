@@ -1166,6 +1166,18 @@
    "tokens_est": 457
   },
   {
+   "bytes": 7069,
+   "path": "capri_runtime/workspace_surface_audit.py",
+   "subsystem": "runtime",
+   "tokens_est": 1768
+  },
+  {
+   "bytes": 14443,
+   "path": "capri_runtime/workspace_surface_audit_patterns.py",
+   "subsystem": "runtime",
+   "tokens_est": 3611
+  },
+  {
    "bytes": 13850,
    "path": "convergence.py",
    "subsystem": "root",
@@ -2951,12 +2963,12 @@
    "tokens_est": 277
   },
   {
-   "bytes": 3260,
+   "bytes": 3255,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_memory_replication_simulate_19.py",
    "subsystem": "tests",
    "tests_for": "memory_replication_simulate_19",
-   "tokens_est": 815
+   "tokens_est": 814
   },
   {
    "bytes": 1440,
@@ -3591,6 +3603,22 @@
    "tokens_est": 1374
   },
   {
+   "bytes": 6234,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_workspace_surface_audit.py",
+   "subsystem": "tests",
+   "tests_for": "workspace_surface_audit",
+   "tokens_est": 1559
+  },
+  {
+   "bytes": 11817,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_workspace_surface_audit_patterns.py",
+   "subsystem": "tests",
+   "tests_for": "workspace_surface_audit_patterns",
+   "tokens_est": 2955
+  },
+  {
    "bytes": 11372,
    "path": "tools/inspect_human_base_meshes.py",
    "subsystem": "root",
@@ -3877,9 +3905,9 @@
    "tokens_est": 100582
   },
   "runtime": {
-   "files": 63,
+   "files": 65,
    "gates": [],
-   "tokens_est": 261414
+   "tokens_est": 266793
   },
   "rust": {
    "files": 4,
@@ -3915,11 +3943,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 167,
+   "files": 169,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 417058
+   "tokens_est": 421571
   },
   "token-economy": {
    "files": 3,
@@ -3940,6 +3968,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 512,
- "total_tokens_est": 1413099
+ "total_files": 516,
+ "total_tokens_est": 1422991
 }
