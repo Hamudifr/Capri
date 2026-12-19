@@ -47,11 +47,22 @@ class TaskRecord:
     tokens_actual: Optional[int] = None  # None = unavailable, never guessed
     evidence: tuple[str, ...] = ()
     case_id: Optional[str] = None  # repeated-trial grouping for pass^k
+    input_tokens_actual: Optional[int] = None
+    output_tokens_actual: Optional[int] = None
+    cache_read_tokens_actual: Optional[int] = None
+    cache_write_tokens_actual: Optional[int] = None
+    reasoning_tokens_actual: Optional[int] = None
+    uncached_input_tokens_actual: Optional[int] = None
 
     def __post_init__(self) -> None:
         if not self.agent_id or not self.task_id or not self.task_type:
             raise ValueError("agent_id, task_id and task_type are required")
-        for name in ("tokens_estimated", "tokens_actual"):
+        for name in (
+            "tokens_estimated", "tokens_actual", "input_tokens_actual",
+            "output_tokens_actual", "cache_read_tokens_actual",
+            "cache_write_tokens_actual", "reasoning_tokens_actual",
+            "uncached_input_tokens_actual",
+        ):
             value = getattr(self, name)
             if value is not None and value < 0:
                 raise ValueError(f"{name} must be >= 0 or None")
@@ -86,19 +97,46 @@ def summarize_tasks(records: Iterable[TaskRecord]) -> dict[str, Any]:
 
 def _summarize_group(rows: list[TaskRecord]) -> dict[str, Any]:
     successes = [r for r in rows if r.success]
-    measured = [r for r in successes if r.tokens_used is not None]
+    measured = [r for r in rows if r.tokens_used is not None]
     total_tokens = sum(r.tokens_used or 0 for r in measured)
+    all_attempts_measured = len(measured) == len(rows)
+    component_fields = (
+        "input_tokens_actual", "output_tokens_actual",
+        "cache_read_tokens_actual", "cache_write_tokens_actual",
+        "reasoning_tokens_actual", "uncached_input_tokens_actual",
+    )
+    components = {}
+    for name in component_fields:
+        values = [getattr(r, name) for r in rows]
+        components[name.removesuffix("_actual")] = (
+            sum(values) if rows and all(v is not None for v in values) else None
+        )
     return {
         "tasks": len(rows),
+        "attempts": len(rows),
         "successes": len(successes),
+        "verified_successes": len(successes),
         "failures": len(rows) - len(successes),
         "success_rate": (len(successes) / len(rows)) if rows else None,
-        "measured_successes": len(measured),
-        "unmeasured_successes": len(successes) - len(measured),
+        "measured_attempts": len(measured),
+        "unmeasured_attempts": len(rows) - len(measured),
+        "measured_successes": sum(1 for r in successes if r.tokens_used is not None),
+        "unmeasured_successes": sum(1 for r in successes if r.tokens_used is None),
         "tokens_total_measured": total_tokens if measured else None,
-        "tokens_per_successful_task": (
-            total_tokens / len(measured) if measured else None
+        "tokens_total_complete": total_tokens if all_attempts_measured else None,
+        "tokens_per_verified_success": (
+            total_tokens / len(successes)
+            if all_attempts_measured and successes else None
         ),
+        "tokens_per_successful_task": (
+            total_tokens / len(successes)
+            if all_attempts_measured and successes else None
+        ),
+        "usage_components_complete": bool(rows) and all(
+            all(getattr(r, name) is not None for name in component_fields)
+            for r in rows
+        ),
+        "usage_components": components,
         "tokens_sources": {
             source: sum(1 for r in rows if r.tokens_source == source)
             for source in ("actual", "estimated", "unavailable")
@@ -309,8 +347,8 @@ class EvalReport:
             "",
             f"- Tasks: {overall['tasks']} "
             f"(success {overall['successes']}, failure {overall['failures']})",
-            "- Tokens per successful task: "
-            + _fmt(overall["tokens_per_successful_task"])
+            "- Tokens per verified success (all attempts charged): "
+            + _fmt(overall["tokens_per_verified_success"])
             + f" (measured {overall['measured_successes']}, "
             f"unmeasured {overall['unmeasured_successes']})",
             f"- Retrieval mean precision@{self.retrieval['k']}: "
