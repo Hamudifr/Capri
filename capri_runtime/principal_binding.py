@@ -102,11 +102,15 @@ class PendingOperationBindings:
         self._ttl = ttl_seconds
         self._lock = threading.Lock()
         self._pending: dict = {}
+        self._consumed: dict = {}  # op_id -> expiry; replay tombstones
 
     def _purge(self, now):
         expired = [k for k, (_, exp) in self._pending.items() if now >= exp]
         for k in expired:
             del self._pending[k]
+        expired = [k for k, exp in self._consumed.items() if now >= exp]
+        for k in expired:
+            del self._consumed[k]
 
     def reserve(self, operation_id, agent_id, *, now=None):
         if not operation_id or not agent_id:
@@ -116,7 +120,9 @@ class PendingOperationBindings:
             self._purge(now)
             if operation_id in self._pending:
                 raise BindingError("operation_id already pending")
-            if len(self._pending) >= self._max:
+            if operation_id in self._consumed:
+                raise BindingError("operation_id already consumed")
+            if len(self._pending) + len(self._consumed) >= self._max:
                 raise BindingError("pending binding capacity reached")
             self._pending[operation_id] = (agent_id, now + self._ttl)
 
@@ -124,11 +130,15 @@ class PendingOperationBindings:
         now = time.time() if now is None else now
         with self._lock:
             self._purge(now)
-            entry = self._pending.pop(operation_id, None)
-        if entry is None:
-            raise BindingError("no pending binding for operation")
-        if entry[0] != agent_id:
-            raise BindingError("operation bound to a different agent")
+            entry = self._pending.get(operation_id)
+            if entry is None:
+                raise BindingError("no pending binding for operation")
+            if entry[0] != agent_id:
+                # Do not pop: a forged/mismatched attempt must not burn
+                # the legitimate owner's pending operation.
+                raise BindingError("operation bound to a different agent")
+            del self._pending[operation_id]
+            self._consumed[operation_id] = now + self._ttl
 
     def __len__(self):
         with self._lock:
@@ -143,10 +153,10 @@ class InvocationAuthorizer:
     pending: PendingOperationBindings = field(
         default_factory=PendingOperationBindings)
 
-    def authorize(self, *, principal_id, agent_id, operation,
-                  operation_id=None, now=None):
-        now = time.time() if now is None else now
-        if operation in HOST_ONLY_OPERATIONS:
+    def _validate(self, *, principal_id, agent_id, operation, now):
+        canonical = operation.strip().lower() \
+            if isinstance(operation, str) else ""
+        if canonical in HOST_ONLY_OPERATIONS:
             raise BindingError("host-only operation is not model-invocable")
         binding = self.registry.get(agent_id)
         if binding is None or not binding.active(now):
@@ -155,6 +165,34 @@ class InvocationAuthorizer:
             raise BindingError("principal does not match binding")
         if operation not in binding.scopes:
             raise BindingError("operation outside binding scope")
+        return binding
+
+    def authorize(self, *, principal_id, agent_id, operation,
+                  operation_id=None, now=None):
+        now = time.time() if now is None else now
+        binding = self._validate(principal_id=principal_id,
+                                 agent_id=agent_id, operation=operation,
+                                 now=now)
+        if operation_id is not None:
+            self.pending.consume(operation_id, agent_id, now=now)
+        return binding
+
+    def authorize_batch(self, *, principal_id, agent_id, operations,
+                        operation_id=None, now=None):
+        """Validate every operation before consuming the one-shot op.
+
+        A poisoned batch (one valid + one host-only/out-of-scope call)
+        executes nothing and does not burn the legitimate pending op.
+        """
+        now = time.time() if now is None else now
+        operations = tuple(operations)
+        if not operations:
+            raise BindingError("no operations to authorize")
+        binding = None
+        for operation in operations:
+            binding = self._validate(principal_id=principal_id,
+                                     agent_id=agent_id,
+                                     operation=operation, now=now)
         if operation_id is not None:
             self.pending.consume(operation_id, agent_id, now=now)
         return binding
@@ -162,7 +200,8 @@ class InvocationAuthorizer:
 
 def assert_model_allowlist(operations) -> None:
     """Fail if a model-facing allowlist contains any host-only operation."""
-    leaked = HOST_ONLY_OPERATIONS.intersection(operations)
+    leaked = HOST_ONLY_OPERATIONS.intersection(
+        op.strip().lower() for op in operations if isinstance(op, str))
     if leaked:
         raise BindingError(
             "host-only operations in model allowlist: " + ",".join(sorted(leaked)))
