@@ -1,0 +1,3134 @@
+{
+ "entry_points": [
+  "capri = capri_core.__main__:main",
+  "AGENTS.md (60-second AI start)",
+  "docs/AI_ATLAS.md",
+  "python -m capri_runtime.repo_atlas packet '<task>'"
+ ],
+ "files": [
+  {
+   "bytes": 252,
+   "path": ".editorconfig",
+   "subsystem": "root",
+   "tokens_est": 63
+  },
+  {
+   "bytes": 1469,
+   "gate": "workflows permission: App cannot edit; record fix, never weaken CI",
+   "path": ".github/dependabot.yml",
+   "subsystem": "ci",
+   "tokens_est": 368
+  },
+  {
+   "bytes": 1160,
+   "gate": "workflows permission: App cannot edit; record fix, never weaken CI",
+   "path": ".github/pull_request_template.md",
+   "subsystem": "ci",
+   "tokens_est": 290
+  },
+  {
+   "bytes": 1279,
+   "gate": "workflows permission: App cannot edit; record fix, never weaken CI",
+   "path": ".github/workflows/c-migration.yml",
+   "subsystem": "ci",
+   "tokens_est": 320
+  },
+  {
+   "bytes": 2095,
+   "gate": "workflows permission: App cannot edit; record fix, never weaken CI",
+   "path": ".github/workflows/codeql.yml",
+   "subsystem": "ci",
+   "tokens_est": 524
+  },
+  {
+   "bytes": 1664,
+   "gate": "workflows permission: App cannot edit; record fix, never weaken CI",
+   "path": ".github/workflows/discord-relay.yml",
+   "subsystem": "ci",
+   "tokens_est": 416
+  },
+  {
+   "bytes": 1222,
+   "gate": "workflows permission: App cannot edit; record fix, never weaken CI",
+   "path": ".github/workflows/four-language-benchmark.yml",
+   "subsystem": "ci",
+   "tokens_est": 306
+  },
+  {
+   "bytes": 5103,
+   "gate": "workflows permission: App cannot edit; record fix, never weaken CI",
+   "path": ".github/workflows/keep-alive.yml",
+   "subsystem": "ci",
+   "tokens_est": 1276
+  },
+  {
+   "bytes": 2795,
+   "gate": "workflows permission: App cannot edit; record fix, never weaken CI",
+   "path": ".github/workflows/quality.yml",
+   "subsystem": "ci",
+   "tokens_est": 699
+  },
+  {
+   "bytes": 3552,
+   "gate": "workflows permission: App cannot edit; record fix, never weaken CI",
+   "path": ".github/workflows/runtime-benchmark.yml",
+   "subsystem": "ci",
+   "tokens_est": 888
+  },
+  {
+   "bytes": 2124,
+   "gate": "workflows permission: App cannot edit; record fix, never weaken CI",
+   "path": ".github/workflows/rust.yml",
+   "subsystem": "ci",
+   "tokens_est": 531
+  },
+  {
+   "bytes": 6465,
+   "gate": "workflows permission: App cannot edit; record fix, never weaken CI",
+   "path": ".github/workflows/sqlite-persistence-comparison.yml",
+   "subsystem": "ci",
+   "tokens_est": 1616
+  },
+  {
+   "bytes": 6700,
+   "gate": "workflows permission: App cannot edit; record fix, never weaken CI",
+   "path": ".github/workflows/visual-production-runtime-smoke.yml",
+   "subsystem": "ci",
+   "tokens_est": 1675
+  },
+  {
+   "bytes": 1681,
+   "gate": "workflows permission: App cannot edit; record fix, never weaken CI",
+   "path": ".github/workflows/workflow-lint.yml",
+   "subsystem": "ci",
+   "tokens_est": 421
+  },
+  {
+   "bytes": 404,
+   "path": ".gitignore",
+   "subsystem": "root",
+   "tokens_est": 101
+  },
+  {
+   "bytes": 21678,
+   "path": "AGENTS.md",
+   "subsystem": "root",
+   "tokens_est": 5408
+  },
+  {
+   "bytes": 4036,
+   "path": "CONTRIBUTING.md",
+   "subsystem": "root",
+   "tokens_est": 1009
+  },
+  {
+   "bytes": 1550,
+   "path": "Makefile",
+   "subsystem": "root",
+   "tokens_est": 388
+  },
+  {
+   "bytes": 20468,
+   "path": "README.md",
+   "subsystem": "root",
+   "tokens_est": 5074
+  },
+  {
+   "bytes": 1571,
+   "path": "SECURITY.md",
+   "subsystem": "root",
+   "tokens_est": 393
+  },
+  {
+   "bytes": 6590,
+   "path": "app.py",
+   "subsystem": "root",
+   "tokens_est": 1648
+  },
+  {
+   "bytes": 14278,
+   "path": "audit.py",
+   "subsystem": "root",
+   "tokens_est": 3560
+  },
+  {
+   "bytes": 41,
+   "path": "benchmarks/__init__.py",
+   "subsystem": "root",
+   "tokens_est": 11
+  },
+  {
+   "bytes": 5484,
+   "path": "benchmarks/ccel-transfer/README.md",
+   "subsystem": "root",
+   "tokens_est": 1371
+  },
+  {
+   "bytes": 2064,
+   "path": "benchmarks/ccel_python.py",
+   "subsystem": "root",
+   "tokens_est": 516
+  },
+  {
+   "bytes": 2502,
+   "path": "benchmarks/four-language/README.md",
+   "subsystem": "root",
+   "tokens_est": 626
+  },
+  {
+   "bytes": 3359,
+   "path": "benchmarks/four-language/RESULTS-2026-11-24.md",
+   "subsystem": "root",
+   "tokens_est": 839
+  },
+  {
+   "bytes": 1761,
+   "path": "benchmarks/four-language/life_c.c",
+   "subsystem": "root",
+   "tokens_est": 441
+  },
+  {
+   "bytes": 1346,
+   "path": "benchmarks/four-language/life_cpp.cpp",
+   "subsystem": "root",
+   "tokens_est": 337
+  },
+  {
+   "bytes": 1387,
+   "path": "benchmarks/four-language/life_rust.rs",
+   "subsystem": "root",
+   "tokens_est": 347
+  },
+  {
+   "bytes": 3929,
+   "path": "benchmarks/four-language/run.py",
+   "subsystem": "root",
+   "tokens_est": 983
+  },
+  {
+   "bytes": 3441,
+   "path": "benchmarks/knowledge_graph/README.md",
+   "subsystem": "root",
+   "tokens_est": 861
+  },
+  {
+   "bytes": 61,
+   "path": "benchmarks/knowledge_graph/__init__.py",
+   "subsystem": "root",
+   "tokens_est": 16
+  },
+  {
+   "bytes": 12745,
+   "path": "benchmarks/knowledge_graph/dataset.json",
+   "subsystem": "root",
+   "tokens_est": 3187
+  },
+  {
+   "bytes": 8008,
+   "path": "benchmarks/knowledge_graph/run.py",
+   "subsystem": "root",
+   "tokens_est": 2002
+  },
+  {
+   "bytes": 52,
+   "path": "benchmarks/memory_retrieval/__init__.py",
+   "subsystem": "root",
+   "tokens_est": 13
+  },
+  {
+   "bytes": 23464,
+   "path": "benchmarks/memory_retrieval/dataset.json",
+   "subsystem": "root",
+   "tokens_est": 5866
+  },
+  {
+   "bytes": 7054,
+   "path": "benchmarks/memory_retrieval/run.py",
+   "subsystem": "root",
+   "tokens_est": 1764
+  },
+  {
+   "bytes": 6854,
+   "path": "benchmarks/persistence/compare.py",
+   "subsystem": "root",
+   "tokens_est": 1714
+  },
+  {
+   "bytes": 14539,
+   "path": "benchmarks/persistence/run.py",
+   "subsystem": "root",
+   "tokens_est": 3635
+  },
+  {
+   "bytes": 37,
+   "path": "benchmarks/runtime/__init__.py",
+   "subsystem": "root",
+   "tokens_est": 10
+  },
+  {
+   "bytes": 11308,
+   "path": "benchmarks/runtime/run.py",
+   "subsystem": "root",
+   "tokens_est": 2827
+  },
+  {
+   "bytes": 15268,
+   "path": "bughunt.py",
+   "subsystem": "root",
+   "tokens_est": 3814
+  },
+  {
+   "bytes": 1871,
+   "path": "c/Makefile",
+   "subsystem": "c-bot",
+   "tokens_est": 468
+  },
+  {
+   "bytes": 7768,
+   "path": "c/README.md",
+   "subsystem": "c-bot",
+   "tokens_est": 1942
+  },
+  {
+   "bytes": 1797,
+   "path": "c/include/capri_core.h",
+   "subsystem": "c-bot",
+   "tokens_est": 450
+  },
+  {
+   "bytes": 3904,
+   "path": "c/include/capri_session_host.h",
+   "subsystem": "c-bot",
+   "tokens_est": 976
+  },
+  {
+   "bytes": 5182,
+   "path": "c/include/capri_session_store.h",
+   "subsystem": "c-bot",
+   "tokens_est": 1296
+  },
+  {
+   "bytes": 3664,
+   "path": "c/include/ccel.h",
+   "subsystem": "c-bot",
+   "tokens_est": 916
+  },
+  {
+   "bytes": 6956,
+   "path": "c/src/capri_core.c",
+   "subsystem": "c-bot",
+   "tokens_est": 1739
+  },
+  {
+   "bytes": 13167,
+   "path": "c/src/capri_session_host.c",
+   "subsystem": "c-bot",
+   "tokens_est": 3292
+  },
+  {
+   "bytes": 79149,
+   "path": "c/src/capri_session_store.c",
+   "subsystem": "c-bot",
+   "tokens_est": 19788
+  },
+  {
+   "bytes": 11931,
+   "path": "c/src/ccel.c",
+   "subsystem": "c-bot",
+   "tokens_est": 2983
+  },
+  {
+   "bytes": 3853,
+   "path": "c/tests/session_store_parity.c",
+   "subsystem": "c-bot",
+   "tokens_est": 964
+  },
+  {
+   "bytes": 4599,
+   "path": "c/tests/test_ccel.c",
+   "subsystem": "c-bot",
+   "tokens_est": 1150
+  },
+  {
+   "bytes": 2215,
+   "path": "c/tests/test_core.c",
+   "subsystem": "c-bot",
+   "tokens_est": 554
+  },
+  {
+   "bytes": 18383,
+   "path": "c/tests/test_session_host.c",
+   "subsystem": "c-bot",
+   "tokens_est": 4596
+  },
+  {
+   "bytes": 46277,
+   "path": "c/tests/test_session_store.c",
+   "subsystem": "c-bot",
+   "tokens_est": 11570
+  },
+  {
+   "bytes": 24708,
+   "path": "c-bot-concord-msglimit-fix/0001-msglimit-judge-each-message-once.patch",
+   "subsystem": "root",
+   "tokens_est": 6177
+  },
+  {
+   "bytes": 1045,
+   "path": "c-bot-concord-msglimit-fix/README.md",
+   "subsystem": "root",
+   "tokens_est": 262
+  },
+  {
+   "bytes": 13171,
+   "path": "c-bot-concord-msglimit-fix/test_msglimit.c",
+   "subsystem": "root",
+   "tokens_est": 3293
+  },
+  {
+   "bytes": 2474,
+   "gate": "entry: capri = capri_core.__main__:main",
+   "path": "capri_core/__init__.py",
+   "subsystem": "core-cli",
+   "tokens_est": 619
+  },
+  {
+   "bytes": 15793,
+   "gate": "entry: capri = capri_core.__main__:main",
+   "path": "capri_core/__main__.py",
+   "subsystem": "core-cli",
+   "tokens_est": 3949
+  },
+  {
+   "bytes": 30082,
+   "gate": "entry: capri = capri_core.__main__:main",
+   "path": "capri_core/action_capsule.py",
+   "subsystem": "core-cli",
+   "tokens_est": 7520
+  },
+  {
+   "bytes": 14115,
+   "gate": "entry: capri = capri_core.__main__:main",
+   "path": "capri_core/adaptation.py",
+   "subsystem": "core-cli",
+   "tokens_est": 3529
+  },
+  {
+   "bytes": 1762,
+   "gate": "entry: capri = capri_core.__main__:main",
+   "path": "capri_core/capability.py",
+   "subsystem": "core-cli",
+   "tokens_est": 441
+  },
+  {
+   "bytes": 5197,
+   "gate": "entry: capri = capri_core.__main__:main",
+   "path": "capri_core/health.py",
+   "subsystem": "core-cli",
+   "tokens_est": 1300
+  },
+  {
+   "bytes": 91973,
+   "gate": "entry: capri = capri_core.__main__:main",
+   "path": "capri_core/learning.py",
+   "subsystem": "core-cli",
+   "tokens_est": 22994
+  },
+  {
+   "bytes": 10030,
+   "gate": "entry: capri = capri_core.__main__:main",
+   "path": "capri_core/learning_review.py",
+   "subsystem": "core-cli",
+   "tokens_est": 2508
+  },
+  {
+   "bytes": 23856,
+   "gate": "entry: capri = capri_core.__main__:main",
+   "path": "capri_core/ledger.py",
+   "subsystem": "core-cli",
+   "tokens_est": 5964
+  },
+  {
+   "bytes": 17613,
+   "gate": "entry: capri = capri_core.__main__:main",
+   "path": "capri_core/lora_training.py",
+   "subsystem": "core-cli",
+   "tokens_est": 4404
+  },
+  {
+   "bytes": 1438,
+   "gate": "entry: capri = capri_core.__main__:main",
+   "path": "capri_core/models.py",
+   "subsystem": "core-cli",
+   "tokens_est": 360
+  },
+  {
+   "bytes": 34332,
+   "gate": "entry: capri = capri_core.__main__:main",
+   "path": "capri_core/promptspec.py",
+   "subsystem": "core-cli",
+   "tokens_est": 8583
+  },
+  {
+   "bytes": 21810,
+   "gate": "entry: capri = capri_core.__main__:main",
+   "path": "capri_core/repository_corpus.py",
+   "subsystem": "core-cli",
+   "tokens_est": 5453
+  },
+  {
+   "bytes": 12452,
+   "gate": "entry: capri = capri_core.__main__:main",
+   "path": "capri_core/repository_corpus_adaptation.py",
+   "subsystem": "core-cli",
+   "tokens_est": 3113
+  },
+  {
+   "bytes": 14552,
+   "gate": "entry: capri = capri_core.__main__:main",
+   "path": "capri_core/skill_validation.py",
+   "subsystem": "core-cli",
+   "tokens_est": 3638
+  },
+  {
+   "bytes": 12801,
+   "gate": "entry: capri = capri_core.__main__:main",
+   "path": "capri_core/strategy.py",
+   "subsystem": "core-cli",
+   "tokens_est": 3201
+  },
+  {
+   "bytes": 13874,
+   "gate": "entry: capri = capri_core.__main__:main",
+   "path": "capri_core/strategy_promotion.py",
+   "subsystem": "core-cli",
+   "tokens_est": 3467
+  },
+  {
+   "bytes": 4570,
+   "gate": "entry: capri = capri_core.__main__:main",
+   "path": "capri_core/validation.py",
+   "subsystem": "core-cli",
+   "tokens_est": 1143
+  },
+  {
+   "bytes": 11409,
+   "path": "capri_runtime/__init__.py",
+   "subsystem": "runtime",
+   "tokens_est": 2853
+  },
+  {
+   "bytes": 44603,
+   "gate": "claims coordinate, never authorize",
+   "path": "capri_runtime/agent_forum.py",
+   "subsystem": "coordination",
+   "tokens_est": 11151
+  },
+  {
+   "bytes": 13224,
+   "gate": "claims coordinate, never authorize",
+   "path": "capri_runtime/agent_forum_host.py",
+   "subsystem": "coordination",
+   "tokens_est": 3306
+  },
+  {
+   "bytes": 2464,
+   "path": "capri_runtime/atomic_publish.py",
+   "subsystem": "runtime",
+   "tokens_est": 616
+  },
+  {
+   "bytes": 29094,
+   "path": "capri_runtime/audit_checkpoints.py",
+   "subsystem": "runtime",
+   "tokens_est": 7273
+  },
+  {
+   "bytes": 24334,
+   "gate": "fail-closed when set",
+   "path": "capri_runtime/budgets.py",
+   "subsystem": "token-economy",
+   "tokens_est": 6084
+  },
+  {
+   "bytes": 8613,
+   "path": "capri_runtime/cryptanalysis.py",
+   "subsystem": "runtime",
+   "tokens_est": 2152
+  },
+  {
+   "bytes": 6388,
+   "path": "capri_runtime/discord_relay.py",
+   "subsystem": "runtime",
+   "tokens_est": 1597
+  },
+  {
+   "bytes": 9638,
+   "gate": "bounded orchestration",
+   "path": "capri_runtime/dispatch.py",
+   "subsystem": "coordination",
+   "tokens_est": 2410
+  },
+  {
+   "bytes": 37899,
+   "gate": "bounded orchestration",
+   "path": "capri_runtime/dispatch_journal.py",
+   "subsystem": "coordination",
+   "tokens_est": 9475
+  },
+  {
+   "bytes": 15185,
+   "gate": "bounded orchestration",
+   "path": "capri_runtime/dispatcher.py",
+   "subsystem": "coordination",
+   "tokens_est": 3797
+  },
+  {
+   "bytes": 8105,
+   "path": "capri_runtime/domain_events.py",
+   "subsystem": "runtime",
+   "tokens_est": 2027
+  },
+  {
+   "bytes": 12409,
+   "gate": "unavailable actuals stay unavailable",
+   "path": "capri_runtime/eval_harness.py",
+   "subsystem": "eval",
+   "tokens_est": 3103
+  },
+  {
+   "bytes": 7769,
+   "gate": "unavailable actuals stay unavailable",
+   "path": "capri_runtime/eval_journal.py",
+   "subsystem": "eval",
+   "tokens_est": 1943
+  },
+  {
+   "bytes": 7040,
+   "gate": "unavailable actuals stay unavailable",
+   "path": "capri_runtime/eval_recording.py",
+   "subsystem": "eval",
+   "tokens_est": 1760
+  },
+  {
+   "bytes": 40613,
+   "path": "capri_runtime/execution_evidence.py",
+   "subsystem": "runtime",
+   "tokens_est": 10154
+  },
+  {
+   "bytes": 9961,
+   "path": "capri_runtime/goal_coordinator.py",
+   "subsystem": "runtime",
+   "tokens_est": 2491
+  },
+  {
+   "bytes": 11881,
+   "path": "capri_runtime/goal_reports.py",
+   "subsystem": "runtime",
+   "tokens_est": 2971
+  },
+  {
+   "bytes": 40663,
+   "path": "capri_runtime/goals.py",
+   "subsystem": "runtime",
+   "tokens_est": 10166
+  },
+  {
+   "bytes": 2378,
+   "gate": "host owns identity/secrets/budgets",
+   "path": "capri_runtime/host.py",
+   "subsystem": "host",
+   "tokens_est": 595
+  },
+  {
+   "bytes": 93191,
+   "gate": "host owns identity/secrets/budgets",
+   "path": "capri_runtime/host_runtime.py",
+   "subsystem": "host",
+   "tokens_est": 23298
+  },
+  {
+   "bytes": 13009,
+   "path": "capri_runtime/idempotency.py",
+   "subsystem": "runtime",
+   "tokens_est": 3252
+  },
+  {
+   "bytes": 14903,
+   "gate": "fail-closed pattern layer",
+   "path": "capri_runtime/instruction_override_guard.py",
+   "subsystem": "trust",
+   "tokens_est": 3712
+  },
+  {
+   "bytes": 15591,
+   "gate": "provenance required",
+   "path": "capri_runtime/knowledge_graph.py",
+   "subsystem": "memory",
+   "tokens_est": 3898
+  },
+  {
+   "bytes": 6320,
+   "path": "capri_runtime/learning_consent.py",
+   "subsystem": "runtime",
+   "tokens_est": 1580
+  },
+  {
+   "bytes": 50922,
+   "gate": "preservation-first; invalidate, never delete",
+   "path": "capri_runtime/memory.py",
+   "subsystem": "memory",
+   "tokens_est": 12731
+  },
+  {
+   "bytes": 13291,
+   "gate": "preservation-first; invalidate, never delete",
+   "path": "capri_runtime/memory_bridge.py",
+   "subsystem": "memory",
+   "tokens_est": 3323
+  },
+  {
+   "bytes": 13301,
+   "gate": "additive dated updates only",
+   "path": "capri_runtime/notion_knowledge_graph.py",
+   "subsystem": "memory",
+   "tokens_est": 3326
+  },
+  {
+   "bytes": 33352,
+   "gate": "additive dated updates only",
+   "path": "capri_runtime/notion_memory.py",
+   "subsystem": "memory",
+   "tokens_est": 8337
+  },
+  {
+   "bytes": 27189,
+   "gate": "additive dated updates only",
+   "path": "capri_runtime/notion_rest.py",
+   "subsystem": "memory",
+   "tokens_est": 6798
+  },
+  {
+   "bytes": 3810,
+   "gate": "additive dated updates only",
+   "path": "capri_runtime/notion_smoke.py",
+   "subsystem": "memory",
+   "tokens_est": 953
+  },
+  {
+   "bytes": 28426,
+   "path": "capri_runtime/openai_responses.py",
+   "subsystem": "runtime",
+   "tokens_est": 7107
+  },
+  {
+   "bytes": 35506,
+   "path": "capri_runtime/orchestration.py",
+   "subsystem": "runtime",
+   "tokens_est": 8877
+  },
+  {
+   "bytes": 24733,
+   "gate": "actuals from provider telemetry",
+   "path": "capri_runtime/provider_usage_store.py",
+   "subsystem": "token-economy",
+   "tokens_est": 6184
+  },
+  {
+   "bytes": 14933,
+   "path": "capri_runtime/repo_atlas.py",
+   "subsystem": "runtime",
+   "tokens_est": 3733
+  },
+  {
+   "bytes": 5680,
+   "gate": "primary sources; evidence vs inference",
+   "path": "capri_runtime/research_acquisition.py",
+   "subsystem": "research",
+   "tokens_est": 1420
+  },
+  {
+   "bytes": 26345,
+   "gate": "primary sources; evidence vs inference",
+   "path": "capri_runtime/research_evidence.py",
+   "subsystem": "research",
+   "tokens_est": 6587
+  },
+  {
+   "bytes": 11808,
+   "path": "capri_runtime/runtime.py",
+   "subsystem": "runtime",
+   "tokens_est": 2952
+  },
+  {
+   "bytes": 40852,
+   "path": "capri_runtime/security_store.py",
+   "subsystem": "runtime",
+   "tokens_est": 10213
+  },
+  {
+   "bytes": 9684,
+   "path": "capri_runtime/service.py",
+   "subsystem": "runtime",
+   "tokens_est": 2421
+  },
+  {
+   "bytes": 5175,
+   "path": "capri_runtime/sqlite_backup.py",
+   "subsystem": "runtime",
+   "tokens_est": 1294
+  },
+  {
+   "bytes": 54335,
+   "path": "capri_runtime/sqlite_sessions.py",
+   "subsystem": "runtime",
+   "tokens_est": 13584
+  },
+  {
+   "bytes": 62637,
+   "path": "capri_runtime/sqlite_worker_registry.py",
+   "subsystem": "runtime",
+   "tokens_est": 15660
+  },
+  {
+   "bytes": 8536,
+   "path": "capri_runtime/strategy_evidence.py",
+   "subsystem": "runtime",
+   "tokens_est": 2134
+  },
+  {
+   "bytes": 29319,
+   "path": "capri_runtime/strategy_evidence_store.py",
+   "subsystem": "runtime",
+   "tokens_est": 7330
+  },
+  {
+   "bytes": 39386,
+   "path": "capri_runtime/strategy_store.py",
+   "subsystem": "runtime",
+   "tokens_est": 9847
+  },
+  {
+   "bytes": 14337,
+   "path": "capri_runtime/supervisor_lock.py",
+   "subsystem": "runtime",
+   "tokens_est": 3585
+  },
+  {
+   "bytes": 85936,
+   "path": "capri_runtime/tasks.py",
+   "subsystem": "runtime",
+   "tokens_est": 21484
+  },
+  {
+   "bytes": 4071,
+   "path": "capri_runtime/testing.py",
+   "subsystem": "runtime",
+   "tokens_est": 1017
+  },
+  {
+   "bytes": 1556,
+   "gate": "estimator, not tokenizer",
+   "path": "capri_runtime/token_estimate.py",
+   "subsystem": "token-economy",
+   "tokens_est": 389
+  },
+  {
+   "bytes": 10941,
+   "path": "capri_runtime/tool_bridge.py",
+   "subsystem": "runtime",
+   "tokens_est": 2736
+  },
+  {
+   "bytes": 47422,
+   "gate": "host composition explicit; guard+verifier before handler",
+   "path": "capri_runtime/tools.py",
+   "subsystem": "trust",
+   "tokens_est": 11856
+  },
+  {
+   "bytes": 46274,
+   "gate": "issue #324 gate; PyNaCl optional, fail-closed",
+   "path": "capri_runtime/trust_boundary.py",
+   "subsystem": "trust",
+   "tokens_est": 11559
+  },
+  {
+   "bytes": 14276,
+   "gate": "leases/idempotency",
+   "path": "capri_runtime/worker_process.py",
+   "subsystem": "coordination",
+   "tokens_est": 3569
+  },
+  {
+   "bytes": 12416,
+   "gate": "leases/idempotency",
+   "path": "capri_runtime/worker_protocol.py",
+   "subsystem": "coordination",
+   "tokens_est": 3104
+  },
+  {
+   "bytes": 36308,
+   "gate": "leases/idempotency",
+   "path": "capri_runtime/worker_registry.py",
+   "subsystem": "coordination",
+   "tokens_est": 9077
+  },
+  {
+   "bytes": 1825,
+   "gate": "leases/idempotency",
+   "path": "capri_runtime/worker_transport.py",
+   "subsystem": "coordination",
+   "tokens_est": 457
+  },
+  {
+   "bytes": 13850,
+   "path": "convergence.py",
+   "subsystem": "root",
+   "tokens_est": 3459
+  },
+  {
+   "bytes": 10064,
+   "path": "digest.py",
+   "subsystem": "root",
+   "tokens_est": 2514
+  },
+  {
+   "bytes": 8528,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/ADR-0001-hybrid-language-strategy.md",
+   "subsystem": "docs",
+   "tokens_est": 2131
+  },
+  {
+   "bytes": 11141,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/AGENT_FORUM_HOST.md",
+   "subsystem": "docs",
+   "tokens_est": 2786
+  },
+  {
+   "bytes": 6971,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/AGENT_INTELLIGENCE_VISION.md",
+   "subsystem": "docs",
+   "tokens_est": 1732
+  },
+  {
+   "bytes": 18351,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/CAPABILITY_EXPANSION_ROUTES.md",
+   "subsystem": "docs",
+   "tokens_est": 4584
+  },
+  {
+   "bytes": 16792,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/CAPABILITY_ROADMAP.md",
+   "subsystem": "docs",
+   "tokens_est": 4195
+  },
+  {
+   "bytes": 14067,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/CAPRI_AUTONOMY_AND_CONTINUITY.md",
+   "subsystem": "docs",
+   "tokens_est": 3517
+  },
+  {
+   "bytes": 9840,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/CAPRI_CAPRICORN_REFERENCE_DOSSIER.md",
+   "subsystem": "docs",
+   "tokens_est": 2460
+  },
+  {
+   "bytes": 8424,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/CAPRI_CHARACTER_DERIVED_IDENTITY.md",
+   "subsystem": "docs",
+   "tokens_est": 2103
+  },
+  {
+   "bytes": 7250,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/CCEL_RESEARCH_PROTOTYPE.md",
+   "subsystem": "docs",
+   "tokens_est": 1812
+  },
+  {
+   "bytes": 3765,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/CHATGPT_PLUGIN_CAPABILITY_PACK.md",
+   "subsystem": "docs",
+   "tokens_est": 938
+  },
+  {
+   "bytes": 3975,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/CITATION_INTEGRITY_MCP.md",
+   "subsystem": "docs",
+   "tokens_est": 991
+  },
+  {
+   "bytes": 1510,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/DISTILL_RESEARCH_INDEX.md",
+   "subsystem": "docs",
+   "tokens_est": 378
+  },
+  {
+   "bytes": 3772,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/DOMAIN_EVENTS.md",
+   "subsystem": "docs",
+   "tokens_est": 943
+  },
+  {
+   "bytes": 15049,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/DOMAIN_ZERO_CHARACTER_FIDELITY.md",
+   "subsystem": "docs",
+   "tokens_est": 3759
+  },
+  {
+   "bytes": 3053,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/EVALUATION_DATA_CONTRACT.md",
+   "subsystem": "docs",
+   "tokens_est": 764
+  },
+  {
+   "bytes": 3031,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/EVAL_HARNESS.md",
+   "subsystem": "docs",
+   "tokens_est": 757
+  },
+  {
+   "bytes": 3948,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/EXECUTION_BUDGETS.md",
+   "subsystem": "docs",
+   "tokens_est": 987
+  },
+  {
+   "bytes": 6862,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/EXECUTION_EVIDENCE_JOURNAL.md",
+   "subsystem": "docs",
+   "tokens_est": 1716
+  },
+  {
+   "bytes": 11591,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/FREE_PLAN_OPTIMIZATION.md",
+   "subsystem": "docs",
+   "tokens_est": 2887
+  },
+  {
+   "bytes": 18212,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/HOST_RUNTIME.md",
+   "subsystem": "docs",
+   "tokens_est": 4553
+  },
+  {
+   "bytes": 2917,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/HOST_SERVICE_LIFECYCLE.md",
+   "subsystem": "docs",
+   "tokens_est": 729
+  },
+  {
+   "bytes": 5833,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/KNOWLEDGE_GRAPH_RUNTIME.md",
+   "subsystem": "docs",
+   "tokens_est": 1459
+  },
+  {
+   "bytes": 15938,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/LEARNING_ENGINE_V1.md",
+   "subsystem": "docs",
+   "tokens_est": 3984
+  },
+  {
+   "bytes": 4054,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/LEARNING_EXPORT_RECOVERY.md",
+   "subsystem": "docs",
+   "tokens_est": 1014
+  },
+  {
+   "bytes": 3175,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/LEDGER_OPERATIONS.md",
+   "subsystem": "docs",
+   "tokens_est": 794
+  },
+  {
+   "bytes": 3827,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/LEDGER_SCALING_DECISION.md",
+   "subsystem": "docs",
+   "tokens_est": 957
+  },
+  {
+   "bytes": 6946,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/LEDGER_THREAT_MODEL.md",
+   "subsystem": "docs",
+   "tokens_est": 1736
+  },
+  {
+   "bytes": 1579,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/LOCAL_DIAGNOSTICS.md",
+   "subsystem": "docs",
+   "tokens_est": 395
+  },
+  {
+   "bytes": 6701,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/MEMORY_AWARE_MODEL_ADAPTER.md",
+   "subsystem": "docs",
+   "tokens_est": 1671
+  },
+  {
+   "bytes": 3331,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/MEMORY_RETRIEVAL_EVALUATION.md",
+   "subsystem": "docs",
+   "tokens_est": 832
+  },
+  {
+   "bytes": 11152,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/MEMORY_STORE.md",
+   "subsystem": "docs",
+   "tokens_est": 2788
+  },
+  {
+   "bytes": 32323,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/MODEL_ADAPTATION_ARCHITECTURE.md",
+   "subsystem": "docs",
+   "tokens_est": 8078
+  },
+  {
+   "bytes": 8829,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/NEWS_DRIVEN_MARKET_INTELLIGENCE.md",
+   "subsystem": "docs",
+   "tokens_est": 2201
+  },
+  {
+   "bytes": 30083,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/NEXUS_PROTECTED_AUDIT_CHECKPOINTS.md",
+   "subsystem": "docs",
+   "tokens_est": 7518
+  },
+  {
+   "bytes": 13189,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/NEXUS_WORKER_REGISTRY.md",
+   "subsystem": "docs",
+   "tokens_est": 3296
+  },
+  {
+   "bytes": 11985,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/NOTION_MEMORY_ADAPTER.md",
+   "subsystem": "docs",
+   "tokens_est": 2995
+  },
+  {
+   "bytes": 4602,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/OPENAI_RESPONSES_ADAPTER.md",
+   "subsystem": "docs",
+   "tokens_est": 1151
+  },
+  {
+   "bytes": 9210,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/OPERATING_MODEL.md",
+   "subsystem": "docs",
+   "tokens_est": 2300
+  },
+  {
+   "bytes": 2036,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/OPERATIONAL_HEALTH.md",
+   "subsystem": "docs",
+   "tokens_est": 509
+  },
+  {
+   "bytes": 7183,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/PERSISTENCE_BENCHMARKS.md",
+   "subsystem": "docs",
+   "tokens_est": 1795
+  },
+  {
+   "bytes": 27155,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/PLUGIN_CAPABILITY_EVALUATION.md",
+   "subsystem": "docs",
+   "tokens_est": 6779
+  },
+  {
+   "bytes": 5597,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/PROMPTSPEC_COMPILER.md",
+   "subsystem": "docs",
+   "tokens_est": 1400
+  },
+  {
+   "bytes": 5390,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/PROOF_CARRYING_EXECUTION.md",
+   "subsystem": "docs",
+   "tokens_est": 1348
+  },
+  {
+   "bytes": 3547,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/PROVIDER_USAGE.md",
+   "subsystem": "docs",
+   "tokens_est": 887
+  },
+  {
+   "bytes": 1322,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/PYTHON_SUPPORT_POLICY.md",
+   "subsystem": "docs",
+   "tokens_est": 331
+  },
+  {
+   "bytes": 31796,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/RECOVERY_PLAN.md",
+   "subsystem": "docs",
+   "tokens_est": 7936
+  },
+  {
+   "bytes": 5011,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/REPOSITORY_KNOWLEDGE_CORPUS.md",
+   "subsystem": "docs",
+   "tokens_est": 1253
+  },
+  {
+   "bytes": 7418,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/RESEARCH_EVIDENCE_ENGINE.md",
+   "subsystem": "docs",
+   "tokens_est": 1855
+  },
+  {
+   "bytes": 4480,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/RUNTIME_BENCHMARKS.md",
+   "subsystem": "docs",
+   "tokens_est": 1120
+  },
+  {
+   "bytes": 8700,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/RUNTIME_CORE.md",
+   "subsystem": "docs",
+   "tokens_est": 2174
+  },
+  {
+   "bytes": 18542,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/RUNTIME_FOUNDATION.md",
+   "subsystem": "docs",
+   "tokens_est": 4632
+  },
+  {
+   "bytes": 6113,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/RUNTIME_SPEC_TEMPLATE.md",
+   "subsystem": "docs",
+   "tokens_est": 1528
+  },
+  {
+   "bytes": 15425,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/SECURITY_REVIEW.md",
+   "subsystem": "docs",
+   "tokens_est": 3851
+  },
+  {
+   "bytes": 5230,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/SKILL_AUTHORING.md",
+   "subsystem": "docs",
+   "tokens_est": 1308
+  },
+  {
+   "bytes": 2920,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/SQLITE_SESSION_BACKUP.md",
+   "subsystem": "docs",
+   "tokens_est": 730
+  },
+  {
+   "bytes": 6637,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/SQLITE_STORE_BACKUP.md",
+   "subsystem": "docs",
+   "tokens_est": 1660
+  },
+  {
+   "bytes": 7265,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/STRATEGY_EVALUATION.md",
+   "subsystem": "docs",
+   "tokens_est": 1816
+  },
+  {
+   "bytes": 3550,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/STRATEGY_EVIDENCE.md",
+   "subsystem": "docs",
+   "tokens_est": 888
+  },
+  {
+   "bytes": 2953,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/STRATEGY_EVIDENCE_STORE.md",
+   "subsystem": "docs",
+   "tokens_est": 739
+  },
+  {
+   "bytes": 4523,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/STRATEGY_PROMOTION.md",
+   "subsystem": "docs",
+   "tokens_est": 1131
+  },
+  {
+   "bytes": 5858,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/STRATEGY_REGISTRY.md",
+   "subsystem": "docs",
+   "tokens_est": 1465
+  },
+  {
+   "bytes": 9677,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/TASK_EXECUTION.md",
+   "subsystem": "docs",
+   "tokens_est": 2419
+  },
+  {
+   "bytes": 24442,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/TOOL_EXECUTION.md",
+   "subsystem": "docs",
+   "tokens_est": 6110
+  },
+  {
+   "bytes": 21442,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/VISUAL_PRODUCTION_PIPELINE.md",
+   "subsystem": "docs",
+   "tokens_est": 5356
+  },
+  {
+   "bytes": 11036,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/WORKER_PROTOCOL.md",
+   "subsystem": "docs",
+   "tokens_est": 2759
+  },
+  {
+   "bytes": 13147,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/WORKER_SUPERVISOR_RECOVERY.md",
+   "subsystem": "docs",
+   "tokens_est": 3287
+  },
+  {
+   "bytes": 624,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/db/migrations/20261127135517_create_capri_backup_registry.sql",
+   "subsystem": "docs",
+   "tokens_est": 156
+  },
+  {
+   "bytes": 2513,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/db/migrations/20261127141055_create_capri_backup_push_and_prune.sql",
+   "subsystem": "docs",
+   "tokens_est": 629
+  },
+  {
+   "bytes": 907,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/db/migrations/20261127160428_add_capri_project_status_rpc.sql",
+   "subsystem": "docs",
+   "tokens_est": 227
+  },
+  {
+   "bytes": 164,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/db/migrations/20261127160540_capri_project_status_grants.sql",
+   "subsystem": "docs",
+   "tokens_est": 41
+  },
+  {
+   "bytes": 296,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/db/migrations/20261127175103_install_pg_cron_keepalive.sql",
+   "subsystem": "docs",
+   "tokens_est": 74
+  },
+  {
+   "bytes": 2204,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/db/migrations/20261127175131_extend_capri_project_status_free_plan_telemetry.sql",
+   "subsystem": "docs",
+   "tokens_est": 551
+  },
+  {
+   "bytes": 2477,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/db/migrations/20261127175712_make_capri_project_status_security_definer.sql",
+   "subsystem": "docs",
+   "tokens_est": 620
+  },
+  {
+   "bytes": 1108,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/db/migrations/20261127205312_harden_backup_table_maintenance_grants.sql",
+   "subsystem": "docs",
+   "tokens_est": 277
+  },
+  {
+   "bytes": 2710,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/db/migrations/20261127210040_add_cron_watchdog_fields_to_capri_project_status.sql",
+   "subsystem": "docs",
+   "tokens_est": 678
+  },
+  {
+   "bytes": 2301,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/db/migrations/20261127212840_verify_backup_payload_sha256.sql",
+   "subsystem": "docs",
+   "tokens_est": 576
+  },
+  {
+   "bytes": 62,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/db/migrations/20261127221627_enable_pg_net_for_bounded_repository_research.sql",
+   "subsystem": "docs",
+   "tokens_est": 16
+  },
+  {
+   "bytes": 11707,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/db/migrations/20261127221900_bounded_public_repository_source_collector.sql",
+   "subsystem": "docs",
+   "tokens_est": 2927
+  },
+  {
+   "bytes": 3395,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/db/migrations/20261127222213_stop_research_cron_when_failure_circuit_opens.sql",
+   "subsystem": "docs",
+   "tokens_est": 849
+  },
+  {
+   "bytes": 2958,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/db/migrations/20261127224846_scope_cron_watchdog_to_capri_keepalive_jobid.sql",
+   "subsystem": "docs",
+   "tokens_est": 740
+  },
+  {
+   "bytes": 1837,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/db/migrations/README.md",
+   "subsystem": "docs",
+   "tokens_est": 459
+  },
+  {
+   "bytes": 11149,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/research/VISUAL_INTELLIGENCE_AND_GEOMETRY_PIPELINE.md",
+   "subsystem": "docs",
+   "tokens_est": 2788
+  },
+  {
+   "bytes": 9320,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/rust/LEARNING_PATH.md",
+   "subsystem": "docs",
+   "tokens_est": 2328
+  },
+  {
+   "bytes": 3723,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/rust/lessons/01-memory-ownership.md",
+   "subsystem": "docs",
+   "tokens_est": 931
+  },
+  {
+   "bytes": 6526,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/rust/lessons/02-ownership-borrowing-lifetimes.md",
+   "subsystem": "docs",
+   "tokens_est": 1631
+  },
+  {
+   "bytes": 5642,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/superpowers/plans/2026-11-25-sqlite-worker-registry.md",
+   "subsystem": "docs",
+   "tokens_est": 1409
+  },
+  {
+   "bytes": 12807,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/superpowers/specs/2026-11-25-sqlite-worker-registry.md",
+   "subsystem": "docs",
+   "tokens_est": 3202
+  },
+  {
+   "bytes": 16262,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/superpowers/specs/2026-12-13-host-owned-worker-dispatch.md",
+   "subsystem": "docs",
+   "tokens_est": 4065
+  },
+  {
+   "bytes": 4561,
+   "path": "evals/visual_prompting/yoruichi_full_body_v1.json",
+   "subsystem": "eval",
+   "tokens_est": 1141
+  },
+  {
+   "bytes": 17870,
+   "path": "hardening.py",
+   "subsystem": "root",
+   "tokens_est": 4463
+  },
+  {
+   "bytes": 31,
+   "path": "labs/__init__.py",
+   "subsystem": "root",
+   "tokens_est": 8
+  },
+  {
+   "bytes": 2050,
+   "path": "labs/cybersecurity/README.md",
+   "subsystem": "root",
+   "tokens_est": 513
+  },
+  {
+   "bytes": 53,
+   "path": "labs/cybersecurity/__init__.py",
+   "subsystem": "root",
+   "tokens_est": 14
+  },
+  {
+   "bytes": 16883,
+   "path": "labs/cybersecurity/http_header_audit.py",
+   "subsystem": "root",
+   "tokens_est": 4221
+  },
+  {
+   "bytes": 17529,
+   "path": "meta_invention.py",
+   "subsystem": "root",
+   "tokens_est": 4378
+  },
+  {
+   "bytes": 1079,
+   "path": "pyproject.toml",
+   "subsystem": "root",
+   "tokens_est": 270
+  },
+  {
+   "bytes": 271,
+   "path": "requirements.txt",
+   "subsystem": "root",
+   "tokens_est": 68
+  },
+  {
+   "bytes": 7319,
+   "gate": "curated; subordinate to AGENTS.md",
+   "path": "research/market_intelligence/README.md",
+   "subsystem": "research",
+   "tokens_est": 1826
+  },
+  {
+   "bytes": 8547,
+   "gate": "curated; subordinate to AGENTS.md",
+   "path": "research/market_intelligence/SOURCES.md",
+   "subsystem": "research",
+   "tokens_est": 2137
+  },
+  {
+   "bytes": 2363,
+   "gate": "curated; subordinate to AGENTS.md",
+   "path": "research/market_intelligence/__init__.py",
+   "subsystem": "research",
+   "tokens_est": 591
+  },
+  {
+   "bytes": 8843,
+   "gate": "curated; subordinate to AGENTS.md",
+   "path": "research/market_intelligence/core.py",
+   "subsystem": "research",
+   "tokens_est": 2211
+  },
+  {
+   "bytes": 7314,
+   "gate": "curated; subordinate to AGENTS.md",
+   "path": "research/market_intelligence/datasets.py",
+   "subsystem": "research",
+   "tokens_est": 1829
+  },
+  {
+   "bytes": 5528,
+   "gate": "curated; subordinate to AGENTS.md",
+   "path": "research/market_intelligence/event_windows.py",
+   "subsystem": "research",
+   "tokens_est": 1382
+  },
+  {
+   "bytes": 7019,
+   "gate": "curated; subordinate to AGENTS.md",
+   "path": "research/market_intelligence/forecasting.py",
+   "subsystem": "research",
+   "tokens_est": 1755
+  },
+  {
+   "bytes": 6932,
+   "gate": "curated; subordinate to AGENTS.md",
+   "path": "research/market_intelligence/prices.py",
+   "subsystem": "research",
+   "tokens_est": 1733
+  },
+  {
+   "bytes": 6743,
+   "gate": "curated; subordinate to AGENTS.md",
+   "path": "research/market_intelligence/reporting.py",
+   "subsystem": "research",
+   "tokens_est": 1685
+  },
+  {
+   "bytes": 8002,
+   "gate": "curated; subordinate to AGENTS.md",
+   "path": "research/market_intelligence/storage.py",
+   "subsystem": "research",
+   "tokens_est": 2000
+  },
+  {
+   "bytes": 282,
+   "path": "rust/ccel-core/Cargo.toml",
+   "subsystem": "rust",
+   "tokens_est": 71
+  },
+  {
+   "bytes": 1542,
+   "path": "rust/ccel-core/benches/ccel.rs",
+   "subsystem": "rust",
+   "tokens_est": 386
+  },
+  {
+   "bytes": 14420,
+   "path": "rust/ccel-core/examples/transfer_eval.rs",
+   "subsystem": "rust",
+   "tokens_est": 3605
+  },
+  {
+   "bytes": 18963,
+   "path": "rust/ccel-core/src/lib.rs",
+   "subsystem": "rust",
+   "tokens_est": 4741
+  },
+  {
+   "bytes": 86,
+   "path": "rust-toolchain.toml",
+   "subsystem": "root",
+   "tokens_est": 22
+  },
+  {
+   "bytes": 11187,
+   "path": "scripts/backup_offsite.py",
+   "subsystem": "root",
+   "tokens_est": 2797
+  },
+  {
+   "bytes": 5897,
+   "path": "scripts/bootstrap_toolchain.sh",
+   "subsystem": "root",
+   "tokens_est": 1475
+  },
+  {
+   "bytes": 2341,
+   "path": "scripts/check_probe.py",
+   "subsystem": "root",
+   "tokens_est": 586
+  },
+  {
+   "bytes": 7512,
+   "path": "scripts/smoke_lora_training.py",
+   "subsystem": "root",
+   "tokens_est": 1878
+  },
+  {
+   "bytes": 4299,
+   "path": "scripts/verify_local.py",
+   "subsystem": "root",
+   "tokens_est": 1075
+  },
+  {
+   "bytes": 15582,
+   "gate": "adoption security gates",
+   "path": "skill_adoption.py",
+   "subsystem": "self-improvement",
+   "tokens_est": 3892
+  },
+  {
+   "bytes": 15329,
+   "gate": "adoption security gates",
+   "path": "skill_evolution.py",
+   "subsystem": "self-improvement",
+   "tokens_est": 3825
+  },
+  {
+   "bytes": 9104,
+   "gate": "adoption security gates",
+   "path": "skill_registry.py",
+   "subsystem": "self-improvement",
+   "tokens_est": 2274
+  },
+  {
+   "bytes": 33164,
+   "gate": "adoption security gates",
+   "path": "skill_update_apply.py",
+   "subsystem": "self-improvement",
+   "tokens_est": 8289
+  },
+  {
+   "bytes": 1191,
+   "gate": "per-skill provenance; never bulk import",
+   "path": "skills/capri-audit/SKILL.md",
+   "subsystem": "skills",
+   "tokens_est": 297
+  },
+  {
+   "bytes": 1351,
+   "gate": "per-skill provenance; never bulk import",
+   "path": "skills/capri-bughunt/SKILL.md",
+   "subsystem": "skills",
+   "tokens_est": 337
+  },
+  {
+   "bytes": 1331,
+   "gate": "per-skill provenance; never bulk import",
+   "path": "skills/capri-converge/SKILL.md",
+   "subsystem": "skills",
+   "tokens_est": 331
+  },
+  {
+   "bytes": 1275,
+   "gate": "per-skill provenance; never bulk import",
+   "path": "skills/capri-digest/SKILL.md",
+   "subsystem": "skills",
+   "tokens_est": 318
+  },
+  {
+   "bytes": 3291,
+   "gate": "per-skill provenance; never bulk import",
+   "path": "skills/capri-github/SKILL.md",
+   "subsystem": "skills",
+   "tokens_est": 823
+  },
+  {
+   "bytes": 1325,
+   "gate": "per-skill provenance; never bulk import",
+   "path": "skills/capri-harden/SKILL.md",
+   "subsystem": "skills",
+   "tokens_est": 330
+  },
+  {
+   "bytes": 3267,
+   "gate": "per-skill provenance; never bulk import",
+   "path": "skills/capri-local-web-audit/SKILL.md",
+   "subsystem": "skills",
+   "tokens_est": 817
+  },
+  {
+   "bytes": 2703,
+   "gate": "per-skill provenance; never bulk import",
+   "path": "skills/capri-notion/SKILL.md",
+   "subsystem": "skills",
+   "tokens_est": 676
+  },
+  {
+   "bytes": 1205,
+   "gate": "per-skill provenance; never bulk import",
+   "path": "skills/capri-solve/SKILL.md",
+   "subsystem": "skills",
+   "tokens_est": 302
+  },
+  {
+   "bytes": 22191,
+   "gate": "per-skill provenance; never bulk import",
+   "path": "skills/visual-production/SKILL.md",
+   "subsystem": "skills",
+   "tokens_est": 5538
+  },
+  {
+   "bytes": 21296,
+   "gate": "brute-force verified",
+   "path": "solve_coloring.py",
+   "subsystem": "solvers",
+   "tokens_est": 5321
+  },
+  {
+   "bytes": 15142,
+   "gate": "brute-force verified",
+   "path": "solve_complex.py",
+   "subsystem": "solvers",
+   "tokens_est": 3780
+  },
+  {
+   "bytes": 40297,
+   "gate": "brute-force verified",
+   "path": "solve_engine.py",
+   "subsystem": "solvers",
+   "tokens_est": 10059
+  },
+  {
+   "bytes": 13677,
+   "gate": "brute-force verified",
+   "path": "solve_knapsack.py",
+   "subsystem": "solvers",
+   "tokens_est": 3416
+  },
+  {
+   "bytes": 19619,
+   "gate": "brute-force verified",
+   "path": "solve_sat.py",
+   "subsystem": "solvers",
+   "tokens_est": 4900
+  },
+  {
+   "bytes": 16307,
+   "gate": "brute-force verified",
+   "path": "solve_setcover.py",
+   "subsystem": "solvers",
+   "tokens_est": 4072
+  },
+  {
+   "bytes": 14836,
+   "gate": "brute-force verified",
+   "path": "solve_tsp.py",
+   "subsystem": "solvers",
+   "tokens_est": 3704
+  },
+  {
+   "bytes": 239,
+   "path": "supabase/config.toml",
+   "subsystem": "root",
+   "tokens_est": 60
+  },
+  {
+   "bytes": 3159,
+   "path": "supabase/functions/capri-keepalive/index.ts",
+   "subsystem": "root",
+   "tokens_est": 790
+  },
+  {
+   "bytes": 473,
+   "path": "supabase/functions/capri-ping/index.ts",
+   "subsystem": "root",
+   "tokens_est": 119
+  },
+  {
+   "bytes": 318,
+   "path": "supabase/migrations/20261128200854_restrict_rls_auto_enable_execute.sql",
+   "subsystem": "root",
+   "tokens_est": 80
+  },
+  {
+   "bytes": 297,
+   "path": "supabase/migrations/20261128201327_revoke_public_backup_table_grants.sql",
+   "subsystem": "root",
+   "tokens_est": 75
+  },
+  {
+   "bytes": 80529,
+   "gate": "network off by default; NullLLM default",
+   "path": "swarm_harness.py",
+   "subsystem": "swarm",
+   "tokens_est": 20110
+  },
+  {
+   "bytes": 15751,
+   "gate": "network off by default; NullLLM default",
+   "path": "swarm_self_improve.py",
+   "subsystem": "swarm",
+   "tokens_est": 3931
+  },
+  {
+   "bytes": 37,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/__init__.py",
+   "subsystem": "tests",
+   "tokens_est": 10
+  },
+  {
+   "bytes": 14815,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_action_capsule.py",
+   "subsystem": "tests",
+   "tests_for": "action_capsule",
+   "tokens_est": 3704
+  },
+  {
+   "bytes": 9812,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_adaptation.py",
+   "subsystem": "tests",
+   "tests_for": "adaptation",
+   "tokens_est": 2453
+  },
+  {
+   "bytes": 14899,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_agent_forum.py",
+   "subsystem": "tests",
+   "tests_for": "agent_forum",
+   "tokens_est": 3725
+  },
+  {
+   "bytes": 12550,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_agent_forum_host.py",
+   "subsystem": "tests",
+   "tests_for": "agent_forum_host",
+   "tokens_est": 3138
+  },
+  {
+   "bytes": 5425,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_atomic_publish.py",
+   "subsystem": "tests",
+   "tests_for": "atomic_publish",
+   "tokens_est": 1357
+  },
+  {
+   "bytes": 1401,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_audit.py",
+   "subsystem": "tests",
+   "tests_for": "audit",
+   "tokens_est": 351
+  },
+  {
+   "bytes": 33008,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_audit_checkpoints.py",
+   "subsystem": "tests",
+   "tests_for": "audit_checkpoints",
+   "tokens_est": 8252
+  },
+  {
+   "bytes": 4506,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_blackwall_adversary.py",
+   "subsystem": "tests",
+   "tests_for": "blackwall_adversary",
+   "tokens_est": 1127
+  },
+  {
+   "bytes": 16739,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_budgets.py",
+   "subsystem": "tests",
+   "tests_for": "budgets",
+   "tokens_est": 4185
+  },
+  {
+   "bytes": 3229,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_bughunt.py",
+   "subsystem": "tests",
+   "tests_for": "bughunt",
+   "tokens_est": 808
+  },
+  {
+   "bytes": 2909,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_cancellation.py",
+   "subsystem": "tests",
+   "tests_for": "cancellation",
+   "tokens_est": 728
+  },
+  {
+   "bytes": 2912,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_capability.py",
+   "subsystem": "tests",
+   "tests_for": "capability",
+   "tokens_est": 728
+  },
+  {
+   "bytes": 3803,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_check_probe.py",
+   "subsystem": "tests",
+   "tests_for": "check_probe",
+   "tokens_est": 951
+  },
+  {
+   "bytes": 3355,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_coordinator_cancellation.py",
+   "subsystem": "tests",
+   "tests_for": "coordinator_cancellation",
+   "tokens_est": 839
+  },
+  {
+   "bytes": 3513,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_cryptanalysis.py",
+   "subsystem": "tests",
+   "tests_for": "cryptanalysis",
+   "tokens_est": 878
+  },
+  {
+   "bytes": 14127,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_cybersecurity_http_audit.py",
+   "subsystem": "tests",
+   "tests_for": "cybersecurity_http_audit",
+   "tokens_est": 3532
+  },
+  {
+   "bytes": 1108,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_digest.py",
+   "subsystem": "tests",
+   "tests_for": "digest",
+   "tokens_est": 277
+  },
+  {
+   "bytes": 9128,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_discord_relay.py",
+   "subsystem": "tests",
+   "tests_for": "discord_relay",
+   "tokens_est": 2282
+  },
+  {
+   "bytes": 5291,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_dispatch_contract.py",
+   "subsystem": "tests",
+   "tests_for": "dispatch_contract",
+   "tokens_est": 1323
+  },
+  {
+   "bytes": 10416,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_dispatch_journal.py",
+   "subsystem": "tests",
+   "tests_for": "dispatch_journal",
+   "tokens_est": 2604
+  },
+  {
+   "bytes": 13655,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_dispatcher.py",
+   "subsystem": "tests",
+   "tests_for": "dispatcher",
+   "tokens_est": 3414
+  },
+  {
+   "bytes": 4064,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_domain_events.py",
+   "subsystem": "tests",
+   "tests_for": "domain_events",
+   "tokens_est": 1016
+  },
+  {
+   "bytes": 18107,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_durable_worker_restart.py",
+   "subsystem": "tests",
+   "tests_for": "durable_worker_restart",
+   "tokens_est": 4527
+  },
+  {
+   "bytes": 3895,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_eval_harness.py",
+   "subsystem": "tests",
+   "tests_for": "eval_harness",
+   "tokens_est": 974
+  },
+  {
+   "bytes": 6144,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_eval_journal.py",
+   "subsystem": "tests",
+   "tests_for": "eval_journal",
+   "tokens_est": 1536
+  },
+  {
+   "bytes": 4196,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_eval_recording.py",
+   "subsystem": "tests",
+   "tests_for": "eval_recording",
+   "tokens_est": 1049
+  },
+  {
+   "bytes": 18233,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_execution_evidence.py",
+   "subsystem": "tests",
+   "tests_for": "execution_evidence",
+   "tokens_est": 4559
+  },
+  {
+   "bytes": 12892,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_goal_coordinator.py",
+   "subsystem": "tests",
+   "tests_for": "goal_coordinator",
+   "tokens_est": 3223
+  },
+  {
+   "bytes": 8450,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_goal_reports.py",
+   "subsystem": "tests",
+   "tests_for": "goal_reports",
+   "tokens_est": 2113
+  },
+  {
+   "bytes": 13073,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_goals.py",
+   "subsystem": "tests",
+   "tests_for": "goals",
+   "tokens_est": 3269
+  },
+  {
+   "bytes": 3172,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_handler_cancellation.py",
+   "subsystem": "tests",
+   "tests_for": "handler_cancellation",
+   "tokens_est": 793
+  },
+  {
+   "bytes": 1632,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_hardening_convergence.py",
+   "subsystem": "tests",
+   "tests_for": "hardening_convergence",
+   "tokens_est": 408
+  },
+  {
+   "bytes": 4795,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_health.py",
+   "subsystem": "tests",
+   "tests_for": "health",
+   "tokens_est": 1199
+  },
+  {
+   "bytes": 2351,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_health_cli.py",
+   "subsystem": "tests",
+   "tests_for": "health_cli",
+   "tokens_est": 588
+  },
+  {
+   "bytes": 3768,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_host_authority.py",
+   "subsystem": "tests",
+   "tests_for": "host_authority",
+   "tokens_est": 942
+  },
+  {
+   "bytes": 4257,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_host_gateway.py",
+   "subsystem": "tests",
+   "tests_for": "host_gateway",
+   "tokens_est": 1065
+  },
+  {
+   "bytes": 94097,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_host_runtime.py",
+   "subsystem": "tests",
+   "tests_for": "host_runtime",
+   "tokens_est": 23525
+  },
+  {
+   "bytes": 8232,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_instruction_override_guard.py",
+   "subsystem": "tests",
+   "tests_for": "instruction_override_guard",
+   "tokens_est": 2054
+  },
+  {
+   "bytes": 20981,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_knowledge_graph.py",
+   "subsystem": "tests",
+   "tests_for": "knowledge_graph",
+   "tokens_est": 5246
+  },
+  {
+   "bytes": 2782,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_knowledge_graph_benchmark.py",
+   "subsystem": "tests",
+   "tests_for": "knowledge_graph_benchmark",
+   "tokens_est": 696
+  },
+  {
+   "bytes": 62511,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_learning.py",
+   "subsystem": "tests",
+   "tests_for": "learning",
+   "tokens_est": 15628
+  },
+  {
+   "bytes": 5913,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_learning_consent.py",
+   "subsystem": "tests",
+   "tests_for": "learning_consent",
+   "tokens_est": 1479
+  },
+  {
+   "bytes": 6087,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_learning_review.py",
+   "subsystem": "tests",
+   "tests_for": "learning_review",
+   "tokens_est": 1522
+  },
+  {
+   "bytes": 2235,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_lora_training.py",
+   "subsystem": "tests",
+   "tests_for": "lora_training",
+   "tokens_est": 559
+  },
+  {
+   "bytes": 5586,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_market_intelligence_core.py",
+   "subsystem": "tests",
+   "tests_for": "market_intelligence_core",
+   "tokens_est": 1397
+  },
+  {
+   "bytes": 6034,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_market_intelligence_datasets.py",
+   "subsystem": "tests",
+   "tests_for": "market_intelligence_datasets",
+   "tokens_est": 1509
+  },
+  {
+   "bytes": 6764,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_market_intelligence_event_windows.py",
+   "subsystem": "tests",
+   "tests_for": "market_intelligence_event_windows",
+   "tokens_est": 1691
+  },
+  {
+   "bytes": 4952,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_market_intelligence_forecasting.py",
+   "subsystem": "tests",
+   "tests_for": "market_intelligence_forecasting",
+   "tokens_est": 1238
+  },
+  {
+   "bytes": 6911,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_market_intelligence_prices.py",
+   "subsystem": "tests",
+   "tests_for": "market_intelligence_prices",
+   "tokens_est": 1728
+  },
+  {
+   "bytes": 3818,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_market_intelligence_reporting.py",
+   "subsystem": "tests",
+   "tests_for": "market_intelligence_reporting",
+   "tokens_est": 955
+  },
+  {
+   "bytes": 5669,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_market_intelligence_storage.py",
+   "subsystem": "tests",
+   "tests_for": "market_intelligence_storage",
+   "tokens_est": 1418
+  },
+  {
+   "bytes": 29993,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_memory.py",
+   "subsystem": "tests",
+   "tests_for": "memory",
+   "tokens_est": 7499
+  },
+  {
+   "bytes": 13230,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_memory_bridge.py",
+   "subsystem": "tests",
+   "tests_for": "memory_bridge",
+   "tokens_est": 3308
+  },
+  {
+   "bytes": 8163,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_memory_injection_end_to_end.py",
+   "subsystem": "tests",
+   "tests_for": "memory_injection_end_to_end",
+   "tokens_est": 2041
+  },
+  {
+   "bytes": 5803,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_memory_orchestration_boundary.py",
+   "subsystem": "tests",
+   "tests_for": "memory_orchestration_boundary",
+   "tokens_est": 1451
+  },
+  {
+   "bytes": 1127,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_memory_retrieval.py",
+   "subsystem": "tests",
+   "tests_for": "memory_retrieval",
+   "tokens_est": 282
+  },
+  {
+   "bytes": 867,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_meta_invention_distill.py",
+   "subsystem": "tests",
+   "tests_for": "meta_invention_distill",
+   "tokens_est": 217
+  },
+  {
+   "bytes": 2798,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_migration_mirror.py",
+   "subsystem": "tests",
+   "tests_for": "migration_mirror",
+   "tokens_est": 700
+  },
+  {
+   "bytes": 29421,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_notion_memory.py",
+   "subsystem": "tests",
+   "tests_for": "notion_memory",
+   "tokens_est": 7356
+  },
+  {
+   "bytes": 31257,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_notion_rest.py",
+   "subsystem": "tests",
+   "tests_for": "notion_rest",
+   "tokens_est": 7815
+  },
+  {
+   "bytes": 2088,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_notion_smoke.py",
+   "subsystem": "tests",
+   "tests_for": "notion_smoke",
+   "tokens_est": 522
+  },
+  {
+   "bytes": 10966,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_offsite_backup.py",
+   "subsystem": "tests",
+   "tests_for": "offsite_backup",
+   "tokens_est": 2742
+  },
+  {
+   "bytes": 22653,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_openai_responses.py",
+   "subsystem": "tests",
+   "tests_for": "openai_responses",
+   "tokens_est": 5664
+  },
+  {
+   "bytes": 2768,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_persistence_benchmarks.py",
+   "subsystem": "tests",
+   "tests_for": "persistence_benchmarks",
+   "tokens_est": 692
+  },
+  {
+   "bytes": 2905,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_persistence_comparison.py",
+   "subsystem": "tests",
+   "tests_for": "persistence_comparison",
+   "tokens_est": 727
+  },
+  {
+   "bytes": 16519,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_promptspec.py",
+   "subsystem": "tests",
+   "tests_for": "promptspec",
+   "tokens_est": 4129
+  },
+  {
+   "bytes": 18170,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_provenance_lifecycle.py",
+   "subsystem": "tests",
+   "tests_for": "provenance_lifecycle",
+   "tokens_est": 4543
+  },
+  {
+   "bytes": 9812,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_provider_usage_store.py",
+   "subsystem": "tests",
+   "tests_for": "provider_usage_store",
+   "tokens_est": 2453
+  },
+  {
+   "bytes": 1767,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_python_support_metadata.py",
+   "subsystem": "tests",
+   "tests_for": "python_support_metadata",
+   "tokens_est": 442
+  },
+  {
+   "bytes": 1883,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_readme_badges.py",
+   "subsystem": "tests",
+   "tests_for": "readme_badges",
+   "tokens_est": 471
+  },
+  {
+   "bytes": 3148,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_repo_atlas.py",
+   "subsystem": "tests",
+   "tests_for": "repo_atlas",
+   "tokens_est": 787
+  },
+  {
+   "bytes": 2519,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_repository_contract.py",
+   "subsystem": "tests",
+   "tests_for": "repository_contract",
+   "tokens_est": 630
+  },
+  {
+   "bytes": 8320,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_repository_corpus.py",
+   "subsystem": "tests",
+   "tests_for": "repository_corpus",
+   "tokens_est": 2080
+  },
+  {
+   "bytes": 10516,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_repository_corpus_adaptation.py",
+   "subsystem": "tests",
+   "tests_for": "repository_corpus_adaptation",
+   "tokens_est": 2629
+  },
+  {
+   "bytes": 4491,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_research_acquisition.py",
+   "subsystem": "tests",
+   "tests_for": "research_acquisition",
+   "tokens_est": 1123
+  },
+  {
+   "bytes": 8394,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_research_evidence.py",
+   "subsystem": "tests",
+   "tests_for": "research_evidence",
+   "tokens_est": 2099
+  },
+  {
+   "bytes": 3679,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_resource_authorization.py",
+   "subsystem": "tests",
+   "tests_for": "resource_authorization",
+   "tokens_est": 920
+  },
+  {
+   "bytes": 14755,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_runtime.py",
+   "subsystem": "tests",
+   "tests_for": "runtime",
+   "tokens_est": 3689
+  },
+  {
+   "bytes": 1746,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_runtime_benchmarks.py",
+   "subsystem": "tests",
+   "tests_for": "runtime_benchmarks",
+   "tokens_est": 437
+  },
+  {
+   "bytes": 52715,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_runtime_core.py",
+   "subsystem": "tests",
+   "tests_for": "runtime_core",
+   "tokens_est": 13179
+  },
+  {
+   "bytes": 22685,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_security_store.py",
+   "subsystem": "tests",
+   "tests_for": "security_store",
+   "tokens_est": 5672
+  },
+  {
+   "bytes": 7329,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_service.py",
+   "subsystem": "tests",
+   "tests_for": "service",
+   "tokens_est": 1833
+  },
+  {
+   "bytes": 5879,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_skill_adoption_security.py",
+   "subsystem": "tests",
+   "tests_for": "skill_adoption_security",
+   "tokens_est": 1470
+  },
+  {
+   "bytes": 21837,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_skill_update_apply_atomic.py",
+   "subsystem": "tests",
+   "tests_for": "skill_update_apply_atomic",
+   "tokens_est": 5460
+  },
+  {
+   "bytes": 12994,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_skill_validation.py",
+   "subsystem": "tests",
+   "tests_for": "skill_validation",
+   "tokens_est": 3249
+  },
+  {
+   "bytes": 3868,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_solvers_distill.py",
+   "subsystem": "tests",
+   "tests_for": "solvers_distill",
+   "tokens_est": 967
+  },
+  {
+   "bytes": 14462,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_sqlite_session_parity.py",
+   "subsystem": "tests",
+   "tests_for": "sqlite_session_parity",
+   "tokens_est": 3612
+  },
+  {
+   "bytes": 40104,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_sqlite_sessions.py",
+   "subsystem": "tests",
+   "tests_for": "sqlite_sessions",
+   "tokens_est": 10026
+  },
+  {
+   "bytes": 31904,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_sqlite_worker_registry.py",
+   "subsystem": "tests",
+   "tests_for": "sqlite_worker_registry",
+   "tokens_est": 7976
+  },
+  {
+   "bytes": 8427,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_status_page.py",
+   "subsystem": "tests",
+   "tests_for": "status_page",
+   "tokens_est": 2107
+  },
+  {
+   "bytes": 16672,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_strategy.py",
+   "subsystem": "tests",
+   "tests_for": "strategy",
+   "tokens_est": 4168
+  },
+  {
+   "bytes": 6690,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_strategy_evidence.py",
+   "subsystem": "tests",
+   "tests_for": "strategy_evidence",
+   "tokens_est": 1673
+  },
+  {
+   "bytes": 10614,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_strategy_evidence_store.py",
+   "subsystem": "tests",
+   "tests_for": "strategy_evidence_store",
+   "tokens_est": 2654
+  },
+  {
+   "bytes": 2911,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_strategy_host.py",
+   "subsystem": "tests",
+   "tests_for": "strategy_host",
+   "tokens_est": 728
+  },
+  {
+   "bytes": 7934,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_strategy_promotion.py",
+   "subsystem": "tests",
+   "tests_for": "strategy_promotion",
+   "tokens_est": 1984
+  },
+  {
+   "bytes": 2349,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_strategy_replay.py",
+   "subsystem": "tests",
+   "tests_for": "strategy_replay",
+   "tokens_est": 588
+  },
+  {
+   "bytes": 24993,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_strategy_store.py",
+   "subsystem": "tests",
+   "tests_for": "strategy_store",
+   "tokens_est": 6249
+  },
+  {
+   "bytes": 6435,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_supervisor_lock.py",
+   "subsystem": "tests",
+   "tests_for": "supervisor_lock",
+   "tokens_est": 1609
+  },
+  {
+   "bytes": 1626,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_swarm_harness_distill.py",
+   "subsystem": "tests",
+   "tests_for": "swarm_harness_distill",
+   "tokens_est": 407
+  },
+  {
+   "bytes": 5035,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_swarm_self_improve.py",
+   "subsystem": "tests",
+   "tests_for": "swarm_self_improve",
+   "tokens_est": 1259
+  },
+  {
+   "bytes": 3621,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_task_execution_context.py",
+   "subsystem": "tests",
+   "tests_for": "task_execution_context",
+   "tokens_est": 906
+  },
+  {
+   "bytes": 90522,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_tasks.py",
+   "subsystem": "tests",
+   "tests_for": "tasks",
+   "tokens_est": 22631
+  },
+  {
+   "bytes": 4747,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_token_budgets.py",
+   "subsystem": "tests",
+   "tests_for": "token_budgets",
+   "tokens_est": 1187
+  },
+  {
+   "bytes": 9786,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_tool_bridge.py",
+   "subsystem": "tests",
+   "tests_for": "tool_bridge",
+   "tokens_est": 2447
+  },
+  {
+   "bytes": 11024,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_tool_idempotency.py",
+   "subsystem": "tests",
+   "tests_for": "tool_idempotency",
+   "tokens_est": 2756
+  },
+  {
+   "bytes": 30585,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_tools.py",
+   "subsystem": "tests",
+   "tests_for": "tools",
+   "tokens_est": 7647
+  },
+  {
+   "bytes": 3735,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_tools_provenance_wiring.py",
+   "subsystem": "tests",
+   "tests_for": "tools_provenance_wiring",
+   "tokens_est": 934
+  },
+  {
+   "bytes": 843,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_trust_boundary_optional.py",
+   "subsystem": "tests",
+   "tests_for": "trust_boundary_optional",
+   "tokens_est": 211
+  },
+  {
+   "bytes": 610,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_unicode_validation.py",
+   "subsystem": "tests",
+   "tests_for": "unicode_validation",
+   "tokens_est": 151
+  },
+  {
+   "bytes": 2182,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_verify_local.py",
+   "subsystem": "tests",
+   "tests_for": "verify_local",
+   "tokens_est": 546
+  },
+  {
+   "bytes": 3097,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_visual_prompt_benchmark.py",
+   "subsystem": "tests",
+   "tests_for": "visual_prompt_benchmark",
+   "tokens_est": 775
+  },
+  {
+   "bytes": 5602,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_worker_process.py",
+   "subsystem": "tests",
+   "tests_for": "worker_process",
+   "tokens_est": 1401
+  },
+  {
+   "bytes": 9492,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_worker_protocol.py",
+   "subsystem": "tests",
+   "tests_for": "worker_protocol",
+   "tokens_est": 2373
+  },
+  {
+   "bytes": 30919,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_worker_registry.py",
+   "subsystem": "tests",
+   "tests_for": "worker_registry",
+   "tokens_est": 7730
+  },
+  {
+   "bytes": 5496,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_worker_transport.py",
+   "subsystem": "tests",
+   "tests_for": "worker_transport",
+   "tokens_est": 1374
+  },
+  {
+   "bytes": 11372,
+   "path": "tools/inspect_human_base_meshes.py",
+   "subsystem": "root",
+   "tokens_est": 2843
+  },
+  {
+   "bytes": 25587,
+   "path": "tools/rigify_stylized_male_base.py",
+   "subsystem": "root",
+   "tokens_est": 6397
+  },
+  {
+   "bytes": 12359,
+   "path": "tools/visual_production_runtime_smoke.py",
+   "subsystem": "root",
+   "tokens_est": 3090
+  }
+ ],
+ "lessons": [
+  {
+   "eval": "tests/test_eval_harness.py quality gates; tokens/successful-task",
+   "id": "L1-sequential-github",
+   "lesson": "Parallel GitHub reviewers burn rate budget into 429; one sequential executor, ~3 calls/PR."
+  },
+  {
+   "eval": "eval_harness quality gate: evidence required",
+   "id": "L2-429-substring",
+   "lesson": "'429' substring in comment IDs/SHAs is not a rate limit; check response status."
+  },
+  {
+   "eval": "atlas gate note on .github/",
+   "id": "L3-workflows-403",
+   "lesson": "GitHub App lacks workflows permission; record exact fix, never weaken CI."
+  },
+  {
+   "eval": "capri_runtime/eval_harness.py waiver-honesty gate",
+   "id": "L4-waiver-honesty",
+   "lesson": "Not-run trials/smokes and unverified migrations recorded as waived/unverified, never verified."
+  },
+  {
+   "eval": "swarm_harness tests: env never enables HTTP",
+   "id": "L5-network-opt-in",
+   "lesson": "Network off by default; env-selected HTTP backend fails host opt-in gate; NullLLM default."
+  },
+  {
+   "eval": "tests/test_provenance_lifecycle.py skip-honest",
+   "id": "L6-optional-dep",
+   "lesson": "Heavy deps optional: guarded import, fail closed, optional extra (PyNaCl pattern)."
+  },
+  {
+   "eval": "atlas routes distill-arena; tracker inventory",
+   "id": "L7-distill-closure",
+   "lesson": "One subsystem per main-based PR; closure + blob SHAs; decouple unlanded imports host-injected."
+  },
+  {
+   "eval": "eval_harness evidence-link gate",
+   "id": "L8-evidence-record",
+   "lesson": "Evidence images in PR comment/ledger, not unsolicited in chat."
+  },
+  {
+   "eval": "tests/test_repo_atlas.py packet savings vs naive read",
+   "id": "L9-atlas-first",
+   "lesson": "Read atlas + context packet before tree; smallest high-signal context; search before fetch."
+  }
+ ],
+ "routes": {
+  "ci-pr": {
+   "files": [
+    "AGENTS.md",
+    ".github/workflows/quality.yml"
+   ],
+   "keywords": [
+    "ci",
+    "workflow",
+    "pr",
+    "merge",
+    "branch"
+   ],
+   "tokens_est": 6107
+  },
+  "distill-arena": {
+   "files": [
+    "docs/DISTILL_RESEARCH_INDEX.md",
+    "AGENTS.md"
+   ],
+   "keywords": [
+    "distill",
+    "arena",
+    "332",
+    "341",
+    "342",
+    "slice"
+   ],
+   "tokens_est": 5786
+  },
+  "eval-token": {
+   "files": [
+    "capri_runtime/eval_harness.py",
+    "capri_runtime/eval_journal.py",
+    "capri_runtime/eval_recording.py",
+    "capri_runtime/token_estimate.py",
+    "capri_runtime/budgets.py",
+    "docs/EVAL_HARNESS.md"
+   ],
+   "keywords": [
+    "eval",
+    "token",
+    "journal",
+    "usage",
+    "budget",
+    "measure"
+   ],
+   "tokens_est": 14036
+  },
+  "memory-notion": {
+   "files": [
+    "capri_runtime/memory.py",
+    "capri_runtime/memory_bridge.py",
+    "capri_runtime/notion_memory.py",
+    "AGENTS.md"
+   ],
+   "keywords": [
+    "memory",
+    "notion",
+    "ledger",
+    "snapshot",
+    "registry"
+   ],
+   "tokens_est": 29799
+  },
+  "skills": {
+   "files": [
+    "skill_registry.py",
+    "skill_adoption.py",
+    "skill_evolution.py",
+    "skill_update_apply.py"
+   ],
+   "keywords": [
+    "skill",
+    "adoption",
+    "evolution"
+   ],
+   "tokens_est": 18280
+  },
+  "swarm-solvers": {
+   "files": [
+    "swarm_harness.py",
+    "swarm_self_improve.py",
+    "solve_engine.py"
+   ],
+   "keywords": [
+    "swarm",
+    "solver",
+    "sat",
+    "knapsack",
+    "tsp",
+    "coloring"
+   ],
+   "tokens_est": 34100
+  },
+  "trust-security": {
+   "files": [
+    "capri_runtime/trust_boundary.py",
+    "capri_runtime/instruction_override_guard.py",
+    "capri_runtime/tools.py",
+    "tests/test_instruction_override_guard.py",
+    "tests/test_provenance_lifecycle.py"
+   ],
+   "keywords": [
+    "trust",
+    "provenance",
+    "guard",
+    "injection",
+    "security",
+    "324"
+   ],
+   "tokens_est": 33724
+  }
+ },
+ "schema": "capri-repo-atlas/v1",
+ "subsystems": {
+  "c-bot": {
+   "files": 15,
+   "gates": [],
+   "tokens_est": 52684
+  },
+  "ci": {
+   "files": 13,
+   "gates": [
+    "workflows permission: App cannot edit; record fix, never weaken CI"
+   ],
+   "tokens_est": 9330
+  },
+  "coordination": {
+   "files": 9,
+   "gates": [
+    "claims coordinate, never authorize",
+    "bounded orchestration",
+    "leases/idempotency"
+   ],
+   "tokens_est": 46346
+  },
+  "core-cli": {
+   "files": 18,
+   "gates": [
+    "entry: capri = capri_core.__main__:main"
+   ],
+   "tokens_est": 82186
+  },
+  "docs": {
+   "files": 88,
+   "gates": [
+    "subordinate to AGENTS.md + Protocol v1"
+   ],
+   "tokens_est": 180131
+  },
+  "eval": {
+   "files": 4,
+   "gates": [
+    "unavailable actuals stay unavailable"
+   ],
+   "tokens_est": 7947
+  },
+  "host": {
+   "files": 2,
+   "gates": [
+    "host owns identity/secrets/budgets"
+   ],
+   "tokens_est": 23893
+  },
+  "memory": {
+   "files": 7,
+   "gates": [
+    "provenance required",
+    "preservation-first; invalidate, never delete",
+    "additive dated updates only"
+   ],
+   "tokens_est": 39366
+  },
+  "research": {
+   "files": 12,
+   "gates": [
+    "primary sources; evidence vs inference",
+    "curated; subordinate to AGENTS.md"
+   ],
+   "tokens_est": 25156
+  },
+  "root": {
+   "files": 57,
+   "gates": [],
+   "tokens_est": 99751
+  },
+  "runtime": {
+   "files": 28,
+   "gates": [],
+   "tokens_est": 161106
+  },
+  "rust": {
+   "files": 4,
+   "gates": [],
+   "tokens_est": 8803
+  },
+  "self-improvement": {
+   "files": 4,
+   "gates": [
+    "adoption security gates"
+   ],
+   "tokens_est": 18280
+  },
+  "skills": {
+   "files": 10,
+   "gates": [
+    "per-skill provenance; never bulk import"
+   ],
+   "tokens_est": 9769
+  },
+  "solvers": {
+   "files": 7,
+   "gates": [
+    "brute-force verified"
+   ],
+   "tokens_est": 35252
+  },
+  "swarm": {
+   "files": 2,
+   "gates": [
+    "network off by default; NullLLM default"
+   ],
+   "tokens_est": 24041
+  },
+  "tests": {
+   "files": 116,
+   "gates": [
+    "tests only for landed subsystems"
+   ],
+   "tokens_est": 331959
+  },
+  "token-economy": {
+   "files": 3,
+   "gates": [
+    "fail-closed when set",
+    "actuals from provider telemetry",
+    "estimator, not tokenizer"
+   ],
+   "tokens_est": 12657
+  },
+  "trust": {
+   "files": 3,
+   "gates": [
+    "fail-closed pattern layer",
+    "host composition explicit; guard+verifier before handler",
+    "issue #324 gate; PyNaCl optional, fail-closed"
+   ],
+   "tokens_est": 27127
+  }
+ },
+ "total_files": 402,
+ "total_tokens_est": 1195784
+}
