@@ -99,7 +99,10 @@ def _summarize_group(rows: list[TaskRecord]) -> dict[str, Any]:
     successes = [r for r in rows if r.success]
     measured = [r for r in rows if r.tokens_used is not None]
     total_tokens = sum(r.tokens_used or 0 for r in measured)
+    actual_measured = [r for r in rows if r.tokens_actual is not None]
+    total_actual_tokens = sum(r.tokens_actual or 0 for r in actual_measured)
     all_attempts_measured = len(measured) == len(rows)
+    all_attempts_actual_measured = len(actual_measured) == len(rows)
     component_fields = (
         "input_tokens_actual", "output_tokens_actual",
         "cache_read_tokens_actual", "cache_write_tokens_actual",
@@ -124,13 +127,18 @@ def _summarize_group(rows: list[TaskRecord]) -> dict[str, Any]:
         "unmeasured_successes": sum(1 for r in successes if r.tokens_used is None),
         "tokens_total_measured": total_tokens if measured else None,
         "tokens_total_complete": total_tokens if all_attempts_measured else None,
+        "tokens_total_actual_all_attempts": total_actual_tokens if actual_measured else None,
+        "tokens_total_actual_complete": (
+            total_actual_tokens if all_attempts_actual_measured else None
+        ),
+        "actual_usage_complete": all_attempts_actual_measured,
         "tokens_per_verified_success": (
-            total_tokens / len(successes)
-            if all_attempts_measured and successes else None
+            total_actual_tokens / len(successes)
+            if all_attempts_actual_measured and successes else None
         ),
         "tokens_per_successful_task": (
-            total_tokens / len(successes)
-            if all_attempts_measured and successes else None
+            total_actual_tokens / len(successes)
+            if all_attempts_actual_measured and successes else None
         ),
         "usage_components_complete": bool(rows) and all(
             all(getattr(r, name) is not None for name in component_fields)
