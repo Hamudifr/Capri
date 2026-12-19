@@ -648,6 +648,12 @@
    "tokens_est": 10154
   },
   {
+   "bytes": 9382,
+   "path": "capri_runtime/fuzzy_match.py",
+   "subsystem": "runtime",
+   "tokens_est": 2343
+  },
+  {
    "bytes": 9961,
    "path": "capri_runtime/goal_coordinator.py",
    "subsystem": "runtime",
@@ -2229,6 +2235,14 @@
    "tokens_est": 4559
   },
   {
+   "bytes": 5653,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_fuzzy_match.py",
+   "subsystem": "tests",
+   "tests_for": "fuzzy_match",
+   "tokens_est": 1412
+  },
+  {
    "bytes": 12892,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_goal_coordinator.py",
@@ -3250,9 +3264,9 @@
    "tokens_est": 99751
   },
   "runtime": {
-   "files": 33,
+   "files": 34,
    "gates": [],
-   "tokens_est": 191987
+   "tokens_est": 194330
   },
   "rust": {
    "files": 4,
@@ -3288,11 +3302,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 130,
+   "files": 131,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 359769
+   "tokens_est": 361181
   },
   "token-economy": {
    "files": 3,
@@ -3313,6 +3327,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 427,
- "total_tokens_est": 1260776
+ "total_files": 429,
+ "total_tokens_est": 1264531
 }
