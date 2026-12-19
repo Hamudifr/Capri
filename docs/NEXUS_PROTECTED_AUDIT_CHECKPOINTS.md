@@ -309,6 +309,29 @@ verifies across the rotation boundary. Compromise recovery rotates with
 it fails verification, and the host must re-anchor from a trusted
 checkpoint under the new key. Key IDs are never reused. Keys are provisioned,
 backed up, and destroyed by the host outside the repository and databases;
-this repository provisions no keys. Writer cadence, host fencing, and
-restore validation remain host configuration, and the supervisor
-operational contract (#246 item 2) is still open.
+this repository provisions no keys. Host fencing integration and restore
+drills remain host configuration (#246).
+
+## Checkpoint writer coordinator (implemented, phase 4)
+
+`capri_runtime/checkpoint_writer.py` (`CheckpointWriter`) is the
+host-composed writer: the host supplies store, signer, verifier, fencing
+lease epoch, exclusive fence, stream-position readers, pending-marker
+check, clock, and cadence policy (`min_interval_seconds`,
+`min_sequence_advance`); the coordinator starts no scheduler and
+provisions no keys or store. `write_once()` verifies the full external
+history before extending it, blocks on pending markers, fencing-epoch
+regression, database-identity change, and sequence rollback, appends with
+generation compare-and-swap, and reads back + verifies before reporting
+success. A CAS conflict discards the candidate, reloads, re-captures both
+positions under the fence, and retries bounded times. An ambiguous append
+is reconciled by reading the store (`recovered` if the intended
+generation landed, otherwise `reconciliation_required` health) — never by
+blindly appending another generation. No-advance writes skip without
+burning a generation; `force` bypasses cadence only. Health state
+(`never_written|healthy|blocked|reconciliation_required`, generation,
+unanchored tails) is explicit via `health()`. Evidence:
+`tests/test_checkpoint_writer_246.py`. Remaining #246 host gates: phase 5
+host integration (enforceable lease + quiesced capture in production,
+local-only vs checkpointed policy), production cadence choice, restore
+drills, and any dispatch decision. This is not production authorization.
