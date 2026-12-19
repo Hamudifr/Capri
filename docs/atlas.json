@@ -612,6 +612,12 @@
    "tokens_est": 3468
   },
   {
+   "bytes": 1749,
+   "path": "capri_runtime/checkpoint_host_policy.py",
+   "subsystem": "runtime",
+   "tokens_est": 438
+  },
+  {
    "bytes": 5765,
    "path": "capri_runtime/checkpoint_restore_pair.py",
    "subsystem": "runtime",
@@ -2351,6 +2357,14 @@
    "tokens_est": 951
   },
   {
+   "bytes": 951,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_checkpoint_host_policy_246.py",
+   "subsystem": "tests",
+   "tests_for": "checkpoint_host_policy_246",
+   "tokens_est": 238
+  },
+  {
    "bytes": 3731,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_checkpoint_restore_pair_246.py",
@@ -3717,9 +3731,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 56,
+   "files": 57,
    "gates": [],
-   "tokens_est": 248196
+   "tokens_est": 248634
   },
   "rust": {
    "files": 4,
@@ -3755,11 +3769,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 157,
+   "files": 158,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 402965
+   "tokens_est": 403203
   },
   "token-economy": {
    "files": 3,
@@ -3780,6 +3794,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 489,
- "total_tokens_est": 1373413
+ "total_files": 491,
+ "total_tokens_est": 1374089
 }
