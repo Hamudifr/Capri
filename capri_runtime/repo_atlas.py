@@ -1,0 +1,268 @@
+"""Repo Atlas: deterministic map + budget-capped context packets for AI agents.
+
+Problem: an AI dropped into this repo reads whole trees/pages to find the
+few files a task needs, burning tokens and still missing gates.
+Invention: a generated, machine-readable atlas (subsystems, entry points,
+tests, docs, gates, per-file token cost, task->files routes, lessons with
+eval links) plus a context-packet CLI that, given a task, returns the
+minimal ranked file list with reasons under a token budget.
+
+Deterministic: same tree -> same atlas bytes (sorted, no timestamps).
+Stdlib only. Token costs are chars/4 estimates, never provider actuals.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv"}
+BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf",
+              ".zip", ".gz", ".woff", ".woff2", ".mp3", ".mp4", ".blend",
+              ".pyc", ".so", ".dll", ".dylib", ".bin", ".db", ".sqlite"}
+MAX_FILE_BYTES = 2_000_000
+
+# path prefix -> (subsystem, gate note)
+SUBSYSTEMS: list[tuple[str, str, str]] = [
+    ("capri_runtime/trust_boundary", "trust", "issue #324 gate; PyNaCl optional, fail-closed"),
+    ("capri_runtime/instruction_override_guard", "trust", "fail-closed pattern layer"),
+    ("capri_runtime/tools", "trust", "host composition explicit; guard+verifier before handler"),
+    ("capri_runtime/eval_", "eval", "unavailable actuals stay unavailable"),
+    ("capri_runtime/memory", "memory", "preservation-first; invalidate, never delete"),
+    ("capri_runtime/notion", "memory", "additive dated updates only"),
+    ("capri_runtime/knowledge", "memory", "provenance required"),
+    ("capri_runtime/research", "research", "primary sources; evidence vs inference"),
+    ("capri_runtime/agent_forum", "coordination", "claims coordinate, never authorize"),
+    ("capri_runtime/worker", "coordination", "leases/idempotency"),
+    ("capri_runtime/dispatch", "coordination", "bounded orchestration"),
+    ("capri_runtime/budgets", "token-economy", "fail-closed when set"),
+    ("capri_runtime/token_estimate", "token-economy", "estimator, not tokenizer"),
+    ("capri_runtime/provider_usage", "token-economy", "actuals from provider telemetry"),
+    ("capri_runtime/host", "host", "host owns identity/secrets/budgets"),
+    ("capri_runtime/", "runtime", ""),
+    ("capri_core/", "core-cli", "entry: capri = capri_core.__main__:main"),
+    ("skills/", "skills", "per-skill provenance; never bulk import"),
+    ("tests/", "tests", "tests only for landed subsystems"),
+    ("docs/", "docs", "subordinate to AGENTS.md + Protocol v1"),
+    ("evals/", "eval", ""),
+    ("research/", "research", "curated; subordinate to AGENTS.md"),
+    ("solve_", "solvers", "brute-force verified"),
+    ("swarm", "swarm", "network off by default; NullLLM default"),
+    ("skill_", "self-improvement", "adoption security gates"),
+    ("c/", "c-bot", ""),
+    ("rust/", "rust", ""),
+    (".github/", "ci", "workflows permission: App cannot edit; record fix, never weaken CI"),
+]
+
+ROUTES: dict[str, dict[str, Any]] = {
+    "trust-security": {"keywords": ["trust", "provenance", "guard", "injection", "security", "324"],
+                       "files": ["capri_runtime/trust_boundary.py", "capri_runtime/instruction_override_guard.py",
+                                 "capri_runtime/tools.py", "tests/test_instruction_override_guard.py",
+                                 "tests/test_provenance_lifecycle.py"]},
+    "eval-token": {"keywords": ["eval", "token", "journal", "usage", "budget", "measure"],
+                   "files": ["capri_runtime/eval_harness.py", "capri_runtime/eval_journal.py",
+                             "capri_runtime/eval_recording.py", "capri_runtime/token_estimate.py",
+                             "capri_runtime/budgets.py", "docs/EVAL_HARNESS.md"]},
+    "memory-notion": {"keywords": ["memory", "notion", "ledger", "snapshot", "registry"],
+                      "files": ["capri_runtime/memory.py", "capri_runtime/memory_bridge.py",
+                                "capri_runtime/notion_memory.py", "AGENTS.md"]},
+    "distill-arena": {"keywords": ["distill", "arena", "332", "341", "342", "slice"],
+                      "files": ["docs/DISTILL_RESEARCH_INDEX.md", "AGENTS.md"]},
+    "skills": {"keywords": ["skill", "adoption", "evolution"],
+               "files": ["skill_registry.py", "skill_adoption.py", "skill_evolution.py",
+                         "skill_update_apply.py"]},
+    "swarm-solvers": {"keywords": ["swarm", "solver", "sat", "knapsack", "tsp", "coloring"],
+                      "files": ["swarm_harness.py", "swarm_self_improve.py", "solve_engine.py"]},
+    "ci-pr": {"keywords": ["ci", "workflow", "pr", "merge", "branch"],
+              "files": ["AGENTS.md", ".github/workflows/quality.yml"]},
+}
+
+# Lesson -> eval loop: every lesson names the eval/test that would catch
+# its regression. Packet includes lessons matching the task.
+LESSONS: list[dict[str, str]] = [
+    {"id": "L1-sequential-github", "lesson": "Parallel GitHub reviewers burn rate budget into 429; one sequential executor, ~3 calls/PR.",
+     "eval": "tests/test_eval_harness.py quality gates; tokens/successful-task"},
+    {"id": "L2-429-substring", "lesson": "'429' substring in comment IDs/SHAs is not a rate limit; check response status.",
+     "eval": "eval_harness quality gate: evidence required"},
+    {"id": "L3-workflows-403", "lesson": "GitHub App lacks workflows permission; record exact fix, never weaken CI.",
+     "eval": "atlas gate note on .github/"},
+    {"id": "L4-waiver-honesty", "lesson": "Not-run trials/smokes and unverified migrations recorded as waived/unverified, never verified.",
+     "eval": "capri_runtime/eval_harness.py waiver-honesty gate"},
+    {"id": "L5-network-opt-in", "lesson": "Network off by default; env-selected HTTP backend fails host opt-in gate; NullLLM default.",
+     "eval": "swarm_harness tests: env never enables HTTP"},
+    {"id": "L6-optional-dep", "lesson": "Heavy deps optional: guarded import, fail closed, optional extra (PyNaCl pattern).",
+     "eval": "tests/test_provenance_lifecycle.py skip-honest"},
+    {"id": "L7-distill-closure", "lesson": "One subsystem per main-based PR; closure + blob SHAs; decouple unlanded imports host-injected.",
+     "eval": "atlas routes distill-arena; tracker inventory"},
+    {"id": "L8-evidence-record", "lesson": "Evidence images in PR comment/ledger, not unsolicited in chat.",
+     "eval": "eval_harness evidence-link gate"},
+    {"id": "L9-atlas-first", "lesson": "Read atlas + context packet before tree; smallest high-signal context; search before fetch.",
+     "eval": "tests/test_repo_atlas.py packet savings vs naive read"},
+]
+
+
+def estimate_tokens(text_len: int) -> int:
+    return -(-text_len // 4) if text_len else 0
+
+
+def classify(rel: str) -> tuple[str, str]:
+    for prefix, subsystem, gate in SUBSYSTEMS:
+        if rel.startswith(prefix):
+            return subsystem, gate
+    return "root", ""
+
+
+def scan(root: Path) -> list[dict[str, Any]]:
+    files = []
+    for path in sorted(root.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(root).as_posix()
+        if any(part in SKIP_DIRS for part in path.relative_to(root).parts):
+            continue
+        if path.name in {"atlas.json", "AI_ATLAS.md"}:  # generated; self-reference
+            continue
+        if path.suffix.lower() in BINARY_EXT or path.stat().st_size > MAX_FILE_BYTES:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="strict")
+        except (UnicodeDecodeError, OSError):
+            continue
+        subsystem, gate = classify(rel)
+        entry = {"path": rel, "subsystem": subsystem, "bytes": len(text.encode()),
+                 "tokens_est": estimate_tokens(len(text))}
+        if gate:
+            entry["gate"] = gate
+        if rel.startswith("tests/test_"):
+            entry["tests_for"] = rel[len("tests/test_"):-3]
+        files.append(entry)
+    return files
+
+
+def build_atlas(root: Path) -> dict[str, Any]:
+    files = scan(root)
+    by_path = {f["path"]: f for f in files}
+    subsystems: dict[str, dict[str, Any]] = {}
+    for f in files:
+        s = subsystems.setdefault(f["subsystem"], {"files": 0, "tokens_est": 0, "gates": []})
+        s["files"] += 1
+        s["tokens_est"] += f["tokens_est"]
+        if f.get("gate") and f["gate"] not in s["gates"]:
+            s["gates"].append(f["gate"])
+    routes = {}
+    for name, route in ROUTES.items():
+        present = [p for p in route["files"] if p in by_path]
+        routes[name] = {"keywords": route["keywords"], "files": present,
+                        "tokens_est": sum(by_path[p]["tokens_est"] for p in present)}
+    return {
+        "schema": "capri-repo-atlas/v1",
+        "total_files": len(files),
+        "total_tokens_est": sum(f["tokens_est"] for f in files),
+        "entry_points": ["capri = capri_core.__main__:main", "AGENTS.md (60-second AI start)",
+                         "docs/AI_ATLAS.md", "python -m capri_runtime.repo_atlas packet '<task>'"],
+        "subsystems": dict(sorted(subsystems.items())),
+        "routes": routes,
+        "lessons": LESSONS,
+        "files": files,
+    }
+
+
+def context_packet(atlas: dict[str, Any], query: str, budget: int = 8000) -> dict[str, Any]:
+    words = [w for w in re.split(r"[^a-z0-9]+", query.lower()) if len(w) > 2]
+    scored: dict[str, dict[str, Any]] = {}
+    for name, route in atlas["routes"].items():
+        hits = [w for w in words if any(w in k or k in w for k in route["keywords"])]
+        if hits:
+            for p in route["files"]:
+                e = scored.setdefault(p, {"path": p, "score": 0, "why": []})
+                e["score"] += 10 * len(hits)
+                e["why"].append(f"route {name} ({','.join(hits)})")
+    for f in atlas["files"]:
+        hits = [w for w in words if w in f["path"].lower() or w in f["subsystem"]]
+        if hits:
+            e = scored.setdefault(f["path"], {"path": f["path"], "score": 0, "why": []})
+            e["score"] += 3 * len(hits)
+            e["why"].append(f"path/subsystem match ({','.join(hits)})")
+    by_path = {f["path"]: f for f in atlas["files"]}
+    ranked = sorted(scored.values(), key=lambda e: (-e["score"], e["path"]))
+    chosen, spent = [], 0
+    for e in ranked:
+        cost = by_path[e["path"]]["tokens_est"]
+        if chosen and spent + cost > budget:
+            continue
+        chosen.append({**e, "tokens_est": cost, "subsystem": by_path[e["path"]]["subsystem"],
+                       "gate": by_path[e["path"]].get("gate", "")})
+        spent += cost
+    lessons = [l for l in atlas["lessons"]
+               if any(w in (l["id"] + l["lesson"]).lower() for w in words)] or atlas["lessons"][:3]
+    naive = atlas["total_tokens_est"]
+    return {"query": query, "budget": budget, "packet_tokens_est": spent,
+            "naive_repo_tokens_est": naive,
+            "savings_ratio": round(1 - spent / naive, 4) if naive else 0,
+            "files": chosen, "lessons": lessons}
+
+
+def render_markdown(atlas: dict[str, Any]) -> str:
+    lines = ["# AI Atlas — read this before the tree", "",
+             "Generated deterministically by `capri_runtime/repo_atlas.py`.",
+             "Machine-readable twin: `docs/atlas.json`. Token costs are chars/4 estimates.", "",
+             f"Repo: **{atlas['total_files']} files, ~{atlas['total_tokens_est']:,} tokens** naive full read.", "",
+             "## 60-second AI start", "",
+             "1. `AGENTS.md` Golden Rules + mandatory cross-AI gate (claim before work).",
+             "2. This atlas: find your subsystem + gate below.",
+             "3. Context packet: `python -m capri_runtime.repo_atlas packet '<task>' --budget 8000`",
+             "   returns minimal ranked files + why + lessons. Read only those, then JIT-expand.",
+             "4. Merge gates: scan, exact-head CodeQL + Repository contract, clean, squash + head guard.",
+             "5. Finish: ledger entry, claim release, lesson -> eval link if you learned something.", "",
+             "## Entry points", ""]
+    lines += [f"- `{e}`" for e in atlas["entry_points"]]
+    lines += ["", "## Subsystems", "", "| subsystem | files | tokens~ | gates |", "|---|---|---|---|"]
+    for name, s in atlas["subsystems"].items():
+        lines.append(f"| {name} | {s['files']} | {s['tokens_est']:,} | {'; '.join(s['gates'])} |")
+    lines += ["", "## Task routes", "", "| task | start files | tokens~ |", "|---|---|---|"]
+    for name, r in atlas["routes"].items():
+        lines.append(f"| {name} | {', '.join('`'+p+'`' for p in r['files'])} | {r['tokens_est']:,} |")
+    lines += ["", "## Lessons -> eval loop", "",
+              "Every lesson names the eval/test that catches its regression. Packet includes matching lessons.", ""]
+    for l in atlas["lessons"]:
+        lines.append(f"- **{l['id']}**: {l['lesson']} Eval: {l['eval']}")
+    lines += ["", "## Branch hygiene", "",
+              "425 remote branches observed 2026-12-19: fix 128, feat/feature 121, docs 46,",
+              "research 40, distill 18 (merged slices, deletable candidates), capri-termux-claim 22",
+              "(likely stale), arena 2 (trackers #332 stack, keep). Delete nothing without Hamudi",
+              "explicit approval; inventory in PR/issue comment.", ""]
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="repo_atlas")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    g = sub.add_parser("generate"); g.add_argument("--root", default=".")
+    g.add_argument("--out-md", default="docs/AI_ATLAS.md"); g.add_argument("--out-json", default="docs/atlas.json")
+    v = sub.add_parser("verify"); v.add_argument("--root", default=".")
+    v.add_argument("--json", default="docs/atlas.json")
+    p = sub.add_parser("packet"); p.add_argument("query"); p.add_argument("--root", default=".")
+    p.add_argument("--budget", type=int, default=8000)
+    args = ap.parse_args(argv)
+    root = Path(args.root)
+    atlas = build_atlas(root)
+    if args.cmd == "generate":
+        Path(args.out_md).write_text(render_markdown(atlas), encoding="utf-8")
+        Path(args.out_json).write_text(json.dumps(atlas, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        print(f"atlas: {atlas['total_files']} files ~{atlas['total_tokens_est']} tokens")
+    elif args.cmd == "verify":
+        current = Path(args.json).read_text(encoding="utf-8")
+        fresh = json.dumps(atlas, indent=1, sort_keys=True) + "\n"
+        if current != fresh:
+            print("atlas stale: regenerate", file=sys.stderr); return 1
+        print("atlas current")
+    else:
+        print(json.dumps(context_packet(atlas, args.query, args.budget), indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

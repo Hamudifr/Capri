@@ -1,0 +1,72 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from capri_runtime.repo_atlas import build_atlas, context_packet, main, render_markdown
+
+
+def make_repo(root: Path) -> None:
+    (root / "capri_runtime").mkdir(parents=True)
+    (root / "tests").mkdir()
+    (root / "docs").mkdir()
+    (root / "capri_runtime" / "trust_boundary.py").write_text("x = 1\n" * 100)
+    (root / "capri_runtime" / "tools.py").write_text("y = 2\n" * 100)
+    (root / "capri_runtime" / "instruction_override_guard.py").write_text("z = 3\n" * 50)
+    (root / "capri_runtime" / "eval_harness.py").write_text("e = 4\n" * 100)
+    (root / "tests" / "test_instruction_override_guard.py").write_text("t = 5\n" * 20)
+    (root / "tests" / "test_provenance_lifecycle.py").write_text("t = 6\n" * 20)
+    (root / "AGENTS.md").write_text("# rules\n" * 50)
+    for i in range(30):
+        (root / "docs" / f"DOC{i}.md").write_text("filler " * 500)
+
+
+class RepoAtlasTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        make_repo(self.root)
+        self.atlas = build_atlas(self.root)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_deterministic(self):
+        again = build_atlas(self.root)
+        self.assertEqual(json.dumps(self.atlas, sort_keys=True),
+                         json.dumps(again, sort_keys=True))
+
+    def test_subsystems_gates_routes(self):
+        self.assertIn("trust", self.atlas["subsystems"])
+        self.assertTrue(any("#324" in g for g in self.atlas["subsystems"]["trust"]["gates"]))
+        self.assertIn("capri_runtime/trust_boundary.py",
+                      self.atlas["routes"]["trust-security"]["files"])
+
+    def test_packet_ranks_and_saves(self):
+        packet = context_packet(self.atlas, "trust provenance guard 324", budget=2000)
+        paths = [f["path"] for f in packet["files"]]
+        self.assertIn("capri_runtime/trust_boundary.py", paths)
+        self.assertLessEqual(packet["packet_tokens_est"], 2000)
+        self.assertGreater(packet["savings_ratio"], 0.8)
+        self.assertTrue(all(f["why"] for f in packet["files"]))
+
+    def test_packet_includes_lessons(self):
+        packet = context_packet(self.atlas, "waiver honesty eval", budget=4000)
+        self.assertTrue(any("waiver" in l["id"] for l in packet["lessons"]))
+
+    def test_markdown_and_cli_verify(self):
+        md = render_markdown(self.atlas)
+        self.assertIn("60-second AI start", md)
+        self.assertIn("Lessons -> eval loop", md)
+        out_md, out_json = self.root / "AI_ATLAS.md", self.root / "atlas.json"
+        self.assertEqual(main(["generate", "--root", str(self.root),
+                               "--out-md", str(out_md), "--out-json", str(out_json)]), 0)
+        self.assertEqual(main(["verify", "--root", str(self.root), "--json", str(out_json)]), 0)
+        (self.root / "capri_runtime" / "tools.py").write_text("changed\n" * 200)
+        self.assertEqual(main(["verify", "--root", str(self.root), "--json", str(out_json)]), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
