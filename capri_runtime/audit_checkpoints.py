@@ -17,9 +17,11 @@ Trust boundaries (unchanged from the specification):
 - A signature authenticates the configured signer's authorization of the exact
   envelope bytes; it does not prove the payload was truthful.
 
-Phases 4-6 (checkpoint writer cadence, host fencing integration, key rotation
-and restore validation) are not implemented here. Until they are configured,
-the audit mode remains host-local consistency only.
+Key rotation is implemented as a host-supplied HMAC keyring: exactly one
+active signing key, retired keys verify historical checkpoints only, and
+revoked (compromised) keys verify nothing. Checkpoint writer cadence, host
+fencing integration, and restore validation remain host configuration; until
+they are configured, the audit mode remains host-local consistency only.
 """
 
 from __future__ import annotations
@@ -411,6 +413,91 @@ class HmacCheckpointVerifier:
             return False
         expected = hmac.new(self._key, message, hashlib.sha256).digest()
         return hmac.compare_digest(expected, signature)
+
+
+KEY_ACTIVE = "active"
+KEY_RETIRED = "retired"
+KEY_REVOKED = "revoked"
+_KEY_STATUSES = frozenset({KEY_ACTIVE, KEY_RETIRED, KEY_REVOKED})
+
+
+class HmacKeyRing:
+    """Host-supplied HMAC keyring with rotation and compromise revocation.
+
+    Exactly one key is ``active`` and may sign new checkpoints. ``retired``
+    keys verify historical checkpoints only (normal rotation). ``revoked``
+    keys verify nothing: after a compromise the host rotates with
+    ``revoke_previous=True`` and must re-anchor from a trusted checkpoint,
+    because history signed by the compromised key no longer verifies.
+    Keys are never persisted by this object; the host owns provisioning,
+    backup, and destruction.
+    """
+
+    def __init__(self, entries: dict[str, tuple[bytes, str]]) -> None:
+        if not isinstance(entries, dict) or not entries:
+            raise CheckpointEnvelopeError("keyring requires at least one key")
+        cleaned: dict[str, tuple[bytes, str]] = {}
+        active: list[str] = []
+        for key_id, entry in entries.items():
+            kid = _require_text(key_id, "key_id", _KEY_ID_RE, 128)
+            if not isinstance(entry, tuple) or len(entry) != 2:
+                raise CheckpointEnvelopeError("keyring entries are (key, status) pairs")
+            key, status = entry
+            if not isinstance(key, bytes) or len(key) < 32:
+                raise CheckpointEnvelopeError("HMAC key must be at least 32 bytes")
+            if status not in _KEY_STATUSES:
+                raise CheckpointEnvelopeError("unknown key status")
+            if kid in cleaned:
+                raise CheckpointEnvelopeError("duplicate key_id in keyring")
+            cleaned[kid] = (key, status)
+            if status == KEY_ACTIVE:
+                active.append(kid)
+        if len(active) != 1:
+            raise CheckpointEnvelopeError("keyring requires exactly one active key")
+        object.__setattr__(self, "_entries", cleaned)
+        object.__setattr__(self, "_active", active[0])
+
+    @property
+    def key_id(self) -> str:
+        return self._active
+
+    @property
+    def algorithm(self) -> str:
+        return ALGORITHM_HMAC_SHA256
+
+    def status(self, key_id: str) -> str | None:
+        entry = self._entries.get(key_id)
+        return entry[1] if entry else None
+
+    def signer(self) -> HmacCheckpointSigner:
+        return HmacCheckpointSigner(self._entries[self._active][0], self._active)
+
+    def sign(self, key_id: str, message: bytes) -> bytes:
+        if key_id != self._active:
+            raise CheckpointError("only the active key may sign new checkpoints")
+        return self.signer().sign(key_id, message)
+
+    def verify(self, key_id: str, message: bytes, signature: bytes) -> bool:
+        entry = self._entries.get(key_id)
+        if entry is None or entry[1] == KEY_REVOKED:
+            return False
+        return HmacCheckpointVerifier(entry[0], key_id).verify(key_id, message, signature)
+
+    def rotate(self, new_key: bytes, new_key_id: str, *, revoke_previous: bool = False) -> "HmacKeyRing":
+        """Return a new ring signing with ``new_key_id``.
+
+        The previous active key becomes retired (history still verifies), or
+        revoked when ``revoke_previous`` marks a compromise. Reusing an
+        existing key_id is refused so a key_id always names one key.
+        """
+        kid = _require_text(new_key_id, "key_id", _KEY_ID_RE, 128)
+        if kid in self._entries:
+            raise CheckpointEnvelopeError("rotation requires a fresh key_id")
+        entries = dict(self._entries)
+        old_key, _ = entries[self._active]
+        entries[self._active] = (old_key, KEY_REVOKED if revoke_previous else KEY_RETIRED)
+        entries[kid] = (new_key, KEY_ACTIVE)
+        return HmacKeyRing(entries)
 
 
 def previous_checkpoint_digest(previous: StoredCheckpoint) -> str:

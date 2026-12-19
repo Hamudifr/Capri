@@ -28,6 +28,10 @@ from capri_runtime.audit_checkpoints import (
     CompositeCheckpoint,
     HmacCheckpointSigner,
     HmacCheckpointVerifier,
+    HmacKeyRing,
+    KEY_ACTIVE,
+    KEY_RETIRED,
+    KEY_REVOKED,
     InMemoryCheckpointStore,
     LocalChainState,
     SignedCheckpoint,
@@ -826,3 +830,68 @@ class RegistryIntegrationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+KEY2 = b"fedcba9876543210fedcba9876543210"
+
+
+class KeyRotationTests(unittest.TestCase):
+    def _ring(self):
+        return HmacKeyRing({"key-1": (KEY, KEY_ACTIVE)})
+
+    def _history_across_rotation(self, ring_after):
+        ring = self._ring()
+        first = sign_checkpoint(ring.signer(), _checkpoint(generation=1))
+        stored1 = StoredCheckpoint(first, SCOPE, 1, 0, ISSUED_AT)
+        second = sign_checkpoint(
+            ring_after.signer(),
+            _checkpoint(generation=2, previous=previous_checkpoint_digest(stored1),
+                        key_id=ring_after.key_id),
+        )
+        return [stored1, StoredCheckpoint(second, SCOPE, 2, 0, ISSUED_AT)]
+
+    def test_rotation_history_verifies_across_keys(self):
+        rotated = self._ring().rotate(KEY2, "key-2")
+        self.assertEqual(rotated.status("key-1"), KEY_RETIRED)
+        self.assertEqual(rotated.key_id, "key-2")
+        verify_checkpoint_history(
+            self._history_across_rotation(rotated), verifier=rotated, expected_scope=SCOPE)
+
+    def test_retired_key_cannot_sign_new_checkpoints(self):
+        rotated = self._ring().rotate(KEY2, "key-2")
+        with self.assertRaises(CheckpointError):
+            rotated.sign("key-1", b"message")
+        with self.assertRaises(CheckpointError):
+            sign_checkpoint(rotated, _checkpoint(key_id="key-1"))
+
+    def test_revoked_key_verifies_nothing(self):
+        compromised = self._ring().rotate(KEY2, "key-2", revoke_previous=True)
+        self.assertEqual(compromised.status("key-1"), KEY_REVOKED)
+        history = self._history_across_rotation(compromised)
+        with self.assertRaises(CheckpointVerificationError):
+            verify_checkpoint_history(history, verifier=compromised, expected_scope=SCOPE)
+        # New-key checkpoint alone still verifies against local chains.
+        verify_composite_checkpoint(
+            history[1].signed, verifier=compromised, expected_scope=SCOPE,
+            registry=_state(), lifecycle=_state(5, "b" * 64, 1))
+
+    def test_keyring_validation(self):
+        with self.assertRaises(CheckpointEnvelopeError):
+            HmacKeyRing({})
+        with self.assertRaises(CheckpointEnvelopeError):
+            HmacKeyRing({"key-1": (KEY, KEY_RETIRED)})
+        with self.assertRaises(CheckpointEnvelopeError):
+            HmacKeyRing({"key-1": (KEY, KEY_ACTIVE), "key-2": (KEY2, KEY_ACTIVE)})
+        with self.assertRaises(CheckpointEnvelopeError):
+            HmacKeyRing({"key-1": (b"short", KEY_ACTIVE)})
+        with self.assertRaises(CheckpointEnvelopeError):
+            self._ring().rotate(KEY2, "key-1")
+
+    def test_unknown_key_id_fails_verification(self):
+        ring = self._ring()
+        signed = sign_checkpoint(HmacCheckpointSigner(KEY2, "key-x"),
+                                 _checkpoint(key_id="key-x"))
+        with self.assertRaises(CheckpointVerificationError):
+            verify_composite_checkpoint(
+                signed, verifier=ring, expected_scope=SCOPE,
+                registry=_state(), lifecycle=_state(5, "b" * 64, 1))
