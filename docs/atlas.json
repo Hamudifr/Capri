@@ -158,6 +158,30 @@
    "tokens_est": 11
   },
   {
+   "bytes": 1074,
+   "path": "benchmarks/atlas_packet/README.md",
+   "subsystem": "root",
+   "tokens_est": 269
+  },
+  {
+   "bytes": 52,
+   "path": "benchmarks/atlas_packet/__init__.py",
+   "subsystem": "root",
+   "tokens_est": 13
+  },
+  {
+   "bytes": 5179,
+   "path": "benchmarks/atlas_packet/dataset.json",
+   "subsystem": "root",
+   "tokens_est": 1295
+  },
+  {
+   "bytes": 3957,
+   "path": "benchmarks/atlas_packet/run.py",
+   "subsystem": "root",
+   "tokens_est": 990
+  },
+  {
    "bytes": 5484,
    "path": "benchmarks/ccel-transfer/README.md",
    "subsystem": "root",
@@ -576,6 +600,12 @@
    "tokens_est": 6084
   },
   {
+   "bytes": 8196,
+   "path": "capri_runtime/content_hash_cache.py",
+   "subsystem": "runtime",
+   "tokens_est": 2049
+  },
+  {
    "bytes": 7521,
    "path": "capri_runtime/context_budget.py",
    "subsystem": "runtime",
@@ -779,6 +809,12 @@
    "tokens_est": 9172
   },
   {
+   "bytes": 10046,
+   "path": "capri_runtime/pagination.py",
+   "subsystem": "runtime",
+   "tokens_est": 2508
+  },
+  {
    "bytes": 8517,
    "path": "capri_runtime/principal_binding.py",
    "subsystem": "runtime",
@@ -798,10 +834,10 @@
    "tokens_est": 2073
   },
   {
-   "bytes": 14933,
+   "bytes": 16923,
    "path": "capri_runtime/repo_atlas.py",
    "subsystem": "runtime",
-   "tokens_est": 3733
+   "tokens_est": 4231
   },
   {
    "bytes": 5680,
@@ -816,6 +852,12 @@
    "path": "capri_runtime/research_evidence.py",
    "subsystem": "research",
    "tokens_est": 6587
+  },
+  {
+   "bytes": 8241,
+   "path": "capri_runtime/retry_policy.py",
+   "subsystem": "runtime",
+   "tokens_est": 2059
   },
   {
    "bytes": 11808,
@@ -2047,6 +2089,14 @@
    "tokens_est": 4127
   },
   {
+   "bytes": 1048,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_atlas_packet_benchmark.py",
+   "subsystem": "tests",
+   "tests_for": "atlas_packet_benchmark",
+   "tokens_est": 262
+  },
+  {
    "bytes": 5425,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_atomic_publish.py",
@@ -2125,6 +2175,14 @@
    "subsystem": "tests",
    "tests_for": "check_probe",
    "tokens_est": 951
+  },
+  {
+   "bytes": 5631,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_content_hash_cache.py",
+   "subsystem": "tests",
+   "tests_for": "content_hash_cache",
+   "tokens_est": 1408
   },
   {
    "bytes": 5850,
@@ -2599,6 +2657,14 @@
    "tokens_est": 894
   },
   {
+   "bytes": 6292,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_pagination.py",
+   "subsystem": "tests",
+   "tests_for": "pagination",
+   "tokens_est": 1573
+  },
+  {
    "bytes": 2768,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_persistence_benchmarks.py",
@@ -2671,12 +2737,12 @@
    "tokens_est": 1352
   },
   {
-   "bytes": 3148,
+   "bytes": 4959,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_repo_atlas.py",
    "subsystem": "tests",
    "tests_for": "repo_atlas",
-   "tokens_est": 787
+   "tokens_est": 1240
   },
   {
    "bytes": 2519,
@@ -2725,6 +2791,14 @@
    "subsystem": "tests",
    "tests_for": "resource_authorization",
    "tokens_est": 920
+  },
+  {
+   "bytes": 6459,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_retry_policy.py",
+   "subsystem": "tests",
+   "tests_for": "retry_policy",
+   "tokens_est": 1615
   },
   {
    "bytes": 14755,
@@ -3104,6 +3178,7 @@
    "lesson": "Read atlas + context packet before tree; smallest high-signal context; search before fetch."
   }
  ],
+ "missing_route_files": [],
  "routes": {
   "ci-pr": {
    "files": [
@@ -3287,14 +3362,14 @@
    "tokens_est": 25156
   },
   "root": {
-   "files": 57,
+   "files": 61,
    "gates": [],
-   "tokens_est": 99751
+   "tokens_est": 102318
   },
   "runtime": {
-   "files": 36,
+   "files": 39,
    "gates": [],
-   "tokens_est": 198604
+   "tokens_est": 205718
   },
   "rust": {
    "files": 4,
@@ -3330,11 +3405,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 133,
+   "files": 137,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 364424
+   "tokens_est": 369735
   },
   "token-economy": {
    "files": 3,
@@ -3355,6 +3430,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 433,
- "total_tokens_est": 1272048
+ "total_files": 444,
+ "total_tokens_est": 1287040
 }

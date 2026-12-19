@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from capri_runtime.repo_atlas import build_atlas, context_packet, main, render_markdown
+from capri_runtime.repo_atlas import ROUTES, build_atlas, context_packet, main, render_markdown, verify_atlas
 
 
 def make_repo(root: Path) -> None:
@@ -21,6 +21,12 @@ def make_repo(root: Path) -> None:
     (root / "AGENTS.md").write_text("# rules\n" * 50)
     for i in range(30):
         (root / "docs" / f"DOC{i}.md").write_text("filler " * 500)
+    for route in ROUTES.values():
+        for rel in route["files"]:
+            target = root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if not target.exists():
+                target.write_text("route filler\n" * 20)
 
 
 class RepoAtlasTests(unittest.TestCase):
@@ -63,9 +69,37 @@ class RepoAtlasTests(unittest.TestCase):
         out_md, out_json = self.root / "AI_ATLAS.md", self.root / "atlas.json"
         self.assertEqual(main(["generate", "--root", str(self.root),
                                "--out-md", str(out_md), "--out-json", str(out_json)]), 0)
-        self.assertEqual(main(["verify", "--root", str(self.root), "--json", str(out_json)]), 0)
+        verify_args = ["verify", "--root", str(self.root), "--json", str(out_json),
+                       "--md", str(out_md)]
+        self.assertEqual(main(verify_args), 0)
         (self.root / "capri_runtime" / "tools.py").write_text("changed\n" * 200)
-        self.assertEqual(main(["verify", "--root", str(self.root), "--json", str(out_json)]), 1)
+        self.assertEqual(main(verify_args), 1)
+
+    def test_oversized_file_truncated_charged_within_budget(self):
+        packet = context_packet(self.atlas, "trust provenance guard 324", budget=10)
+        self.assertLessEqual(packet["packet_tokens_est"], 10)
+        self.assertTrue(packet["files"])
+        self.assertTrue(packet["files"][0]["truncated"])
+        self.assertGreater(packet["files"][0]["full_tokens_est"], 10)
+        self.assertEqual(packet["files"][0]["tokens_est"], 10)
+
+    def test_no_match_savings_is_null(self):
+        packet = context_packet(self.atlas, "zzqqxxyy nonexistentwidget", budget=8000)
+        self.assertEqual(packet["status"], "no_match")
+        self.assertEqual(packet["files"], [])
+        self.assertIsNone(packet["savings_ratio"])
+
+    def test_verify_fails_on_missing_route_file_and_md_drift(self):
+        out_md, out_json = self.root / "AI_ATLAS.md", self.root / "atlas.json"
+        self.assertEqual(main(["generate", "--root", str(self.root),
+                               "--out-md", str(out_md), "--out-json", str(out_json)]), 0)
+        self.assertEqual(verify_atlas(self.root, out_json, out_md), [])
+        out_md.write_text(out_md.read_text() + "\ndrift\n")
+        self.assertTrue(any("AI_ATLAS.md" in e
+                            for e in verify_atlas(self.root, out_json, out_md)))
+        (self.root / "capri_runtime" / "trust_boundary.py").unlink()
+        errors = verify_atlas(self.root, out_json, out_md)
+        self.assertTrue(any("missing route file" in e for e in errors), errors)
 
 
 if __name__ == "__main__":
