@@ -29,8 +29,12 @@ class TaskSummaryTests(unittest.TestCase):
             record(task_id="d", task_type="research", tokens_actual=50),
         ]
         summary = summarize_tasks(rows)
-        self.assertEqual(summary["overall"]["tokens_per_successful_task"], 150.0)
+        self.assertEqual(summary["overall"]["tokens_total_measured"], 1449)
+        self.assertEqual(summary["overall"]["tokens_total_complete"], 1449)
+        self.assertEqual(summary["overall"]["tokens_per_verified_success"], 483.0)
+        self.assertEqual(summary["overall"]["tokens_per_successful_task"], 483.0)
         self.assertEqual(summary["by_type"]["pr"]["successes"], 2)
+        self.assertEqual(summary["by_type"]["research"]["tokens_total_measured"], 50)
         self.assertEqual(summary["by_type"]["research"]["tasks"], 1)
 
     def test_unavailable_tokens_never_invented(self):
