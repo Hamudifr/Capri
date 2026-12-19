@@ -806,6 +806,13 @@
    "tokens_est": 1765
   },
   {
+   "bytes": 3688,
+   "gate": "host owns identity/secrets/budgets",
+   "path": "capri_runtime/host_gate.py",
+   "subsystem": "host",
+   "tokens_est": 922
+  },
+  {
    "bytes": 94737,
    "gate": "host owns identity/secrets/budgets",
    "path": "capri_runtime/host_runtime.py",
@@ -859,11 +866,11 @@
    "tokens_est": 3532
   },
   {
-   "bytes": 5383,
+   "bytes": 6341,
    "gate": "preservation-first; invalidate, never delete",
    "path": "capri_runtime/memory_replication_approval.py",
    "subsystem": "memory",
-   "tokens_est": 1346
+   "tokens_est": 1586
   },
   {
    "bytes": 3668,
@@ -1029,10 +1036,10 @@
    "tokens_est": 7109
   },
   {
-   "bytes": 5224,
+   "bytes": 6150,
    "path": "capri_runtime/restore_drill_evidence.py",
    "subsystem": "runtime",
-   "tokens_est": 1306
+   "tokens_est": 1538
   },
   {
    "bytes": 8241,
@@ -2833,6 +2840,14 @@
    "tokens_est": 1848
   },
   {
+   "bytes": 3915,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_host_gate_19_246.py",
+   "subsystem": "tests",
+   "tests_for": "host_gate_19_246",
+   "tokens_est": 979
+  },
+  {
    "bytes": 4257,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_host_gateway.py",
@@ -3017,12 +3032,12 @@
    "tokens_est": 1451
   },
   {
-   "bytes": 5692,
+   "bytes": 6255,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_memory_replication_approval_19.py",
    "subsystem": "tests",
    "tests_for": "memory_replication_approval_19",
-   "tokens_est": 1423
+   "tokens_est": 1564
   },
   {
    "bytes": 4327,
@@ -3337,12 +3352,12 @@
    "tokens_est": 920
   },
   {
-   "bytes": 5201,
+   "bytes": 5734,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_restore_drill_evidence_246.py",
    "subsystem": "tests",
    "tests_for": "restore_drill_evidence_246",
-   "tokens_est": 1301
+   "tokens_est": 1434
   },
   {
    "bytes": 6459,
@@ -4026,11 +4041,11 @@
    "tokens_est": 17768
   },
   "host": {
-   "files": 3,
+   "files": 4,
    "gates": [
     "host owns identity/secrets/budgets"
    ],
-   "tokens_est": 26045
+   "tokens_est": 26967
   },
   "memory": {
    "files": 14,
@@ -4039,7 +4054,7 @@
     "preservation-first; invalidate, never delete",
     "additive dated updates only"
    ],
-   "tokens_est": 47760
+   "tokens_est": 48000
   },
   "research": {
    "files": 12,
@@ -4057,7 +4072,7 @@
   "runtime": {
    "files": 74,
    "gates": [],
-   "tokens_est": 289798
+   "tokens_est": 290030
   },
   "rust": {
    "files": 4,
@@ -4093,11 +4108,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 180,
+   "files": 181,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 443578
+   "tokens_est": 444831
   },
   "token-economy": {
    "files": 3,
@@ -4118,6 +4133,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 537,
- "total_tokens_est": 1471025
+ "total_files": 539,
+ "total_tokens_est": 1473672
 }
