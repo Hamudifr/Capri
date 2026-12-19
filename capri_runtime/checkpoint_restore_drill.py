@@ -15,6 +15,7 @@ exceptions from verification never become acceptance.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
 
 from .audit_checkpoints import (
     CheckpointError, StreamPosition, verify_checkpoint_history,
@@ -31,6 +32,15 @@ class RestoreDrillReport:
     registry_unanchored: int = 0
     lifecycle_unanchored: int = 0
     production_restore: bool = False  # always False: drill only
+    # Evidence binding for the freshness verifier (#246). Sourced from the
+    # verified checkpoint envelope, never caller-asserted; completed_at is
+    # host-injected (this module reads no clock) and stays None if absent.
+    scope_id: str | None = None
+    checkpoint_sha256: str | None = None
+    registry_head_sha256: str | None = None
+    lifecycle_head_sha256: str | None = None
+    checkpoint_issued_at: int | None = None
+    completed_at: int | None = None
 
     def to_dict(self) -> dict:
         return {
@@ -41,6 +51,12 @@ class RestoreDrillReport:
             "registry_unanchored": self.registry_unanchored,
             "lifecycle_unanchored": self.lifecycle_unanchored,
             "production_restore": self.production_restore,
+            "scope_id": self.scope_id,
+            "checkpoint_sha256": self.checkpoint_sha256,
+            "registry_head_sha256": self.registry_head_sha256,
+            "lifecycle_head_sha256": self.lifecycle_head_sha256,
+            "checkpoint_issued_at": self.checkpoint_issued_at,
+            "completed_at": self.completed_at,
         }
 
 
@@ -80,6 +96,7 @@ def run_restore_drill(
     scope_id: str,
     registry: RestoreCandidate | None,
     lifecycle: RestoreCandidate | None,
+    completed_at: int | None = None,
 ) -> RestoreDrillReport:
     """Verify external history, then validate the restored pair. Pure read."""
     try:
@@ -118,6 +135,7 @@ def run_restore_drill(
     result = validate_restore_pair(
         registry=registry, lifecycle=lifecycle,
         checkpoint=latest.signed.checkpoint, checkpoint_verified=True)
+    checkpoint = latest.signed.checkpoint
     return RestoreDrillReport(
         accepted=result.accepted,
         classification=result.classification,
@@ -125,4 +143,11 @@ def run_restore_drill(
         generation=latest.generation,
         registry_unanchored=result.registry_unanchored,
         lifecycle_unanchored=result.lifecycle_unanchored,
+        scope_id=checkpoint.scope_id,
+        checkpoint_sha256=hashlib.sha256(
+            checkpoint.canonical_bytes()).hexdigest(),
+        registry_head_sha256=checkpoint.registry.head_sha256,
+        lifecycle_head_sha256=checkpoint.lifecycle.head_sha256,
+        checkpoint_issued_at=checkpoint.issued_at,
+        completed_at=completed_at,
     )
