@@ -21,31 +21,58 @@ _PAGE = b"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Capri</title>
+<meta name="description" content="Capri agent runtime: repository and infrastructure status.">
 <script>
   window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
 </script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
 <style>
-  body { font-family: system-ui, sans-serif; line-height: 1.55; margin: 3rem auto; max-width: 46rem; padding: 0 1.25rem; }
-  h1 { margin-bottom: .25rem; }
-  .muted { color: #667085; }
-  .status { border: 1px solid #d0d5dd; border-radius: .75rem; margin: 1.5rem 0; padding: 1rem 1.25rem; }
-  .status ul { list-style: none; margin: .75rem 0; padding: 0; }
-  .status li { display: flex; flex-wrap: wrap; gap: .35rem .75rem; justify-content: space-between; padding: .35rem 0; }
-  .ok { color: #067647; }
-  .warn { color: #b54708; }
+  :root { color-scheme: dark; --ink:#0b0d10; --paper:#e8e6e1; --muted:#9a958c;
+          --line:#2a2e35; --pink:#ff5c8a; --green:#3ddc97; --amber:#ffb454; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--ink); color:var(--paper);
+         font:16px/1.6 ui-sans-serif, system-ui, sans-serif; }
+  main { max-width:44rem; margin:0 auto; padding:4.5rem 1.5rem 3rem; }
+  .kicker { font:12px/1 ui-monospace, monospace; letter-spacing:.22em;
+            text-transform:uppercase; color:var(--pink); margin:0 0 1rem; }
+  h1 { font-size:clamp(3rem,12vw,5.5rem); line-height:.95; margin:0;
+       letter-spacing:-.03em; font-weight:800; }
+  h1 .dot { color:var(--pink); }
+  .lede { font-size:1.15rem; color:var(--paper); margin:1.5rem 0 .5rem; max-width:34rem; }
+  .sub { color:var(--muted); margin:0; max-width:34rem; }
+  .rule { border:0; border-top:1px solid var(--line); margin:2.5rem 0; }
+  .status h2 { font:12px/1 ui-monospace, monospace; letter-spacing:.22em;
+               text-transform:uppercase; color:var(--muted); margin:0 0 .5rem; }
+  .status ul { list-style:none; margin:0; padding:0; }
+  .status li { display:flex; justify-content:space-between; gap:1rem;
+               padding:.8rem 0; border-bottom:1px solid var(--line); }
+  .status strong { font:600 13px/1.6 ui-monospace, monospace; white-space:nowrap; }
+  .ok { color:var(--green); } .warn { color:var(--amber); }
+  .muted { color:var(--muted); font-size:.9rem; }
+  footer { display:flex; flex-wrap:wrap; gap:.5rem 2rem; color:var(--muted);
+           font:13px/1.6 ui-monospace, monospace; }
+  footer code { color:var(--paper); }
+  a { color:var(--paper); text-decoration-color:var(--pink); text-underline-offset:3px; }
+  a:hover { color:var(--pink); }
 </style>
 </head>
 <body>
 <main>
-<h1>Capri</h1>
-<p>Provider-neutral agent runtime with authorized tool orchestration,
-durable tasks, and bounded context retrieval.</p>
-<p>The runtime ships as the <code>capri</code> CLI. This page reports
-repository and infrastructure status; it does not host the agent runtime.</p>
+<p class="kicker">Agent runtime &middot; status</p>
+<h1>Capri<span class="dot">.</span></h1>
+<p class="lede">Provider-neutral runtime for reliable, evidence-driven AI
+workflows &mdash; durable state, permissioned execution, bounded orchestration,
+project memory.</p>
+<p class="sub">An agent's work should be provable, not just plausible.
+The runtime ships as the <code>capri</code> CLI; this page only reports
+repository and infrastructure status.</p>
+<hr class="rule">
 __INFRA_STATUS__
-<p>Deployed commit: <code>__COMMIT__</code></p>
-<p><a href="https://github.com/Hamudifr/Capri">github.com/Hamudifr/Capri</a></p>
+<hr class="rule">
+<footer>
+<span>Deployed commit <code>__COMMIT__</code></span>
+<a href="https://github.com/Hamudifr/Capri">github.com/Hamudifr/Capri</a>
+</footer>
 </main>
 </body>
 </html>
