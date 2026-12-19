@@ -153,8 +153,10 @@ def build_atlas(root: Path) -> dict[str, Any]:
         if f.get("gate") and f["gate"] not in s["gates"]:
             s["gates"].append(f["gate"])
     routes = {}
+    missing_route_files = []
     for name, route in ROUTES.items():
         present = [p for p in route["files"] if p in by_path]
+        missing_route_files += [f"{name}:{p}" for p in route["files"] if p not in by_path]
         routes[name] = {"keywords": route["keywords"], "files": present,
                         "tokens_est": sum(by_path[p]["tokens_est"] for p in present)}
     return {
@@ -165,6 +167,7 @@ def build_atlas(root: Path) -> dict[str, Any]:
                          "docs/AI_ATLAS.md", "python -m capri_runtime.repo_atlas packet '<task>'"],
         "subsystems": dict(sorted(subsystems.items())),
         "routes": routes,
+        "missing_route_files": sorted(missing_route_files),
         "lessons": LESSONS,
         "files": files,
     }
@@ -189,19 +192,34 @@ def context_packet(atlas: dict[str, Any], query: str, budget: int = 8000) -> dic
     by_path = {f["path"]: f for f in atlas["files"]}
     ranked = sorted(scored.values(), key=lambda e: (-e["score"], e["path"]))
     chosen, spent = [], 0
+    budget = max(0, budget)
     for e in ranked:
+        if spent >= budget:
+            break
         cost = by_path[e["path"]]["tokens_est"]
-        if chosen and spent + cost > budget:
-            continue
-        chosen.append({**e, "tokens_est": cost, "subsystem": by_path[e["path"]]["subsystem"],
+        remaining = budget - spent
+        truncated = cost > remaining
+        # An oversized file is charged only the remaining budget and marked
+        # truncated: packet_tokens_est must never exceed the budget, and a
+        # partial read must never be reported as a whole-file read.
+        charged = remaining if truncated else cost
+        chosen.append({**e, "tokens_est": charged, "full_tokens_est": cost,
+                       "truncated": truncated,
+                       "subsystem": by_path[e["path"]]["subsystem"],
                        "gate": by_path[e["path"]].get("gate", "")})
-        spent += cost
+        spent += charged
+        if truncated:
+            break
     lessons = [l for l in atlas["lessons"]
                if any(w in (l["id"] + l["lesson"]).lower() for w in words)] or atlas["lessons"][:3]
     naive = atlas["total_tokens_est"]
+    # No match means no packet: savings is null, never ~1.0. Reporting a
+    # near-total saving for returning nothing would be fake economy.
+    savings = round(1 - spent / naive, 4) if (naive and chosen) else None
     return {"query": query, "budget": budget, "packet_tokens_est": spent,
             "naive_repo_tokens_est": naive,
-            "savings_ratio": round(1 - spent / naive, 4) if naive else 0,
+            "status": "ok" if chosen else "no_match",
+            "savings_ratio": savings,
             "files": chosen, "lessons": lessons}
 
 
@@ -237,6 +255,32 @@ def render_markdown(atlas: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def verify_atlas(root: Path, json_path: Path, md_path: Path) -> list[str]:
+    """Return drift errors; empty means atlas.json + AI_ATLAS.md are current.
+
+    Fails closed on: missing route files (a route naming a file that no
+    longer exists), atlas.json drift, and AI_ATLAS.md drift. Missing or
+    unreadable generated files are errors, never silently regenerated.
+    """
+    atlas = build_atlas(root)
+    errors = [f"missing route file: {m}" for m in atlas["missing_route_files"]]
+    try:
+        current_json = json_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        errors.append(f"atlas json unreadable: {exc}")
+    else:
+        if current_json != json.dumps(atlas, indent=1, sort_keys=True) + "\n":
+            errors.append("atlas.json stale: regenerate")
+    try:
+        current_md = md_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        errors.append(f"AI_ATLAS.md unreadable: {exc}")
+    else:
+        if current_md != render_markdown(atlas):
+            errors.append("AI_ATLAS.md stale: regenerate")
+    return errors
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="repo_atlas")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -244,6 +288,7 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--out-md", default="docs/AI_ATLAS.md"); g.add_argument("--out-json", default="docs/atlas.json")
     v = sub.add_parser("verify"); v.add_argument("--root", default=".")
     v.add_argument("--json", default="docs/atlas.json")
+    v.add_argument("--md", default="docs/AI_ATLAS.md")
     p = sub.add_parser("packet"); p.add_argument("query"); p.add_argument("--root", default=".")
     p.add_argument("--budget", type=int, default=8000)
     args = ap.parse_args(argv)
@@ -254,10 +299,11 @@ def main(argv: list[str] | None = None) -> int:
         Path(args.out_json).write_text(json.dumps(atlas, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         print(f"atlas: {atlas['total_files']} files ~{atlas['total_tokens_est']} tokens")
     elif args.cmd == "verify":
-        current = Path(args.json).read_text(encoding="utf-8")
-        fresh = json.dumps(atlas, indent=1, sort_keys=True) + "\n"
-        if current != fresh:
-            print("atlas stale: regenerate", file=sys.stderr); return 1
+        errors = verify_atlas(root, Path(args.json), Path(args.md))
+        if errors:
+            for error in errors:
+                print(error, file=sys.stderr)
+            return 1
         print("atlas current")
     else:
         print(json.dumps(context_packet(atlas, args.query, args.budget), indent=1))
