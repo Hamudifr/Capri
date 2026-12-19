@@ -47,6 +47,12 @@ class JournalLoadResult:
     unattributed_events: int = 0
     unresolved_tasks: int = 0
     outcome_only_unattributed: int = 0
+    # Reconciliation legibility: outcomes with no provider usage at all
+    # (tokens stay None, never invented) and task_ids claimed by more
+    # than one agent, where an outcome without agent_id cannot be
+    # attributed without guessing.
+    outcomes_without_usage: int = 0
+    task_id_collisions: int = 0
     malformed_reasons: Mapping[str, int] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -57,6 +63,8 @@ class JournalLoadResult:
             "unattributed_events": self.unattributed_events,
             "unresolved_tasks": self.unresolved_tasks,
             "outcome_only_unattributed": self.outcome_only_unattributed,
+            "outcomes_without_usage": self.outcomes_without_usage,
+            "task_id_collisions": self.task_id_collisions,
             "malformed_reasons": dict(sorted(self.malformed_reasons.items())),
         }
 
@@ -213,6 +221,12 @@ def load_provider_usage_journal(
 
     records: list[TaskRecord] = []
     unresolved = 0
+    agents_by_task: dict[str, set[str]] = {}
+    for agent_id, task_id in groups:
+        agents_by_task.setdefault(task_id, set()).add(agent_id)
+    colliding_tasks = {t for t, agents in agents_by_task.items()
+                       if len(agents) > 1}
+    task_id_collisions = 0
     for (agent_id, task_id), group in sorted(groups.items()):
         outcome = outcomes.get(task_id)
         parsed = _valid_outcome(outcome) if outcome is not None else None
@@ -222,7 +236,17 @@ def load_provider_usage_journal(
                 malformed("invalid_outcome")
             continue
         success, task_type, estimated, case_id, outcome_agent = parsed
+        if task_id in colliding_tasks and outcome_agent is None:
+            # Two agents share this task_id and the outcome names neither:
+            # attributing it to both (or either) would invent evidence.
+            unresolved += 1
+            task_id_collisions += 1
+            malformed("task_id_collision")
+            continue
         if outcome_agent is not None and outcome_agent != agent_id:
+            if task_id in colliding_tasks:
+                unresolved += 1  # outcome belongs to the other agent
+                continue
             raise EvalJournalError("outcome agent_id does not match usage agent_id")
         records.append(
             TaskRecord(
@@ -249,6 +273,7 @@ def load_provider_usage_journal(
 
     seen_tasks = {task_id for _, task_id in groups}
     outcome_only_unattributed = 0
+    outcomes_without_usage = 0
     for task_id in sorted(outcomes):
         if task_id in seen_tasks:
             continue
@@ -262,7 +287,9 @@ def load_provider_usage_journal(
             raise EvalJournalError("outcome agent_id does not match host agent_id")
         if not agent_id:
             outcome_only_unattributed += 1
+            outcomes_without_usage += 1
             continue
+        outcomes_without_usage += 1
         records.append(TaskRecord(agent_id=agent_id, task_id=task_id, task_type=task_type, success=success, duration_seconds=None, tokens_estimated=estimated, tokens_actual=None, evidence=(), case_id=case_id))
     records.sort(key=lambda r: (r.agent_id, r.task_id))
     return JournalLoadResult(
@@ -272,5 +299,7 @@ def load_provider_usage_journal(
         unattributed_events=unattributed,
         unresolved_tasks=unresolved,
         outcome_only_unattributed=outcome_only_unattributed,
+        outcomes_without_usage=outcomes_without_usage,
+        task_id_collisions=task_id_collisions,
         malformed_reasons=reasons,
     )

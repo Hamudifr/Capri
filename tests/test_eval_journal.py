@@ -191,3 +191,37 @@ class OutcomeOnlyTests(unittest.TestCase):
     def test_agent_mismatch_fails(self):
         with self.assertRaises(Exception):
             load_provider_usage_journal(self._db(), {'a':{'success':True,'task_type':'x','agent_id':'a'}}, default_agent_id='b')
+
+class ReconciliationTests(unittest.TestCase):
+    def test_outcomes_without_usage_counted(self):
+        db = _db([_row("r1", 10, 5)])
+        r = load_provider_usage_journal(db, {
+            "t1": {"success": True, "task_type": "merge"},
+            "ghost": {"success": True, "task_type": "merge",
+                      "agent_id": "capri-muse"},
+        })
+        self.assertEqual(r.outcomes_without_usage, 1)
+        self.assertEqual(r.to_dict()["outcomes_without_usage"], 1)
+        ghost = [x for x in r.records if x.task_id == "ghost"][0]
+        self.assertIsNone(ghost.tokens_actual)
+
+    def test_cross_agent_task_id_collision_not_attributed(self):
+        db = _db([_row("r1", 10, 5, agent="capri-muse", task="shared"),
+                  _row("r2", 20, 5, agent="capri-chatgpt", task="shared")])
+        r = load_provider_usage_journal(
+            db, {"shared": {"success": True, "task_type": "merge"}})
+        self.assertEqual(r.records, ())
+        self.assertEqual(r.task_id_collisions, 2)
+        self.assertEqual(r.unresolved_tasks, 2)
+        self.assertEqual(r.malformed_reasons.get("task_id_collision"), 2)
+
+    def test_collision_resolved_by_outcome_agent(self):
+        db = _db([_row("r1", 10, 5, agent="capri-muse", task="shared"),
+                  _row("r2", 20, 5, agent="capri-chatgpt", task="shared")])
+        r = load_provider_usage_journal(db, {"shared": {
+            "success": True, "task_type": "merge",
+            "agent_id": "capri-muse"}})
+        self.assertEqual(len(r.records), 1)
+        self.assertEqual(r.records[0].agent_id, "capri-muse")
+        self.assertEqual(r.records[0].tokens_actual, 15)
+        self.assertEqual(r.unresolved_tasks, 1)
