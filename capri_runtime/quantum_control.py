@@ -146,10 +146,29 @@ class QuantumControl:
         norm=math.sqrt(sum(c.probability for c in cands)) or 1.0
         for c in cands: c.amplitude/=norm
         return sorted(cands,key=lambda c:-c.probability)
-    def measure(self,task,*,budget_tokens=4000,granted_permissions=(),max_skills=5,max_per_cluster=2,mode="balanced",min_relevance=0.05,budget_aware_cap=True):
+    def measure(self,task,*,budget_tokens=4000,granted_permissions=(),max_skills=5,max_per_cluster=2,mode="balanced",min_relevance=0.05,budget_aware_cap=True,abstention_floor=True):
         """mode: quality|balanced|token — token/quality Pareto knob.
         Interference only vs already-selected; cluster cap by relevance
-        margin (strong same-cluster skills are not dropped by a hard cap)."""
+        margin (strong same-cluster skills are not dropped by a hard cap).
+
+        Abstention floor + cheap-polluter prior (v8, one defect): measure()
+        used to fill any remaining budget with every skill at relevance
+        >=0.05, so no-skill tasks spuriously selected (HELD5 negatives top
+        relevance 0.095/0.157) and leftover budget was spent on the only
+        skills cheap enough to fit it — ultra-cheap outliers (120-145
+        tokens vs median 316), whose small trigger union also inflates
+        hits/total relevance. Fix: effective floor =
+        max(min_relevance, 0.18, 0.40*top_relevance*scale) with
+        scale=min(1, max_per_cluster/capacity) relaxing the relative part
+        as budget grows (absolute 0.18 never relaxes: abstention is
+        budget-independent), and selection score shrunk by a cheap prior
+        (min(1, cost/median_cost))**0.25 so a cheap skill must win on
+        relevance, not on fitting leftover budget. Parameters chosen on
+        tuning-exposed HELD4/HELD5/ALL90 only; frozen HELD6 (first/only
+        evaluation) tied flat_new exactly — floor precision/cost win
+        (+.039/+.042/+.068 prec, -34/-89/-173 cost vs pre-v8), quantum
+        machinery still unproven. abstention_floor=False restores exact
+        pre-v8 selection."""
         lam={"quality":0.0,"balanced":0.15,"token":0.45}.get(mode)
         if lam is None: raise ValueError(f"unknown mode {mode}")
         median_cost=statistics.median(x.cost_tokens for x in self.skills.values())
@@ -158,14 +177,22 @@ class QuantumControl:
         cap_effective=max_per_cluster+round(relax*max(0,max_skills-max_per_cluster))
         interference=0.88**(1.0-relax)
         granted=set(granted_permissions); selected=[]; spent=0; rejected=[]
-        pool=[c for c in self.superposition(task) if c.probability>0 and c.relevance>=min_relevance]
+        cands=[c for c in self.superposition(task) if c.probability>0]
+        top_relevance=max((c.relevance for c in cands),default=0.0)
+        if abstention_floor:
+            scale=min(1.0,max_per_cluster/capacity) if capacity>0 else 1.0
+            floor=max(min_relevance,0.18,0.40*top_relevance*scale)
+        else:
+            floor=min_relevance
+        pool=[c for c in cands if c.relevance>=floor]
         while pool and len(selected)<max_skills:
             def score(c):
                 s=c.skill; f=1.0
                 for x in selected:
                     if x.skill.name in s.depends_on or s.name in x.skill.depends_on: f*=1.20
                     elif x.skill.cluster==s.cluster and s.cluster!="general": f*=interference
-                return c.probability*f/(1.0+lam*s.cost_tokens/400.0)
+                cheap=(min(1.0,s.cost_tokens/median_cost)**0.25) if abstention_floor and median_cost else 1.0
+                return c.probability*f*cheap/(1.0+lam*s.cost_tokens/400.0)
             pool.sort(key=lambda c:-score(c)); c=pool.pop(0); s=c.skill
             same=[x for x in selected if x.skill.cluster==s.cluster]
             if len(same)>=cap_effective:
@@ -184,7 +211,7 @@ class QuantumControl:
             for d in deps: selected.append(Candidate(d,0,0,reasons=[f"entangled-by:{s.name}"])); spent+=d.cost_tokens
             c.reasons.append(f"mode={mode}"); selected.append(c); spent+=s.cost_tokens
         result={"task":task,"selected":[c.skill.name for c in selected],"spent_tokens":spent,
-                "budget_tokens":budget_tokens,"mode":mode,"rejected":rejected,"cluster_cap_effective":cap_effective,"cap_relaxation":round(relax,3),"budget_capacity":round(capacity,3),
+                "budget_tokens":budget_tokens,"mode":mode,"rejected":rejected,"cluster_cap_effective":cap_effective,"cap_relaxation":round(relax,3),"budget_capacity":round(capacity,3),"relevance_floor":round(floor,4),"top_relevance":round(top_relevance,4),"abstained":not selected,
                 "trace":[{"skill":c.skill.name,"p":round(c.probability,4),"reasons":c.reasons} for c in selected]}
         self.trace.append(result); return result
     def adapt(self,outcomes,*,task_id=None):
