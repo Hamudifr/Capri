@@ -2,7 +2,7 @@
 
 **Purpose:** test whether each packaged skill or remote tool improves task outcomes, and distinguish static packaging from actual runtime capability.
 
-**Current target:** Capri Engineering Lab v0.7.4 — 16 packaged skill files, 4 configured remote MCP servers. Evaluation v3 defines 16 fixed skill cases. The original 13-case cohort (v1) and 15-case cohort (v2) remain historical; case 16 adds dedicated coverage for visual production.
+**Current target:** Capri Engineering Lab v0.7.5 (release `splugrel_6b20618dedb081919a1229d4bda50aef`, USER/PRIVATE) — 16 packaged skill files. Evaluation v3 defines 16 fixed skill cases (16/16 packaged-skill coverage, case 16 = visual-production). The original 13-case cohort (v1) and 15-case cohort (v2) remain historical and unchanged. Behavioral evaluation remains **NOT RUN** until a host supports comparable skill-off/skill-on runs with raw traces; static coverage is not behavioral proof. Source: issue #340 readback evidence (16 SKILL.md, both manifests v0.7.5, README 'Included skills (16)'); private-plugin readback was not independently re-verified in this revision.
 
 ## Evaluation layers
 
@@ -223,3 +223,11 @@ A skill is **provisionally useful** if it improves the aggregate score by at lea
 6. Keep static package validation, runtime activation, behavioral skill evaluation, actual asset creation, render inspection and target-device QA as separate evidence layers.
 
 **Current v3 status:** the v0.7.4 source release and 16-skill package inventory are saved and read-back verified. The current `skills__list` catalog did not expose this private plugin's skill URIs, so host activation remains unverified. No controlled skill-off/skill-on comparison was possible in this runtime; behavioral evaluation is **NOT RUN**. No Gojo/Sukuna model, rig, render or Android device test is claimed. The existing four remote MCP endpoints remain source-configured, but their ChatGPT-side handshakes and harmless test calls are still pending. The existing eight-entry `defaultPrompt` array was preserved unchanged during the private update; the public listing guide limits default prompts to three, so public-submission compatibility remains a separate unresolved check.
+
+
+## Benchmark revision v4 — v0.7.5 reconciliation (issue #340)
+
+- Target updated v0.7.4 -> v0.7.5, release `splugrel_6b20618dedb081919a1229d4bda50aef` recorded.
+- All 15 v2 cases and case 16 (visual-production) preserved unchanged; coverage gate is 16/16 packaged skills, each `SKILL.md` mapped to exactly one case in the matrix above.
+- Static package coverage remains separate from behavioral validation: behavioral runs **NOT RUN**, no skill-improvement claim.
+- Evidence basis is the issue #340 source readback; this revision did not independently re-read the private plugin archive, and says so rather than claiming verification.
