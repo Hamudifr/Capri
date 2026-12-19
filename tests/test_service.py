@@ -62,6 +62,7 @@ class HostServiceTests(unittest.TestCase):
             self.authority,
             self.session_store,
             self.orchestrator,
+            security_mode=kwargs.pop("security_mode", "compatibility"),
             **kwargs,
         )
 

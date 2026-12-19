@@ -674,11 +674,11 @@
    "tokens_est": 1447
   },
   {
-   "bytes": 93191,
+   "bytes": 94737,
    "gate": "host owns identity/secrets/budgets",
    "path": "capri_runtime/host_runtime.py",
    "subsystem": "host",
-   "tokens_est": 23298
+   "tokens_est": 23685
   },
   {
    "bytes": 13009,
@@ -1066,11 +1066,11 @@
    "tokens_est": 2887
   },
   {
-   "bytes": 18212,
+   "bytes": 18643,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/HOST_RUNTIME.md",
    "subsystem": "docs",
-   "tokens_est": 4553
+   "tokens_est": 4661
   },
   {
    "bytes": 2917,
@@ -2154,12 +2154,12 @@
    "tokens_est": 1016
   },
   {
-   "bytes": 18107,
+   "bytes": 18150,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_durable_worker_restart.py",
    "subsystem": "tests",
    "tests_for": "durable_worker_restart",
-   "tokens_est": 4527
+   "tokens_est": 4538
   },
   {
    "bytes": 3895,
@@ -2282,12 +2282,20 @@
    "tokens_est": 1065
   },
   {
-   "bytes": 94097,
+   "bytes": 94247,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_host_runtime.py",
    "subsystem": "tests",
    "tests_for": "host_runtime",
-   "tokens_est": 23525
+   "tokens_est": 23562
+  },
+  {
+   "bytes": 1972,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_host_security_mode.py",
+   "subsystem": "tests",
+   "tests_for": "host_security_mode",
+   "tokens_est": 493
   },
   {
    "bytes": 8232,
@@ -2410,12 +2418,12 @@
    "tokens_est": 7499
   },
   {
-   "bytes": 13230,
+   "bytes": 13277,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_memory_bridge.py",
    "subsystem": "tests",
    "tests_for": "memory_bridge",
-   "tokens_est": 3308
+   "tokens_est": 3320
   },
   {
    "bytes": 8163,
@@ -2658,12 +2666,12 @@
    "tokens_est": 5672
   },
   {
-   "bytes": 7329,
+   "bytes": 7401,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_service.py",
    "subsystem": "tests",
    "tests_for": "service",
-   "tokens_est": 1833
+   "tokens_est": 1851
   },
   {
    "bytes": 5879,
@@ -2754,12 +2762,12 @@
    "tokens_est": 2654
   },
   {
-   "bytes": 2911,
+   "bytes": 2954,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_strategy_host.py",
    "subsystem": "tests",
    "tests_for": "strategy_host",
-   "tokens_est": 728
+   "tokens_est": 739
   },
   {
    "bytes": 7934,
@@ -3144,7 +3152,7 @@
    "gates": [
     "subordinate to AGENTS.md + Protocol v1"
    ],
-   "tokens_est": 180131
+   "tokens_est": 180239
   },
   "eval": {
    "files": 4,
@@ -3158,7 +3166,7 @@
    "gates": [
     "host owns identity/secrets/budgets"
    ],
-   "tokens_est": 25340
+   "tokens_est": 25727
   },
   "memory": {
    "files": 7,
@@ -3221,11 +3229,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 125,
+   "files": 126,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 352939
+   "tokens_est": 353521
   },
   "token-economy": {
    "files": 3,
@@ -3246,6 +3254,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 418,
- "total_tokens_est": 1247628
+ "total_files": 419,
+ "total_tokens_est": 1248705
 }

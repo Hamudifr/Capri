@@ -293,6 +293,7 @@ class MemoryBridgeTests(unittest.TestCase):
                 authority,
                 sessions,
                 orchestrator,
+                security_mode="compatibility",
                 **memory_bridge.host_kwargs(),
             )
             session = host.create_session("alice-token")

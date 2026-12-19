@@ -47,7 +47,11 @@ from .strategy_store import (
 )
 from .execution_evidence import SQLiteExecutionEvidenceJournal
 from .strategy_evidence import HostStrategyEvidenceAuthority
-from .tools import AuditEvent, AuditSink, ExecutionContext, HostAuthorityResolver
+from .instruction_override_guard import InstructionOverrideGuard
+from .tools import (
+    AuditEvent, AuditSink, ExecutionContext, HostAuthorityError,
+    HostAuthorityResolver, validate_provenance_configuration,
+)
 from .worker_registry import (
     WorkerRegistry, WorkerDescriptor, WorkerRegistryError, WorkerReservation, WorkerSnapshot,
 )
@@ -173,6 +177,10 @@ class CapriHostRuntime:
     principal-scoped access. TaskWorker remains opt-in; CapriHostService provides
     cooperative in-process lifecycle management, while an external process
     supervisor remains responsible for process restart and OS-level limits.
+    Production composition requires signed provenance with durable replay
+    protection and an enabled instruction-override guard. The explicit
+    security_mode="compatibility" opt-out exists for legacy integrations and
+    isolated tests; it must not be used for a production host.
     The optional worker registry requires separate worker-identity, descriptor,
     supervisor-observation, host-load and task-policy resolvers. Candidate
     discovery remains advisory. Actual dispatch is a separate explicit host
@@ -211,6 +219,7 @@ class CapriHostRuntime:
         worker_policy_resolver: Callable[[str, str, str], set[str] | frozenset[str]] | None = None,
         worker_lifecycle_audit_sink: AuditSink | None = None,
         worker_supervisor_lock: PosixSupervisorLock | None = None,
+        security_mode: str = "required",
     ) -> None:
         if not isinstance(authority, HostAuthorityResolver):
             raise HostRuntimeError("a trusted HostAuthorityResolver is required")
@@ -218,6 +227,23 @@ class CapriHostRuntime:
             raise HostRuntimeError("a durable SQLiteSessionStore is required")
         if not isinstance(orchestrator, ToolOrchestrator):
             raise HostRuntimeError("a configured ToolOrchestrator is required")
+        if type(security_mode) is not str or security_mode not in {"required", "compatibility"}:
+            raise HostRuntimeError("security_mode must be 'required' or the explicit 'compatibility' opt-out")
+        if security_mode == "required":
+            executor = orchestrator.bridge.executor
+            try:
+                validate_provenance_configuration(authority, executor)
+            except HostAuthorityError:
+                raise HostRuntimeError(
+                    "secure host runtime requires a matching issuer/verifier pair, bounded expiry, "
+                    "durable replay protection, and replay-age validation"
+                ) from None
+            guard = executor.input_guard
+            if not isinstance(guard, InstructionOverrideGuard) or guard.config.enabled is not True:
+                raise HostRuntimeError(
+                    "secure host runtime requires an enabled InstructionOverrideGuard"
+                )
+        self._security_mode = security_mode
         required_assistant_chars = max(
             orchestrator.max_output_chars,
             orchestrator.max_tool_message_bytes,
@@ -1815,6 +1841,10 @@ class CapriHostRuntime:
             memory_context=memory_context,
             knowledge_context=knowledge_context,
         )
+
+    @property
+    def security_mode(self) -> str:
+        return self._security_mode
 
     @property
     def task_worker_configured(self) -> bool:

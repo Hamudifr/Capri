@@ -64,6 +64,7 @@ class DurableWorkerRestartTests(unittest.TestCase):
             DurableWorkerRestartTests._authority(),
             sessions,
             orchestrator,
+            security_mode="compatibility",
             task_store=task_store,
             worker_registry=registry,
             worker_identity_resolver=lambda credential: (
