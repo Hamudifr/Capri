@@ -733,12 +733,6 @@
    "tokens_est": 3323
   },
   {
-   "bytes": 8808,
-   "path": "capri_runtime/metrics.py",
-   "subsystem": "runtime",
-   "tokens_est": 2201
-  },
-  {
    "bytes": 13301,
    "gate": "additive dated updates only",
    "path": "capri_runtime/notion_knowledge_graph.py",
@@ -888,6 +882,12 @@
    "path": "capri_runtime/testing.py",
    "subsystem": "runtime",
    "tokens_est": 1017
+  },
+  {
+   "bytes": 7929,
+   "path": "capri_runtime/token_budget_advisor.py",
+   "subsystem": "runtime",
+   "tokens_est": 1982
   },
   {
    "bytes": 1556,
@@ -2535,14 +2535,6 @@
    "tokens_est": 217
   },
   {
-   "bytes": 7562,
-   "gate": "tests only for landed subsystems",
-   "path": "tests/test_metrics.py",
-   "subsystem": "tests",
-   "tests_for": "metrics",
-   "tokens_est": 1891
-  },
-  {
    "bytes": 2798,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_migration_mirror.py",
@@ -2935,6 +2927,14 @@
    "tokens_est": 22631
   },
   {
+   "bytes": 5803,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_token_budget_advisor.py",
+   "subsystem": "tests",
+   "tests_for": "token_budget_advisor",
+   "tokens_est": 1451
+  },
+  {
    "bytes": 4747,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_token_budgets.py",
@@ -3294,7 +3294,7 @@
   "runtime": {
    "files": 36,
    "gates": [],
-   "tokens_est": 198604
+   "tokens_est": 198385
   },
   "rust": {
    "files": 4,
@@ -3334,7 +3334,7 @@
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 364424
+   "tokens_est": 363984
   },
   "token-economy": {
    "files": 3,
@@ -3356,5 +3356,5 @@
   }
  },
  "total_files": 433,
- "total_tokens_est": 1272048
+ "total_tokens_est": 1271389
 }
