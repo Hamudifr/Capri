@@ -64,6 +64,7 @@ class EvalJournalTests(unittest.TestCase):
             db, {"t1": {"success": True, "task_type": "merge"}}
         )
         self.assertEqual(result.events_read, 2)
+        self.assertTrue(result.to_dict()["usage_totals_complete"])
         self.assertEqual(len(result.records), 1)
         record = result.records[0]
         self.assertEqual(record.tokens_actual, 450)
@@ -115,6 +116,7 @@ class EvalJournalTests(unittest.TestCase):
             db, {"t1": {"success": True, "task_type": "merge"}}
         )
         self.assertEqual(result.malformed_events, 3)
+        self.assertFalse(result.to_dict()["usage_totals_complete"])
         self.assertEqual(result.records[0].tokens_actual, 150)
 
     def test_invalid_outcome_is_unresolved_and_counted(self):
