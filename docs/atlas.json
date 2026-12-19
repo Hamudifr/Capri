@@ -1061,6 +1061,12 @@
    "tokens_est": 1017
   },
   {
+   "bytes": 9043,
+   "path": "capri_runtime/threat_model.py",
+   "subsystem": "runtime",
+   "tokens_est": 2261
+  },
+  {
    "bytes": 7929,
    "path": "capri_runtime/token_budget_advisor.py",
    "subsystem": "runtime",
@@ -3347,6 +3353,14 @@
    "tokens_est": 22631
   },
   {
+   "bytes": 4906,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_threat_model.py",
+   "subsystem": "tests",
+   "tests_for": "threat_model",
+   "tokens_est": 1226
+  },
+  {
    "bytes": 5803,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_token_budget_advisor.py",
@@ -3745,9 +3759,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 58,
+   "files": 59,
    "gates": [],
-   "tokens_est": 250991
+   "tokens_est": 253252
   },
   "rust": {
    "files": 4,
@@ -3783,11 +3797,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 159,
+   "files": 160,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 404845
+   "tokens_est": 406071
   },
   "token-economy": {
    "files": 3,
@@ -3808,6 +3822,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 493,
- "total_tokens_est": 1378088
+ "total_files": 495,
+ "total_tokens_est": 1381575
 }
