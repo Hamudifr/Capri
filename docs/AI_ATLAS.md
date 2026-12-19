@@ -3,7 +3,7 @@
 Generated deterministically by `capri_runtime/repo_atlas.py`.
 Machine-readable twin: `docs/atlas.json`. Token costs are chars/4 estimates.
 
-Repo: **460 files, ~1,309,677 tokens** naive full read.
+Repo: **460 files, ~1,309,700 tokens** naive full read.
 
 ## 60-second AI start
 
@@ -29,7 +29,7 @@ Repo: **460 files, ~1,309,677 tokens** naive full read.
 | ci | 13 | 9,330 | workflows permission: App cannot edit; record fix, never weaken CI |
 | coordination | 9 | 46,346 | claims coordinate, never authorize; bounded orchestration; leases/idempotency |
 | core-cli | 19 | 83,517 | entry: capri = capri_core.__main__:main |
-| docs | 92 | 184,433 | subordinate to AGENTS.md + Protocol v1 |
+| docs | 92 | 184,456 | subordinate to AGENTS.md + Protocol v1 |
 | eval | 4 | 7,947 | unavailable actuals stay unavailable |
 | host | 3 | 25,727 | host owns identity/secrets/budgets |
 | memory | 8 | 40,878 | provenance required; preservation-first; invalidate, never delete; additive dated updates only |

@@ -1371,11 +1371,11 @@
    "tokens_est": 331
   },
   {
-   "bytes": 939,
+   "bytes": 1030,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/QUANTUM_CONTROL.md",
    "subsystem": "docs",
-   "tokens_est": 234
+   "tokens_est": 257
   },
   {
    "bytes": 31796,
@@ -3441,7 +3441,7 @@
    "gates": [
     "subordinate to AGENTS.md + Protocol v1"
    ],
-   "tokens_est": 184433
+   "tokens_est": 184456
   },
   "eval": {
    "files": 4,
@@ -3544,5 +3544,5 @@
   }
  },
  "total_files": 460,
- "total_tokens_est": 1309677
+ "total_tokens_est": 1309700
 }
