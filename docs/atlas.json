@@ -539,6 +539,24 @@
    "tokens_est": 3306
   },
   {
+   "bytes": 42071,
+   "path": "capri_runtime/agent_network.py",
+   "subsystem": "runtime",
+   "tokens_est": 10516
+  },
+  {
+   "bytes": 30741,
+   "path": "capri_runtime/agent_network_host.py",
+   "subsystem": "runtime",
+   "tokens_est": 7677
+  },
+  {
+   "bytes": 26315,
+   "path": "capri_runtime/agent_registry.py",
+   "subsystem": "runtime",
+   "tokens_est": 6576
+  },
+  {
    "bytes": 2464,
    "path": "capri_runtime/atomic_publish.py",
    "subsystem": "runtime",
@@ -649,11 +667,11 @@
    "tokens_est": 595
   },
   {
-   "bytes": 5936,
+   "bytes": 5786,
    "gate": "host owns identity/secrets/budgets",
    "path": "capri_runtime/host_composition.py",
    "subsystem": "host",
-   "tokens_est": 1484
+   "tokens_est": 1447
   },
   {
    "bytes": 93191,
@@ -1952,6 +1970,38 @@
    "tokens_est": 3138
   },
   {
+   "bytes": 24344,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_agent_network.py",
+   "subsystem": "tests",
+   "tests_for": "agent_network",
+   "tokens_est": 6082
+  },
+  {
+   "bytes": 3396,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_agent_network_324_acceptance.py",
+   "subsystem": "tests",
+   "tests_for": "agent_network_324_acceptance",
+   "tokens_est": 849
+  },
+  {
+   "bytes": 17061,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_agent_network_host.py",
+   "subsystem": "tests",
+   "tests_for": "agent_network_host",
+   "tokens_est": 4263
+  },
+  {
+   "bytes": 16520,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_agent_registry.py",
+   "subsystem": "tests",
+   "tests_for": "agent_registry",
+   "tokens_est": 4127
+  },
+  {
    "bytes": 5425,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_atomic_publish.py",
@@ -3108,7 +3158,7 @@
    "gates": [
     "host owns identity/secrets/budgets"
    ],
-   "tokens_est": 25377
+   "tokens_est": 25340
   },
   "memory": {
    "files": 7,
@@ -3133,9 +3183,9 @@
    "tokens_est": 99751
   },
   "runtime": {
-   "files": 29,
+   "files": 32,
    "gates": [],
-   "tokens_est": 164357
+   "tokens_est": 189126
   },
   "rust": {
    "files": 4,
@@ -3171,11 +3221,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 121,
+   "files": 125,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 337618
+   "tokens_est": 352939
   },
   "token-economy": {
    "files": 3,
@@ -3196,6 +3246,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 411,
- "total_tokens_est": 1207575
+ "total_files": 418,
+ "total_tokens_est": 1247628
 }
