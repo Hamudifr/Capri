@@ -46,6 +46,7 @@ class JournalLoadResult:
     malformed_events: int = 0
     unattributed_events: int = 0
     unresolved_tasks: int = 0
+    outcome_only_unattributed: int = 0
     malformed_reasons: Mapping[str, int] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -55,6 +56,7 @@ class JournalLoadResult:
             "malformed_events": self.malformed_events,
             "unattributed_events": self.unattributed_events,
             "unresolved_tasks": self.unresolved_tasks,
+            "outcome_only_unattributed": self.outcome_only_unattributed,
             "malformed_reasons": dict(sorted(self.malformed_reasons.items())),
         }
 
@@ -77,7 +79,7 @@ def load_outcomes_json(path: str | Path) -> dict[str, dict[str, Any]]:
     return outcomes
 
 
-def _valid_outcome(outcome: Mapping[str, Any]) -> Optional[tuple[bool, str, Optional[int], Optional[str]]]:
+def _valid_outcome(outcome: Mapping[str, Any]) -> Optional[tuple[bool, str, Optional[int], Optional[str], Optional[str]]]:
     success = outcome.get("success")
     task_type = outcome.get("task_type")
     estimated = outcome.get("tokens_estimated")
@@ -93,12 +95,17 @@ def _valid_outcome(outcome: Mapping[str, Any]) -> Optional[tuple[bool, str, Opti
     case_id = outcome.get("case_id")
     if case_id is not None and (not isinstance(case_id, str) or not case_id):
         return None
-    return success, task_type, estimated, case_id
+    agent_id = outcome.get("agent_id")
+    if agent_id is not None and (not isinstance(agent_id, str) or not agent_id):
+        return None
+    return success, task_type, estimated, case_id, agent_id
 
 
 def load_provider_usage_journal(
     db_path: str | Path,
     outcomes: Mapping[str, Mapping[str, Any]],
+    *,
+    default_agent_id: Optional[str] = None,
 ) -> JournalLoadResult:
     """Read journal events read-only and adapt resolved tasks.
 
@@ -190,7 +197,9 @@ def load_provider_usage_journal(
             if outcome is not None:
                 malformed("invalid_outcome")
             continue
-        success, task_type, estimated, case_id = parsed
+        success, task_type, estimated, case_id, outcome_agent = parsed
+        if outcome_agent is not None and outcome_agent != agent_id:
+            raise EvalJournalError("outcome agent_id does not match usage agent_id")
         records.append(
             TaskRecord(
                 agent_id=agent_id,
@@ -208,11 +217,30 @@ def load_provider_usage_journal(
             )
         )
 
+    seen_tasks = {task_id for _, task_id in groups}
+    outcome_only_unattributed = 0
+    for task_id in sorted(outcomes):
+        if task_id in seen_tasks:
+            continue
+        parsed = _valid_outcome(outcomes[task_id])
+        if parsed is None:
+            malformed("invalid_outcome")
+            continue
+        success, task_type, estimated, case_id, outcome_agent = parsed
+        agent_id = outcome_agent or default_agent_id
+        if outcome_agent and default_agent_id and outcome_agent != default_agent_id:
+            raise EvalJournalError("outcome agent_id does not match host agent_id")
+        if not agent_id:
+            outcome_only_unattributed += 1
+            continue
+        records.append(TaskRecord(agent_id=agent_id, task_id=task_id, task_type=task_type, success=success, duration_seconds=None, tokens_estimated=estimated, tokens_actual=None, evidence=(), case_id=case_id))
+    records.sort(key=lambda r: (r.agent_id, r.task_id))
     return JournalLoadResult(
         records=tuple(records),
         events_read=len(rows),
         malformed_events=sum(reasons.values()),
         unattributed_events=unattributed,
         unresolved_tasks=unresolved,
+        outcome_only_unattributed=outcome_only_unattributed,
         malformed_reasons=reasons,
     )

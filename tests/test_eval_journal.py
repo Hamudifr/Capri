@@ -160,3 +160,18 @@ class EvalJournalTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class OutcomeOnlyTests(unittest.TestCase):
+    def _db(self):
+        import tempfile, sqlite3
+        f=tempfile.NamedTemporaryFile(suffix='.db',delete=False); f.close()
+        c=sqlite3.connect(f.name); c.execute('CREATE TABLE provider_usage_events (input_tokens INT,output_tokens INT,total_tokens INT,provider_latency_ms INT,event_sha256 TEXT,agent_id TEXT,task_id TEXT)'); c.commit(); c.close(); return f.name
+    def test_outcome_only_success_and_failure(self):
+        r=load_provider_usage_journal(self._db(), {'a':{'success':True,'task_type':'x','agent_id':'capri-muse'},'b':{'success':False,'task_type':'x','agent_id':'capri-muse'}})
+        self.assertEqual(len(r.records),2); self.assertIsNone(r.records[0].tokens_actual)
+    def test_unattributed_counted(self):
+        r=load_provider_usage_journal(self._db(), {'a':{'success':True,'task_type':'x'}})
+        self.assertEqual(r.outcome_only_unattributed,1); self.assertEqual(r.records,())
+    def test_agent_mismatch_fails(self):
+        with self.assertRaises(Exception):
+            load_provider_usage_journal(self._db(), {'a':{'success':True,'task_type':'x','agent_id':'a'}}, default_agent_id='b')

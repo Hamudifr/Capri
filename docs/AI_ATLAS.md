@@ -3,7 +3,7 @@
 Generated deterministically by `capri_runtime/repo_atlas.py`.
 Machine-readable twin: `docs/atlas.json`. Token costs are chars/4 estimates.
 
-Repo: **487 files, ~1,370,708 tokens** naive full read.
+Repo: **487 files, ~1,371,402 tokens** naive full read.
 
 ## 60-second AI start
 
@@ -30,18 +30,18 @@ Repo: **487 files, ~1,370,708 tokens** naive full read.
 | coordination | 9 | 46,346 | claims coordinate, never authorize; bounded orchestration; leases/idempotency |
 | core-cli | 19 | 83,517 | entry: capri = capri_core.__main__:main |
 | docs | 95 | 190,540 | subordinate to AGENTS.md + Protocol v1 |
-| eval | 4 | 8,751 | unavailable actuals stay unavailable |
+| eval | 4 | 9,139 | unavailable actuals stay unavailable |
 | host | 3 | 26,045 | host owns identity/secrets/budgets |
 | memory | 9 | 41,650 | provenance required; preservation-first; invalidate, never delete; additive dated updates only |
 | research | 12 | 25,156 | primary sources; evidence vs inference; curated; subordinate to AGENTS.md |
 | root | 61 | 100,111 |  |
-| runtime | 56 | 247,498 |  |
+| runtime | 56 | 247,512 |  |
 | rust | 4 | 8,803 |  |
 | self-improvement | 4 | 18,280 | adoption security gates |
 | skills | 12 | 11,062 | per-skill provenance; never bulk import |
 | solvers | 7 | 35,252 | brute-force verified |
 | swarm | 2 | 24,041 | network off by default; NullLLM default |
-| tests | 156 | 401,858 | tests only for landed subsystems |
+| tests | 156 | 402,150 | tests only for landed subsystems |
 | token-economy | 3 | 12,657 | fail-closed when set; actuals from provider telemetry; estimator, not tokenizer |
 | trust | 3 | 27,127 | fail-closed pattern layer; host composition explicit; guard+verifier before handler; issue #324 gate; PyNaCl optional, fail-closed |
 
@@ -50,7 +50,7 @@ Repo: **487 files, ~1,370,708 tokens** naive full read.
 | task | start files | tokens~ |
 |---|---|---|
 | trust-security | `capri_runtime/trust_boundary.py`, `capri_runtime/instruction_override_guard.py`, `capri_runtime/tools.py`, `tests/test_instruction_override_guard.py`, `tests/test_provenance_lifecycle.py` | 33,724 |
-| eval-token | `capri_runtime/eval_harness.py`, `capri_runtime/eval_journal.py`, `capri_runtime/eval_recording.py`, `capri_runtime/token_estimate.py`, `capri_runtime/budgets.py`, `docs/EVAL_HARNESS.md` | 14,974 |
+| eval-token | `capri_runtime/eval_harness.py`, `capri_runtime/eval_journal.py`, `capri_runtime/eval_recording.py`, `capri_runtime/token_estimate.py`, `capri_runtime/budgets.py`, `docs/EVAL_HARNESS.md` | 15,362 |
 | memory-notion | `capri_runtime/memory.py`, `capri_runtime/memory_bridge.py`, `capri_runtime/notion_memory.py`, `AGENTS.md` | 29,799 |
 | notion-ledger | `capri_runtime/notion_memory.py`, `capri_runtime/memory.py`, `AGENTS.md` | 26,476 |
 | distill-arena | `docs/DISTILL_RESEARCH_INDEX.md`, `AGENTS.md` | 6,476 |

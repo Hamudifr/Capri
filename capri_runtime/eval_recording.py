@@ -157,7 +157,7 @@ class EvalRecorder:
         if not isinstance(success, bool):
             raise EvalRecordingError("success must be a bool")
         estimate = _safe_estimate(tokens_estimated)
-        outcome: dict[str, object] = {"success": success, "task_type": task_type}
+        outcome: dict[str, object] = {"success": success, "task_type": task_type, "agent_id": self._agent_id}
         if estimate is not None:
             outcome["tokens_estimated"] = estimate
         if case_id is not None:

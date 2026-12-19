@@ -79,18 +79,17 @@ def _summary(args: argparse.Namespace) -> int:
     outcomes = (
         load_outcomes_json(args.outcomes) if Path(args.outcomes).is_file() else {}
     )
-    if Path(args.db).is_file():
-        result = load_provider_usage_journal(args.db, outcomes)
-        records = result.records
-        events = result.events_read
-        unresolved = result.unresolved_tasks
-    else:
-        records, events, unresolved = [], 0, 0
+    _recorder(args.db, args.outcomes, args.agent)
+    result = load_provider_usage_journal(args.db, outcomes, default_agent_id=args.agent)
+    records = result.records
+    events = result.events_read
+    unresolved = result.unresolved_tasks
     print(
         json.dumps(
             {
                 "events_read": events,
                 "unresolved_tasks": unresolved,
+                "outcome_only_unattributed": result.outcome_only_unattributed,
                 "summary": summarize_tasks(records),
                 "reliability": reliability(records),
             },
