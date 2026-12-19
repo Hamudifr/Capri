@@ -859,6 +859,12 @@
    "tokens_est": 6184
   },
   {
+   "bytes": 6461,
+   "path": "capri_runtime/quantum_control.py",
+   "subsystem": "runtime",
+   "tokens_est": 1616
+  },
+  {
    "bytes": 8289,
    "path": "capri_runtime/redaction.py",
    "subsystem": "runtime",
@@ -1363,6 +1369,13 @@
    "path": "docs/PYTHON_SUPPORT_POLICY.md",
    "subsystem": "docs",
    "tokens_est": 331
+  },
+  {
+   "bytes": 1030,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/QUANTUM_CONTROL.md",
+   "subsystem": "docs",
+   "tokens_est": 257
   },
   {
    "bytes": 31796,
@@ -2805,6 +2818,14 @@
    "tokens_est": 442
   },
   {
+   "bytes": 2138,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_quantum_control.py",
+   "subsystem": "tests",
+   "tests_for": "quantum_control",
+   "tokens_est": 535
+  },
+  {
    "bytes": 1883,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_readme_badges.py",
@@ -3416,11 +3437,11 @@
    "tokens_est": 83517
   },
   "docs": {
-   "files": 91,
+   "files": 92,
    "gates": [
     "subordinate to AGENTS.md + Protocol v1"
    ],
-   "tokens_est": 184199
+   "tokens_est": 184456
   },
   "eval": {
    "files": 4,
@@ -3459,9 +3480,9 @@
    "tokens_est": 102318
   },
   "runtime": {
-   "files": 44,
+   "files": 45,
    "gates": [],
-   "tokens_est": 214880
+   "tokens_est": 216496
   },
   "rust": {
    "files": 4,
@@ -3497,11 +3518,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 143,
+   "files": 144,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 377078
+   "tokens_est": 377613
   },
   "token-economy": {
    "files": 3,
@@ -3522,6 +3543,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 457,
- "total_tokens_est": 1307282
+ "total_files": 460,
+ "total_tokens_est": 1309690
 }
