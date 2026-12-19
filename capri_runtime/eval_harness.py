@@ -46,6 +46,7 @@ class TaskRecord:
     tokens_estimated: Optional[int] = None
     tokens_actual: Optional[int] = None  # None = unavailable, never guessed
     evidence: tuple[str, ...] = ()
+    case_id: Optional[str] = None  # repeated-trial grouping for pass^k
 
     def __post_init__(self) -> None:
         if not self.agent_id or not self.task_id or not self.task_type:
@@ -104,6 +105,50 @@ def _summarize_group(rows: list[TaskRecord]) -> dict[str, Any]:
         },
     }
 
+
+
+def reliability(records: Iterable[TaskRecord], *, ks: Sequence[int] = (1, 2, 3, 5)) -> dict[str, Any]:
+    """pass^k reliability (tau-bench pattern, adapted): fraction of cases
+    whose first k trials ALL succeed. Cases are grouped by case_id
+    (fallback task_id); a case counts toward pass^k only with >=k trials,
+    so denominators stay honest. pass@1 is mean per-trial success."""
+    if any(k <= 0 for k in ks):
+        raise ValueError("ks must be positive")
+    groups: dict[str, list[bool]] = {}
+    for r in records:
+        groups.setdefault(r.case_id or r.task_id, []).append(r.success)
+    trials = sum(len(v) for v in groups.values())
+    out: dict[str, Any] = {
+        "cases": len(groups), "trials": trials,
+        "pass_at_1": (sum(sum(v) for v in groups.values()) / trials) if trials else None,
+        "pass_pow_k": {},
+    }
+    for k in ks:
+        eligible = [v for v in groups.values() if len(v) >= k]
+        out["pass_pow_k"][str(k)] = {
+            "eligible_cases": len(eligible),
+            "value": (sum(1 for v in eligible if all(v[:k])) / len(eligible)) if eligible else None,
+        }
+    return out
+
+
+def regression_gate(baseline: Mapping[str, bool], candidate: Mapping[str, bool]) -> dict[str, Any]:
+    """FAIL_TO_PASS / PASS_TO_PASS (SWE-bench pattern, adapted).
+    Only cases present in both runs count; new/missing cases are listed,
+    never silently treated as pass or fail."""
+    common = sorted(set(baseline) & set(candidate))
+    f2p = [c for c in common if not baseline[c] and candidate[c]]
+    p2p = [c for c in common if baseline[c] and candidate[c]]
+    regressed = [c for c in common if baseline[c] and not candidate[c]]
+    still_failing = [c for c in common if not baseline[c] and not candidate[c]]
+    return {
+        "common_cases": len(common),
+        "fail_to_pass": f2p, "pass_to_pass": p2p,
+        "regressed": regressed, "still_failing": still_failing,
+        "new_cases": sorted(set(candidate) - set(baseline)),
+        "missing_cases": sorted(set(baseline) - set(candidate)),
+        "gate_passed": not regressed,
+    }
 
 # --- Retrieval benchmark -------------------------------------------------
 
@@ -245,6 +290,7 @@ class EvalReport:
     gates: list[GateResult] = field(default_factory=list)
     records: list[TaskRecord] = field(default_factory=list)
     journal: Optional[dict[str, Any]] = None
+    reliability: Optional[dict[str, Any]] = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -253,6 +299,7 @@ class EvalReport:
             "gates": [asdict(g) for g in self.gates],
             "records": [asdict(r) for r in self.records],
             "journal": self.journal,
+            "reliability": self.reliability,
         }
 
     def to_markdown(self) -> str:
@@ -282,6 +329,12 @@ class EvalReport:
                 f"unattributed {self.journal['unattributed_events']}, "
                 f"unresolved tasks {self.journal['unresolved_tasks']})",
             ]
+        if self.reliability is not None:
+            pk = self.reliability["pass_pow_k"]
+            lines += ["", "## Reliability (pass^k)",
+                      f"- Cases: {self.reliability['cases']}, trials: {self.reliability['trials']}",
+                      "- pass@1: " + _fmt(self.reliability["pass_at_1"])]
+            lines += [f"- pass^{k}: " + _fmt(v["value"]) + f" (eligible {v['eligible_cases']})" for k, v in pk.items()]
         lines += [
             f"- [{'x' if g.passed else ' '}] {g.name}: {g.detail}"
             for g in self.gates
@@ -309,6 +362,7 @@ def run_fixture_eval(
         if report_text
         else [],
         records=list(records),
+        reliability=reliability(records),
     )
 
 

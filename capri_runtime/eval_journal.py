@@ -77,7 +77,7 @@ def load_outcomes_json(path: str | Path) -> dict[str, dict[str, Any]]:
     return outcomes
 
 
-def _valid_outcome(outcome: Mapping[str, Any]) -> Optional[tuple[bool, str, Optional[int]]]:
+def _valid_outcome(outcome: Mapping[str, Any]) -> Optional[tuple[bool, str, Optional[int], Optional[str]]]:
     success = outcome.get("success")
     task_type = outcome.get("task_type")
     estimated = outcome.get("tokens_estimated")
@@ -90,7 +90,10 @@ def _valid_outcome(outcome: Mapping[str, Any]) -> Optional[tuple[bool, str, Opti
         or estimated < 0
     ):
         return None
-    return success, task_type, estimated
+    case_id = outcome.get("case_id")
+    if case_id is not None and (not isinstance(case_id, str) or not case_id):
+        return None
+    return success, task_type, estimated, case_id
 
 
 def load_provider_usage_journal(
@@ -187,7 +190,7 @@ def load_provider_usage_journal(
             if outcome is not None:
                 malformed("invalid_outcome")
             continue
-        success, task_type, estimated = parsed
+        success, task_type, estimated, case_id = parsed
         records.append(
             TaskRecord(
                 agent_id=agent_id,
@@ -201,6 +204,7 @@ def load_provider_usage_journal(
                 tokens_estimated=estimated,
                 tokens_actual=group["tokens"],
                 evidence=tuple(group["evidence"]),
+                case_id=case_id,
             )
         )
 

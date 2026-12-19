@@ -60,3 +60,13 @@ persisted atomically when the task ends, success or failure. Usage observed
 outside an active task and duplicate outcomes fail closed; recording
 failures propagate instead of being swallowed. Longitudinal numbers start
 only when a host actually runs this composition.
+
+## Reliability: pass^k and regression gate (2026-12-19)
+
+Repeated trials of the same case group by `case_id` (host-supplied in
+outcomes JSON, fallback `task_id`). `reliability()` reports pass@1 and
+pass^k (all first k trials succeed; tau-bench pattern adapted) with
+eligible-case denominators — cases with fewer than k trials never count.
+`regression_gate(baseline, candidate)` reports FAIL_TO_PASS,
+PASS_TO_PASS, regressed, still-failing, new and missing cases; the gate
+fails on any regression. One successful run is not reliability.

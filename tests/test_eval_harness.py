@@ -6,6 +6,8 @@ from capri_runtime.eval_harness import (
     TaskRecord,
     keyword_search,
     quality_gates,
+    regression_gate,
+    reliability,
     retrieval_benchmark,
     run_fixture_eval,
     summarize_tasks,
@@ -101,6 +103,32 @@ class ReportTests(unittest.TestCase):
         data = run_fixture_eval([record(tokens_actual=10)]).to_dict()
         self.assertEqual(data["tasks"]["overall"]["tasks"], 1)
         self.assertIn("retrieval", data)
+
+
+class ReliabilityTests(unittest.TestCase):
+    def test_pass_pow_k_honest_denominators(self):
+        rows = [record(task_id=f"a{i}", case_id="a", success=True) for i in range(3)]
+        rows += [record(task_id="b0", case_id="b", success=True),
+                 record(task_id="b1", case_id="b", success=False),
+                 record(task_id="b2", case_id="b", success=True)]
+        rows += [record(task_id="c0", case_id="c", success=True)]
+        rel = reliability(rows, ks=(1, 3))
+        self.assertEqual(rel["cases"], 3)
+        self.assertAlmostEqual(rel["pass_at_1"], 6 / 7)
+        self.assertEqual(rel["pass_pow_k"]["3"]["eligible_cases"], 2)
+        self.assertEqual(rel["pass_pow_k"]["3"]["value"], 0.5)
+
+    def test_regression_gate(self):
+        gate = regression_gate(
+            {"a": False, "b": True, "c": True, "d": False},
+            {"a": True, "b": True, "c": False, "e": True},
+        )
+        self.assertEqual(gate["fail_to_pass"], ["a"])
+        self.assertEqual(gate["pass_to_pass"], ["b"])
+        self.assertEqual(gate["regressed"], ["c"])
+        self.assertEqual(gate["new_cases"], ["e"])
+        self.assertEqual(gate["missing_cases"], ["d"])
+        self.assertFalse(gate["gate_passed"])
 
 
 if __name__ == "__main__":
