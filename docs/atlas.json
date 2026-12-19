@@ -642,6 +642,13 @@
    "tokens_est": 595
   },
   {
+   "bytes": 5694,
+   "gate": "host owns identity/secrets/budgets",
+   "path": "capri_runtime/host_composition.py",
+   "subsystem": "host",
+   "tokens_est": 1424
+  },
+  {
    "bytes": 93191,
    "gate": "host owns identity/secrets/budgets",
    "path": "capri_runtime/host_runtime.py",
@@ -727,6 +734,12 @@
    "path": "capri_runtime/orchestration.py",
    "subsystem": "runtime",
    "tokens_est": 8877
+  },
+  {
+   "bytes": 6606,
+   "path": "capri_runtime/principal_binding.py",
+   "subsystem": "runtime",
+   "tokens_est": 1652
   },
   {
    "bytes": 24733,
@@ -2173,6 +2186,14 @@
    "tokens_est": 942
   },
   {
+   "bytes": 5131,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_host_composition.py",
+   "subsystem": "tests",
+   "tests_for": "host_composition",
+   "tokens_est": 1283
+  },
+  {
    "bytes": 4257,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_host_gateway.py",
@@ -2411,6 +2432,14 @@
    "subsystem": "tests",
    "tests_for": "persistence_comparison",
    "tokens_est": 727
+  },
+  {
+   "bytes": 4605,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_principal_binding.py",
+   "subsystem": "tests",
+   "tests_for": "principal_binding",
+   "tokens_est": 1152
   },
   {
    "bytes": 16519,
@@ -3037,11 +3066,11 @@
    "tokens_est": 7947
   },
   "host": {
-   "files": 2,
+   "files": 3,
    "gates": [
     "host owns identity/secrets/budgets"
    ],
-   "tokens_est": 23893
+   "tokens_est": 25317
   },
   "memory": {
    "files": 7,
@@ -3066,9 +3095,9 @@
    "tokens_est": 99751
   },
   "runtime": {
-   "files": 28,
+   "files": 29,
    "gates": [],
-   "tokens_est": 161106
+   "tokens_est": 162758
   },
   "rust": {
    "files": 4,
@@ -3104,11 +3133,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 116,
+   "files": 118,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 331959
+   "tokens_est": 334394
   },
   "token-economy": {
    "files": 3,
@@ -3129,6 +3158,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 402,
- "total_tokens_est": 1195784
+ "total_files": 406,
+ "total_tokens_est": 1201295
 }
