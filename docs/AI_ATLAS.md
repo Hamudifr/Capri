@@ -3,7 +3,7 @@
 Generated deterministically by `capri_runtime/repo_atlas.py`.
 Machine-readable twin: `docs/atlas.json`. Token costs are chars/4 estimates.
 
-Repo: **457 files, ~1,306,592 tokens** naive full read.
+Repo: **457 files, ~1,307,282 tokens** naive full read.
 
 ## 60-second AI start
 
@@ -29,7 +29,7 @@ Repo: **457 files, ~1,306,592 tokens** naive full read.
 | ci | 13 | 9,330 | workflows permission: App cannot edit; record fix, never weaken CI |
 | coordination | 9 | 46,346 | claims coordinate, never authorize; bounded orchestration; leases/idempotency |
 | core-cli | 19 | 83,517 | entry: capri = capri_core.__main__:main |
-| docs | 91 | 183,509 | subordinate to AGENTS.md + Protocol v1 |
+| docs | 91 | 184,199 | subordinate to AGENTS.md + Protocol v1 |
 | eval | 4 | 7,947 | unavailable actuals stay unavailable |
 | host | 3 | 25,727 | host owns identity/secrets/budgets |
 | memory | 8 | 40,878 | provenance required; preservation-first; invalidate, never delete; additive dated updates only |
@@ -52,7 +52,7 @@ Repo: **457 files, ~1,306,592 tokens** naive full read.
 | trust-security | `capri_runtime/trust_boundary.py`, `capri_runtime/instruction_override_guard.py`, `capri_runtime/tools.py`, `tests/test_instruction_override_guard.py`, `tests/test_provenance_lifecycle.py` | 33,724 |
 | eval-token | `capri_runtime/eval_harness.py`, `capri_runtime/eval_journal.py`, `capri_runtime/eval_recording.py`, `capri_runtime/token_estimate.py`, `capri_runtime/budgets.py`, `docs/EVAL_HARNESS.md` | 14,036 |
 | memory-notion | `capri_runtime/memory.py`, `capri_runtime/memory_bridge.py`, `capri_runtime/notion_memory.py`, `AGENTS.md` | 29,799 |
-| distill-arena | `docs/DISTILL_RESEARCH_INDEX.md`, `AGENTS.md` | 5,786 |
+| distill-arena | `docs/DISTILL_RESEARCH_INDEX.md`, `AGENTS.md` | 6,476 |
 | skills | `skill_registry.py`, `skill_adoption.py`, `skill_evolution.py`, `skill_update_apply.py` | 18,280 |
 | swarm-solvers | `swarm_harness.py`, `swarm_self_improve.py`, `solve_engine.py` | 34,100 |
 | ci-pr | `AGENTS.md`, `.github/workflows/quality.yml` | 6,107 |

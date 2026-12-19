@@ -1113,11 +1113,11 @@
    "tokens_est": 991
   },
   {
-   "bytes": 1510,
+   "bytes": 4273,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/DISTILL_RESEARCH_INDEX.md",
    "subsystem": "docs",
-   "tokens_est": 378
+   "tokens_est": 1068
   },
   {
    "bytes": 3772,
@@ -3299,7 +3299,7 @@
     "342",
     "slice"
    ],
-   "tokens_est": 5786
+   "tokens_est": 6476
   },
   "eval-token": {
    "files": [
@@ -3420,7 +3420,7 @@
    "gates": [
     "subordinate to AGENTS.md + Protocol v1"
    ],
-   "tokens_est": 183509
+   "tokens_est": 184199
   },
   "eval": {
    "files": 4,
@@ -3523,5 +3523,5 @@
   }
  },
  "total_files": 457,
- "total_tokens_est": 1306592
+ "total_tokens_est": 1307282
 }
