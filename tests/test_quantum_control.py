@@ -252,6 +252,16 @@ class EvidenceGateTests(unittest.TestCase):
         qc=QuantumControl([Skill("capri-windows-task-manager",("windows",),"general",120)])
         r=qc.measure("windowsill",budget_tokens=600)
         self.assertNotIn("capri-windows-task-manager",r["selected"])
+    def test_brand_name_token_with_context_bypasses(self):
+        qc=QuantumControl([Skill("capri-notion-architecture",("notion",),"general",350),
+                           Skill("capri-design-critique",("design",),"general",350)])
+        r=qc.measure("trag das bei notion ein",budget_tokens=600)
+        self.assertIn("capri-notion-architecture",r["selected"])
+    def test_brand_alone_and_generic_six_no_bypass(self):
+        qc=QuantumControl([Skill("capri-notion-architecture",("notion",),"general",350),
+                           Skill("capri-plugin-systems",("system",),"general",350)])
+        self.assertNotIn("capri-notion-architecture",qc.measure("notion",budget_tokens=600)["selected"])
+        self.assertNotIn("capri-plugin-systems",qc.measure("system ist wichtig",budget_tokens=600)["selected"])
     def test_evidence_gate_opt_out(self):
         r=self._qc().measure("check my task list",budget_tokens=600,evidence_gate=False)
         self.assertIn("capri-windows-task-manager",r["selected"])

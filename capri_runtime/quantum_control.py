@@ -232,8 +232,24 @@ class QuantumControl:
                     # count as one evidence token, never a bypass alone;
                     # word boundaries close substring traps (training,
                     # multitasking, discordant, windowsill).
-                    if not re.search(r"\b"+re.escape(t.lower())+r"\b",task.lower()): return False
-                    return len(t.split())>=2 or (len(t)>=7 and self._stem(t.lower()) in self._name_tokens[c.skill.name])
+                    tl=t.lower()
+                    if not re.search(r"\b"+re.escape(tl)+r"\b",task.lower()): return False
+                    if len(t.split())>=2: return True
+                    stem=self._stem(tl)
+                    if stem not in self._name_tokens[c.skill.name]: return False
+                    if len(t)>=7: return True
+                    # Brand-context: a 6-char name token bypasses only with
+                    # task context (>=2 tokens), when it is unique across
+                    # registry name tokens and not a generic word
+                    # (notion/vercel/gemini/ffmpeg yes; design/memory/
+                    # visual/system/router/plugin/motion no). Brand alone
+                    # and substring traps still abstain. Fresh held-out
+                    # (24q, frozen first): recall 0.583->0.917, precision
+                    # 0.350->0.440 @1000; one incidental-mention negative
+                    # regressed (negatives abstain 8/12->7/12), recorded.
+                    generic={"design","visual","memory","engine","skills","review","native","global","images","motion","plugin","recent","photos","driven","method","router","system","webapp","stitch"}
+                    return (len(t)==6 and tl not in generic and len(words)>=2
+                            and sum(1 for toks in self._name_tokens.values() if stem in toks)==1)
                 exact=any(exact_trigger(t) for t in c.skill.triggers if t)
                 return len(matched)>=2 or exact
             pool=[c for c in cands if c.relevance>=floor and has_evidence(c)]
