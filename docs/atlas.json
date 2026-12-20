@@ -1046,6 +1046,13 @@
    "tokens_est": 1960
   },
   {
+   "bytes": 5867,
+   "gate": "actuals from provider telemetry",
+   "path": "capri_runtime/provider_usage_importer.py",
+   "subsystem": "token-economy",
+   "tokens_est": 1467
+  },
+  {
    "bytes": 24733,
    "gate": "actuals from provider telemetry",
    "path": "capri_runtime/provider_usage_store.py",
@@ -3406,6 +3413,14 @@
    "tokens_est": 4543
   },
   {
+   "bytes": 3266,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_provider_usage_importer.py",
+   "subsystem": "tests",
+   "tests_for": "provider_usage_importer",
+   "tokens_est": 817
+  },
+  {
    "bytes": 9812,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_provider_usage_store.py",
@@ -4298,20 +4313,20 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 194,
+   "files": 195,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 461830
+   "tokens_est": 462647
   },
   "token-economy": {
-   "files": 3,
+   "files": 4,
    "gates": [
     "fail-closed when set",
     "actuals from provider telemetry",
     "estimator, not tokenizer"
    ],
-   "tokens_est": 12657
+   "tokens_est": 14124
   },
   "trust": {
    "files": 3,
@@ -4323,6 +4338,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 566,
- "total_tokens_est": 1519423
+ "total_files": 568,
+ "total_tokens_est": 1521707
 }
