@@ -2,7 +2,7 @@
 """Create a local Capri store snapshot and optionally push it off-site.
 
 Off-site destination: the Supabase project's capri_backup_registry (see
-docs/SQLITE_STORE_BACKUP.md). Without --upload this script only creates the
+docs/RUNTIME.md). Without --upload this script only creates the
 local snapshot and prints a JSON manifest; it never touches the network.
 Uploads require SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY from the
 environment; credentials are never read from or written to the repository.

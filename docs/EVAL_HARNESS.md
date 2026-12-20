@@ -89,3 +89,10 @@ eligible-case denominators — cases with fewer than k trials never count.
 `regression_gate(baseline, candidate)` reports FAIL_TO_PASS,
 PASS_TO_PASS, regressed, still-failing, new and missing cases; the gate
 fails on any regression. One successful run is not reliability.
+
+## Operating model, data contract, budgets, provider usage (compiled)
+Operating model: transparent reproducible evaluation by default; continuity evaluation is ordinary project work; independent review requires a separate reviewer.
+Data contract: record evaluator type, evidence stage (Not Run / Attempted / Evidence Captured / Self-Scored / Independently Reviewed), denominators, and failures; no credentials or private data in eval artifacts.
+Budgets: declare token/cost budget and stop rule before a run; budgets reserve, the harness evaluates; unavailable actuals stay unavailable.
+Provider usage: actuals come from provider telemetry only, attributed per task; malformed or unattributed events are counted, never repaired into fake actuals.
+Strategy and learning gates: promotion requires held-out evidence beating the baseline with failures counted; learning claims need demonstrated outcome change, not activity.

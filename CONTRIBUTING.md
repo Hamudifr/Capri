@@ -68,3 +68,9 @@ The optional live Notion REST smoke test is disabled by default. Do not add cred
 ## Licensing
 
 This repository currently has no `LICENSE` file. Public visibility does not itself grant permission to reuse or redistribute the code. Do not add third-party code or assume an open-source license; ask the repository owner to clarify licensing before reuse or redistribution.
+
+## Skill authoring and provenance
+One SKILL.md per skill, frontmatter name+description only as the label; body is general plain Markdown.
+Fetch order: skills/CATALOG.md -> one SKILL.md -> stop. No skill.yaml/registry/bundles mirror.
+Provenance one line per skill; copy only license-clean material (MIT/BSD/Apache/CC0) with attribution, own words, improved with proof; never bulk import.
+Projects are separate repos; Capri main holds sections/groups, branches are short-lived PR branches deleted after merge. No long-lived project branches.

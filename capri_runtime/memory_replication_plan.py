@@ -6,7 +6,7 @@ decision surface for the open #19 replication question — a host can inspect
 a deterministic plan (copies, tombstones, conflicts) before anyone builds
 or enables an actual replication protocol.
 
-Fail-closed rules mirror docs/MEMORY_SYNC_CONFLICT_INVENTORY.md:
+Fail-closed rules mirror docs/RUNTIME.md:
 equal-timestamp disagreement, divergent successors, duplicate IDs inside
 one provider, and malformed records are conflicts, never silent choices.
 Newest-wins is planned only when timestamps differ strictly.

@@ -1,18 +1,25 @@
-# Documentation
+# Docs — WARM, current fast-fetch index
+Fetch: this index -> one canonical doc/section -> stop. Search before fetch.
 
-Start here:
+## Start
+- [../AGENTS.md](../AGENTS.md) — agent start, rules, holds
+- [OVERVIEW.md](OVERVIEW.md) — what Capri is, status snapshot
+- [AI_ATLAS.md](AI_ATLAS.md) — generated subsystem map (never hand-edit counts)
 
-- [Detailed overview](OVERVIEW.md) — capabilities, architecture, security boundaries, FAQ
-- [Golden rules](GOLDEN_RULES.md) — quality before implementation
-- [AI Atlas](AI_ATLAS.md) — subsystem/entry-point map; agents start here
-- [Capability roadmap](CAPABILITY_ROADMAP.md)
-- [Operating model](OPERATING_MODEL.md)
-- [Host runtime](HOST_RUNTIME.md)
-- [Eval harness](EVAL_HARNESS.md)
-- [Skills provenance](SKILLS_PROVENANCE.md)
-- [Python support policy](PYTHON_SUPPORT_POLICY.md)
-- [Arena archive](arena/README.md) — compressed branch manifest by topic; arena ended 2026-12-20
+## Canonical
+- [RUNTIME.md](RUNTIME.md) — host/tool/task/memory/ledger/eval contracts
+- [HOST_GATE_WIRING.md](HOST_GATE_WIRING.md) — host gate, supervisor/worker
+- [EVAL_HARNESS.md](EVAL_HARNESS.md) — measurement, budgets, provider usage
+- [GOLDEN_RULES.md](GOLDEN_RULES.md) — quality before implementation
+- [REVAMP_MANIFEST.md](REVAMP_MANIFEST.md) — repo shape decisions (COLD when complete)
+- [../skills/CATALOG.md](../skills/CATALOG.md) + [../skills/SPEC.md](../skills/SPEC.md) — skills index + standard
 
-The remaining documents in this folder are subsystem specifications and
-decision records, named by topic. Search the folder by keyword; the Atlas
-routes tasks to the relevant subsystem and its documents.
+## Principles
+- [principles/](principles/) — compiled general rules, one home per fact
+
+## Cold arena
+- [arena/README.md](arena/README.md) — compressed branch manifest; arena ended, search only
+
+## Live-held
+- [db/](db/) + supabase/ — live backend, do not delete without verifying the live project
+- FREE_PLAN_OPTIMIZATION.md, PYTHON_SUPPORT_POLICY.md, QUANTUM_CONTROL.md, RUN_CONTRACT.md — routed specifics

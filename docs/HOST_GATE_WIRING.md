@@ -31,3 +31,9 @@ D5 branch deletion is intentionally not implemented here; it needs
 explicit authorization naming the branches.
 
 Use `FileLease` for the host lease and writer fence: it is reentrant for the holding thread. Two raw `flock` descriptors on the same path deadlock (observed in the first real drill).
+
+## Supervisor and worker registry (compiled)
+Supervisor owns leases and worker lifecycle; workers register with identity, scope, and lease expiry, heartbeat to renew, and stop on lease loss.
+Registry claims coordinate work, never authorize it; authorization stays with the host gate.
+Protected audit checkpoints bind scope, generation, and digest; verification failure fails closed, never silently repairs.
+Worker recovery replays only idempotent, lease-valid work; uncertain outcomes quarantine for host decision.

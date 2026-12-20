@@ -3,7 +3,7 @@
 Host-composed generation-fenced append over the phase 2-3 contracts in
 ``audit_checkpoints``: cadence policy, idempotent timeout recovery, bounded
 compare-and-swap retry, and explicit checkpoint health state, following the
-sequence in ``docs/NEXUS_PROTECTED_AUDIT_CHECKPOINTS.md`` section 5.
+sequence in ``docs/HOST_GATE_WIRING.md``.
 
 Trust boundaries (unchanged): the host supplies the signer, verifier,
 externally administered store, fencing lease, stream-position readers, and

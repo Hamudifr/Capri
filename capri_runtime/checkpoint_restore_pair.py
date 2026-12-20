@@ -1,7 +1,7 @@
 """Pure restore-pair validator for composite checkpoints (#246).
 
 Implements the backup/restore rules in
-docs/NEXUS_PROTECTED_AUDIT_CHECKPOINTS.md section 6 as a deterministic,
+docs/HOST_GATE_WIRING.md as a deterministic,
 side-effect-free check: given the two restored stores' captured metadata
 and the externally latest composite checkpoint, decide whether the pair is
 one consistent fenced snapshot that may be trusted.

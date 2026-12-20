@@ -281,7 +281,7 @@ class SkillValidationTests(unittest.TestCase):
             self.assertEqual(report["summary"]["errors"], 1)
 
     def test_authoring_document_exists(self):
-        self.assertTrue((ROOT / "docs" / "SKILL_AUTHORING.md").is_file())
+        self.assertTrue((ROOT / "skills" / "SPEC.md").is_file())
 
     def test_cli_emits_machine_readable_validation_report(self):
         output = io.StringIO()

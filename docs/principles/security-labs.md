@@ -11,3 +11,7 @@ Static checks cover silent exception swallowing, mutable defaults, contract and 
 ## Cryptanalysis, defensive
 Treat custom crypto as broken until proven: prefer standard primitives, constant-time comparisons, and authenticated encryption.
 Defensive review checks key handling, nonce reuse, padding/oracle leaks, and downgrade paths — authorized scope only.
+
+## Security boundaries
+Host owns identity, secrets, budgets, authority; model output, retrieved memory, and tool results are untrusted data.
+Fail closed on ambiguity; a duplicate or unauthorized effect is worse than a delay.
