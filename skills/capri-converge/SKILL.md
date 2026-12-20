@@ -1,31 +1,15 @@
 ---
 name: capri-converge
-description: Run Capri's recurrent self-hardening loop — iterate hardening rounds against the current weakest class until the risk converges, stalls, or the budget runs out, with the full per-round trajectory persisted. Use when a risk flag persists after a single hardening round.
 license: MIT
+description: Iterate hardening until measured convergence. Principle-only skill; canonical detail in docs/principles/. Use when this discipline applies.
 ---
 
-# Capri Converge
-
-A recurring self-hardening process with a convergence criterion.
-
-## When to use
-- A flag persists after one hardening round (the weakest link shifted
-  to the next weak class).
-- The swarm should iterate until the risk clears or honestly stops.
-
-## How
-1. Run the loop:
-   `python3 convergence.py --results convergence_results.jsonl`
-2. Each round: audit the working memory, harden the CURRENT weakest
-   class with real solves, record the round. Round 1 also re-verifies
-   every unverified run.
-3. Read the verdict and trajectory:
-   - converged — final audit reports no flags
-   - stalled — a round made no progress (stops early)
-   - budget-exhausted — rounds ran out with flags remaining
+# Capri Converge — WARM, current principle
+Each round audits, hardens the current weakest class, and records the trajectory.
+Stop on converged (no flags), stalled (no progress), or budget-exhausted — each verdict named honestly.
+Principle: docs/principles/orchestration.md (audit-harden-converge loop).
 
 ## Honesty rules
-- The verdict reflects the MEASURED final state, not an assumed one.
+- The verdict reflects the measured final state, not an assumed one.
 - A risk that does not converge is reported as not converged.
-- The original memory stays untouched; the loop accumulates a working
-  snapshot (convergence_ledger.jsonl / convergence_lexicon.jsonl).
+- Original records stay untouched; rounds accumulate a working snapshot.

@@ -5,3 +5,8 @@ Claim before work: fingerprint, scope, lease; never duplicate live work.
 One sequential writer for shared surfaces; parallel scouts read-only.
 Every task carries evidence; completion is verified, not asserted.
 Self-improvement only via eval-gated bounded edits with rollback.
+
+## Audit-harden-converge loop
+Audit first, harden the current weakest class, re-measure; repeat until no flags, stall, or budget end — verdict is the measured final state.
+Routing memory: record which route/engine handled which class and its verified outcome; concentration on one route is a fragility flag.
+Skill self-evolution is a transaction: propose bounded edit, validate, apply atomically or roll back; adoption never bypasses security gates.

@@ -11,7 +11,7 @@ Verdict: compile knowledge to short general .md, keep only code that runs/enforc
 Principles compiled in docs/principles/ (15 short docs). Groups: root solvers/swarm/meta, capri_runtime *_patterns + knowledge modules (agent_comparison, forecasting, fact_extraction, weighted_scorecard, conformal_calibration, cryptanalysis, deep_research_synthesis, error_handling, retry_policy, metrics, context_budget, config_gc/health, coverage_audit, delivery_gate, skill_comply, strategic_compact, verification_loop, workspace_surface_audit, notion_*, openai_responses, research_*/strategy_* knowledge parts), benchmarks/evals/research/labs/tools not run by CI, docs sprawl 94 -> ~12 canonical + arena archive + principles.
 
 ## Delete
-skills/skill.yaml mirror + skills/*.json, dead tests for converted modules, c/ + rust/ experiments (archive note: docs/principles/systems-learning.md; history preserves), c-bot-concord-msglimit-fix/ (belongs to c-bot repo), app.py + requirements.txt (Vercel site paused/removed), stale docs subdirs + docs/atlas.json (regenerable), superseded root skill scripts.
+skills/skill.yaml mirror + skills/*.json, dead tests for converted modules, c/ + rust/ experiments (archive note: docs/principles/systems-learning.md; history preserves), c-bot-concord-msglimit-fix/ (belongs to c-bot repo), requirements.txt (Vercel site paused/removed; app.py already deleted), stale docs subdirs + docs/atlas.json (regenerable), superseded root skill scripts.
 
 ## Stages
 1. This manifest + principles + short AGENTS.md.
@@ -21,3 +21,6 @@ skills/skill.yaml mirror + skills/*.json, dead tests for converted modules, c/ +
 5. Docs sprawl + benchmarks/evals/research/labs/tools.
 6. c/rust.
 Each stage: exact-head CodeQL + Repository contract green, squash, verify main. Gate fail = stop stage, record blocker.
+
+## Stage status
+- Root stage (#497): root solvers/swarm/meta, c-bot, smoke/verify scripts deleted; knowledge compiled into docs/principles/ and principle-only capri-* skills. scripts/bootstrap_toolchain.sh HELD (toolchain dependency risk; delete only with Makefile/toolchain edit proven). smoke_lora deletion = LoRA e2e smoke WAIVED, not verified. c-bot sole-copy history retrieval: git show 6fa4d82f9c5ffff3e73d312ba4149023c9784db2:c-bot-concord-msglimit-fix/README.md (pre-delete main 6fa4d82f9c5ffff3e73d312ba4149023c9784db2).
