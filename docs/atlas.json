@@ -1351,12 +1351,6 @@
    "tokens_est": 2514
   },
   {
-   "bytes": 941,
-   "path": "digest_results.jsonl",
-   "subsystem": "root",
-   "tokens_est": 236
-  },
-  {
    "bytes": 8528,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/ADR-0001-hybrid-language-strategy.md",
@@ -4275,9 +4269,9 @@
    "tokens_est": 25678
   },
   "root": {
-   "files": 62,
+   "files": 61,
    "gates": [],
-   "tokens_est": 100913
+   "tokens_est": 100677
   },
   "runtime": {
    "files": 86,
@@ -4343,6 +4337,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 569,
- "total_tokens_est": 1522800
+ "total_files": 568,
+ "total_tokens_est": 1522564
 }
