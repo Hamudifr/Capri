@@ -1,6 +1,6 @@
-# Capri Skills Catalog (generated, revamp v2)
+# Capri Skills Catalog — WARM index, generated
 
-96 skills. Agent Skills frontmatter + Capri metadata; body on trigger; scripts/references/examples/evals on demand. Regenerate: `python3 capri-skill-creator/scripts/build_catalog.py`.
+96 skills, general plain .md. Fetch: find name here -> read that SKILL.md only. Regenerate: tools/skill-checks/capri-skill-creator/build_catalog.py.
 
 ## agent (15)
 
@@ -9,7 +9,7 @@
 - [capri-agent-fleet](capri-agent-fleet/SKILL.md) — Running fleets of coding agents in parallel worktrees with orchestration. Use multi-agent execution.
 - [capri-agent-reach](capri-agent-reach/SKILL.md) — Agent reading searching X Reddit YouTube GitHub Bilibili web via CLI. Use social/web research.
 - [capri-agentic-engineering](capri-agentic-engineering/SKILL.md) — Agentic engineering practice: subagents, commands, skills, hooks, MCP, memory, orchestration. Use designing agent workflows.
-- [capri-challenge-improve](capri-challenge-improve/SKILL.md) — Any Hamudi idea/prompt/plan: challenge, steelman, reframe prompt stronger, better idea. Not taste or decided matters. `references`
+- [capri-challenge-improve](capri-challenge-improve/SKILL.md) — Any the user idea/prompt/plan: challenge, steelman, reframe prompt stronger, better idea. Not taste or decided matters. `references`
 - [capri-cli-native-tools](capri-cli-native-tools/SKILL.md) — Making software agent-native via CLI interfaces. Use designing agent tool interfaces.
 - [capri-evolution](capri-evolution/SKILL.md) — Learn from mistakes, evolve/ascend, skill audit, GitHub adoption, before claiming improvement. Taxonomy+gates+eval. `references`
 - [capri-harness-optimization](capri-harness-optimization/SKILL.md) — Agent harness optimization: skills instincts memory security research-first. Use tuning agent harness.
@@ -26,11 +26,11 @@
 - [capri-3d-character-pro](capri-3d-character-pro/SKILL.md) — Professional 3D character modeling, rigging, animation QA in Blender/three.js. Use building 3D characters; not 2D image generation.
 - [capri-3d-world-design](capri-3d-world-design/SKILL.md) — 3D world/town design in Blender: blocky Roblox-style scenes, Kenney CC0 assets, procedural town repos, headless render cost rules.
 - [capri-anatomy](capri-anatomy/SKILL.md) — Figure anatomy: joints, hands/feet, pose physics. Use before generating or inspecting any figure.
-- [capri-anti-slop-design](capri-anti-slop-design/SKILL.md) — Anti-AI-slop design skill, distinctive art direction. Use designing pages and artifacts for Hamudi.
+- [capri-anti-slop-design](capri-anti-slop-design/SKILL.md) — Anti-AI-slop design skill, distinctive art direction. Use designing pages and artifacts for the user.
 - [capri-art-director](capri-art-director/SKILL.md) — Art-director critique and scoring of visual output: originality, color, composition. Use judging images; not generation (capri-image-creation).
 - [capri-blender-pro](capri-blender-pro/SKILL.md) — Blender professional modeling, hard surface, materials, lighting, rendering, sculpt and multi-view QA. Use for any Blender work.
 - [capri-character-image](capri-character-image/SKILL.md) — Realistic character images, anime-to-real, portraits, DNA consistency. Load capri-image-creation first.
-- [capri-design](capri-design/SKILL.md) — Identity-driven design for Hamudi artifacts, real data over card grids, anti-slop critique. Dashboards/spaces/pages.
+- [capri-design](capri-design/SKILL.md) — Identity-driven design for the user artifacts, real data over card grids, anti-slop critique. Dashboards/spaces/pages.
 - [capri-design-critique](capri-design-critique/SKILL.md) — Design vocabulary, polish, bolder, critique and audit UI, catch AI slop. Use design review.
 - [capri-design-md](capri-design-md/SKILL.md) — DESIGN.md brand design systems for coding agents to match UI. Use implementing branded UI.
 - [capri-design-taste](capri-design-taste/SKILL.md) — Art direction, reference images, browser design checks for coding agents. Use frontend design.
@@ -45,7 +45,7 @@
 - [capri-thumbnail-media](capri-thumbnail-media/SKILL.md) — Thumbnails Roblox/YouTube/game discovery, posters, social visuals. Load image-creation first, inspect tiny.
 - [capri-ui-ux-system](capri-ui-ux-system/SKILL.md) — UI UX design intelligence across platforms, design systems generation. Use product UI design.
 - [capri-video-from-html](capri-video-from-html/SKILL.md) — HTML CSS animation rendered to deterministic MP4 video for agents. Use creating videos from code.
-- [capri-video-generation](capri-video-generation/SKILL.md) — AI video generation for Hamudi: anime shorts, TikTok POV, voices/dialogue, style lock, pilot-clip and token-cost gates. Load before generating any video. `references`
+- [capri-video-generation](capri-video-generation/SKILL.md) — AI video generation for the user: anime shorts, TikTok POV, voices/dialogue, style lock, pilot-clip and token-cost gates. Load before generating any video. `references`
 - [capri-visual-3d-pipeline](capri-visual-3d-pipeline/SKILL.md) — 2D/3D assets, rigs, animation, Blender glTF, anime toon shading, real-time web/mobile 3D.
 - [capri-visual-inspection](capri-visual-inspection/SKILL.md) — Eyes protocol for visual work: look, region-crop, per-figure checks, reference diff, binary questions, critic loop before shipping.
 
@@ -64,7 +64,7 @@
 - [capri-systems-programming](capri-systems-programming/SKILL.md) — C/Rust systems, ownership, concurrency, FFI, sanitizers, performance. Benchmark before claims.
 - [capri-vercel-free](capri-vercel-free/SKILL.md) — Any Vercel deployment/settings/preview/usage. Free Hobby budget, load before deploying. No purchases.
 - [capri-webapp-testing](capri-webapp-testing/SKILL.md) — Test local web apps and artifacts with reconnaissance-then-action, screenshots, console logs and acceptance checks. Use for browser games, dashboards and web builds.
-- [discord-browser](discord-browser/SKILL.md) — Discord browser UI as Hamudi: channel chat, GIF route, style rules. Not bot engineering.
+- [discord-browser](discord-browser/SKILL.md) — Discord browser UI as the user: channel chat, GIF route, style rules. Not bot engineering.
 
 ## general (16)
 
