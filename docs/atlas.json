@@ -678,6 +678,12 @@
    "tokens_est": 1881
   },
   {
+   "bytes": 8759,
+   "path": "capri_runtime/cost_aware_llm_pipeline.py",
+   "subsystem": "runtime",
+   "tokens_est": 2190
+  },
+  {
    "bytes": 7593,
    "path": "capri_runtime/coverage_audit.py",
    "subsystem": "runtime",
@@ -2638,6 +2644,14 @@
    "tokens_est": 839
   },
   {
+   "bytes": 4822,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_cost_aware_llm_pipeline.py",
+   "subsystem": "tests",
+   "tests_for": "cost_aware_llm_pipeline",
+   "tokens_est": 1206
+  },
+  {
    "bytes": 7816,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_coverage_audit.py",
@@ -4140,9 +4154,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 79,
+   "files": 80,
    "gates": [],
-   "tokens_est": 303679
+   "tokens_est": 305869
   },
   "rust": {
    "files": 4,
@@ -4178,11 +4192,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 186,
+   "files": 187,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 452512
+   "tokens_est": 453718
   },
   "token-economy": {
    "files": 3,
@@ -4203,6 +4217,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 549,
- "total_tokens_est": 1495002
+ "total_files": 551,
+ "total_tokens_est": 1498398
 }
