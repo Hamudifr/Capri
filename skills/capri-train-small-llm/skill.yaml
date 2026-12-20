@@ -1,2 +1,0 @@
-name: capri-train-small-llm
-description: "Train tiny LLM from scratch, tokenizer pretraining SFT DPO distillation on small GPU/CPU, learning transformer internals. Not production model training."

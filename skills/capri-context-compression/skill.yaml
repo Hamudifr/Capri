@@ -1,5 +1,0 @@
-name: "capri_context_compression"
-title: "Capri Context Compression"
-description: "Compress tool outputs logs files RAG chunks before LLM, token reduction. Use token economy."
-category: "Work and knowledge"
-include_in_prompt: true

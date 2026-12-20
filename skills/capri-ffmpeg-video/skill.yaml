@@ -1,5 +1,0 @@
-name: "capri_ffmpeg_video"
-title: "Capri Ffmpeg Video"
-description: "Local FFmpeg video editing for coding agents, machine-readable contract. Use video processing."
-category: "Work and knowledge"
-include_in_prompt: true

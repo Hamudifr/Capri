@@ -1,5 +1,0 @@
-name: "capri_reverse_engineering"
-title: "Capri Reverse Engineering"
-description: "Reverse engineering apps and binaries with agent skills. Use authorized RE analysis."
-category: "Work and knowledge"
-include_in_prompt: true

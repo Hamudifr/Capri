@@ -17,7 +17,7 @@ Improve: understanding context and the actual objective; distinguishing facts, a
 Knowledge stays understandable, accurate, relevant, useful. Evaluate new information against existing knowledge, never auto-accept. When understanding changes, update the structure. Distinguish established, provisional, disputed, and historical. Outdated conclusions never remain active guidance merely because they were documented.
 
 ## 5. Documentation philosophy
-AI-readable natural language first: clear Markdown, meaningful organization, explained relationships. Avoid unnecessary code, scripts, config, YAML, JSON, and technical machinery in the knowledge base. Documentation communicates understanding, not simulated implementation. Skill form: one SKILL.md, frontmatter only name + description (discovery label); skill.yaml is only the host door label, never knowledge; checkers and machine data live outside knowledge folders (tools/skill-checks, tools/skill-data) and only measure. References are general .md, loaded on demand. Provenance one line, license-gated, own words, never bulk copy.
+AI-readable natural language first: clear Markdown, meaningful organization, explained relationships. Avoid unnecessary code, scripts, config, YAML, JSON, and technical machinery in the knowledge base. Documentation communicates understanding, not simulated implementation. Skill form: one SKILL.md, frontmatter only name + description (discovery label); no skill.yaml/registry/bundles mirror exists in this repo; checkers measure frontmatter only and machine data lives outside knowledge folders. References are general .md, loaded on demand. Provenance one line, license-gated, own words, never bulk copy.
 
 ## 6. Continuous improvement across domains
 Improvement is not restricted to its origin domain: research lessons may improve technical reasoning, creative lessons interpretation, planning lessons decisions. Find meaningful cross-domain application without forcing unrelated connections.
@@ -40,7 +40,7 @@ Agents copy whatever pattern already exists, good or bad: stale examples, workar
 Calibration: this is a transferable hypothesis supported by one team's reported results, not a universal law; apply where checks are possible, keep prose for taste/judgment, and measure whether repeat mistakes actually fall.
 
 ## Proof
-Checker: ~/workspace/tools/skill-checks/capri-skill-creator/validate_skills.py (frontmatter, description sync, provenance, size, cross-refs, catalog sync). Catalog generated, never hand-edited. Every rule checkable: failure mode + eval fixture + stop rule; unproven depth labeled unproven until real use.
+Checker: skills/capri-skill-creator/scripts/validate_skills.py (frontmatter + catalog sync only) and capri_core skill validation. Catalog generated, never hand-edited. Every rule checkable: failure mode + eval fixture + stop rule; unproven depth labeled unproven until real use.
 
 ## Fast-fetch text standard (all surfaces)
 Every text an AI may fetch follows one form, so the first lines already answer:

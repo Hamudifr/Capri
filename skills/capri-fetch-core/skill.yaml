@@ -1,5 +1,0 @@
-name: "capri_fetch_core"
-title: "Capri Fetch Core"
-description: "Fast-fetch index: task to skill routing, Notion IDs, local tool paths, gates, token budgets. Read FETCH-CORE.md first."
-category: "Work and knowledge"
-include_in_prompt: true

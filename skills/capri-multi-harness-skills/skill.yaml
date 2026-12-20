@@ -1,5 +1,0 @@
-name: "capri_multi_harness_skills"
-title: "Capri Multi Harness Skills"
-description: "Plugins, agents, skills, commands written once adapted across harnesses with validation and evals. Use porting skills."
-category: "Work and knowledge"
-include_in_prompt: true

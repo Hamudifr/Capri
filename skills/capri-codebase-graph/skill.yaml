@@ -1,5 +1,0 @@
-name: "capri_codebase_graph"
-title: "Capri Codebase Graph"
-description: "Codebase knowledge graph, local deterministic AST parsing, queryable edges. Use navigating large repos."
-category: "Work and knowledge"
-include_in_prompt: true

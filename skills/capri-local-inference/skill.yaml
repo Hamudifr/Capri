@@ -1,2 +1,0 @@
-name: capri-local-inference
-description: "Local LLM inference engines, quantization, Metal CUDA ROCm CPU offload, tokens/sec memory budgets. Not hosted API use."

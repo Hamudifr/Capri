@@ -1,5 +1,0 @@
-name: "capri_webapp_testing"
-title: "Capri Webapp Testing"
-description: "Test local web apps and artifacts with reconnaissance-then-action, screenshots, console logs and acceptance checks. Use for browser games, dashboards and web builds."
-category: "Work and knowledge"
-include_in_prompt: true

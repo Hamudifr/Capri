@@ -1,5 +1,0 @@
-name: "capri_visual_inspection"
-title: "Capri Visual Inspection"
-description: "Eyes protocol for visual work: look, region-crop, per-figure checks, reference diff, binary questions, critic loop before shipping."
-category: "Work and knowledge"
-include_in_prompt: true

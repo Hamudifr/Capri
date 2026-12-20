@@ -1,5 +1,5 @@
 ---
-name: pre_delivery_surface_check
+name: pre-delivery-surface-check
 description: "Resolve terse directives to object, medium, and surface before expensive work; audit on the user's device; keep long work visibly alive."
 ---
 # Pre-Delivery Surface Check
@@ -58,7 +58,7 @@ description: "Resolve terse directives to object, medium, and surface before exp
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and set it up with Custom Connectors and MCPs, or build a custom connector.
 
 ## Alternatives for better results
 
