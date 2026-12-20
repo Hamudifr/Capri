@@ -708,6 +708,12 @@
    "tokens_est": 2152
   },
   {
+   "bytes": 7222,
+   "path": "capri_runtime/deep_research_synthesis.py",
+   "subsystem": "runtime",
+   "tokens_est": 1806
+  },
+  {
    "bytes": 5994,
    "path": "capri_runtime/delivery_gate.py",
    "subsystem": "runtime",
@@ -2710,6 +2716,14 @@
    "tokens_est": 3532
   },
   {
+   "bytes": 4859,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_deep_research_synthesis.py",
+   "subsystem": "tests",
+   "tests_for": "deep_research_synthesis",
+   "tokens_est": 1215
+  },
+  {
    "bytes": 6772,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_delivery_gate.py",
@@ -4196,9 +4210,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 83,
+   "files": 84,
    "gates": [],
-   "tokens_est": 311117
+   "tokens_est": 312923
   },
   "rust": {
    "files": 4,
@@ -4234,11 +4248,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 190,
+   "files": 191,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 457144
+   "tokens_est": 458359
   },
   "token-economy": {
    "files": 3,
@@ -4259,6 +4273,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 557,
- "total_tokens_est": 1507072
+ "total_files": 559,
+ "total_tokens_est": 1510093
 }
