@@ -1090,10 +1090,10 @@
    "tokens_est": 2073
   },
   {
-   "bytes": 21593,
+   "bytes": 21947,
    "path": "capri_runtime/repo_atlas.py",
    "subsystem": "runtime",
-   "tokens_est": 5398
+   "tokens_est": 5487
   },
   {
    "bytes": 5680,
@@ -3485,12 +3485,12 @@
    "tokens_est": 1352
   },
   {
-   "bytes": 7918,
+   "bytes": 8138,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_repo_atlas.py",
    "subsystem": "tests",
    "tests_for": "repo_atlas",
-   "tokens_est": 1980
+   "tokens_est": 2035
   },
   {
    "bytes": 2519,
@@ -4078,6 +4078,21 @@
    ],
    "tokens_est": 6107
   },
+  "coordination-lease": {
+   "files": [
+    "capri_runtime/worker_registry.py",
+    "capri_runtime/sqlite_worker_registry.py",
+    "tests/test_worker_registry.py"
+   ],
+   "keywords": [
+    "worker",
+    "lease",
+    "idempotent",
+    "idempotency",
+    "fencing"
+   ],
+   "tokens_est": 32467
+  },
   "distill-arena": {
    "files": [
     "docs/DISTILL_RESEARCH_INDEX.md",
@@ -4295,7 +4310,7 @@
   "runtime": {
    "files": 86,
    "gates": [],
-   "tokens_est": 316810
+   "tokens_est": 316899
   },
   "rust": {
    "files": 4,
@@ -4335,7 +4350,7 @@
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 463066
+   "tokens_est": 463121
   },
   "token-economy": {
    "files": 4,
@@ -4357,5 +4372,5 @@
   }
  },
  "total_files": 568,
- "total_tokens_est": 1523306
+ "total_tokens_est": 1523450
 }
