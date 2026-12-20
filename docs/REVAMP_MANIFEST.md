@@ -1,0 +1,23 @@
+# Repo revamp manifest — WARM, current, staged execution
+Verdict: compile knowledge to short general .md, keep only code that runs/enforces/proves, delete trash. Approved by Hamudi 2026-12-20 ("do what you think is the best").
+
+## Keep
+- skills/ .md only (knowledge itself; SKILL.md frontmatter is the label).
+- capri_core/ (CLI entry `capri`) + capri_runtime/ enforcement slice: host gate, trust boundary, checkpoint/restore, sync/replication, eval recording, run contract, quantum routing, atlas, budgets, dispatch/worker registry. capri_core and capri_runtime are not duplicates: CLI vs library.
+- tests/ only for kept code. .github/ workflows untouched.
+- Workflow-coupled, held: supabase/ + docs/db migrations + scripts/check_probe.py + scripts/backup_offsite.py (live free-plan project, daily keep-alive probes it — verified in .github/workflows/keep-alive.yml; deleting risks the live backend), capri_runtime/discord_relay.py (fetched raw by discord-relay workflow), benchmarks/memory_retrieval + benchmarks/knowledge_graph (run by Repository contract CI).
+
+## Convert to .md, then delete code
+Principles compiled in docs/principles/ (15 short docs). Groups: root solvers/swarm/meta, capri_runtime *_patterns + knowledge modules (agent_comparison, forecasting, fact_extraction, weighted_scorecard, conformal_calibration, cryptanalysis, deep_research_synthesis, error_handling, retry_policy, metrics, context_budget, config_gc/health, coverage_audit, delivery_gate, skill_comply, strategic_compact, verification_loop, workspace_surface_audit, notion_*, openai_responses, research_*/strategy_* knowledge parts), benchmarks/evals/research/labs/tools not run by CI, docs sprawl 94 -> ~12 canonical + arena archive + principles.
+
+## Delete
+skills/skill.yaml mirror + skills/*.json, dead tests for converted modules, c/ + rust/ experiments (archive note: docs/principles/systems-learning.md; history preserves), c-bot-concord-msglimit-fix/ (belongs to c-bot repo), app.py + requirements.txt (Vercel site paused/removed), stale docs subdirs + docs/atlas.json (regenerable), superseded root skill scripts.
+
+## Stages
+1. This manifest + principles + short AGENTS.md.
+2. Root trash + c-bot + app.py.
+3. skill.yaml/json mirror.
+4. Converted runtime modules + dead tests.
+5. Docs sprawl + benchmarks/evals/research/labs/tools.
+6. c/rust.
+Each stage: exact-head CodeQL + Repository contract green, squash, verify main. Gate fail = stop stage, record blocker.
