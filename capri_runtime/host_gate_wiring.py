@@ -12,8 +12,11 @@ gate decision itself still never authorizes a write or restore.
 """
 from __future__ import annotations
 
+import fcntl
 import os
 import re
+import threading
+from pathlib import Path
 from dataclasses import dataclass
 from typing import Callable, Mapping
 
@@ -70,6 +73,59 @@ def digest_export_payload(stored) -> dict:
         "algorithm": checkpoint.algorithm,
         "issued_at": checkpoint.issued_at,
     }
+
+
+class FileLease:
+    """Exclusive POSIX file lease, reentrant for the holding thread.
+
+    The manual host lease and the writer fence are nested by design; if
+    both flock the same path through separate descriptors they deadlock
+    (observed in the first real drill, 2026-12-20). Use one FileLease
+    instance -- or two instances on the same path in the same thread --
+    for both roles: nested entry by the holder is counted, other
+    threads/processes still block on flock.
+    """
+
+    _registry: dict = {}
+    _registry_lock = threading.Lock()
+
+    def __init__(self, path) -> None:
+        self._path = Path(path)
+        if self._path.is_symlink():
+            raise HostGateWiringError("lease path is a symlink")
+        self._key = None
+
+    def __enter__(self):
+        key = (str(self._path.resolve()), threading.get_ident())
+        with FileLease._registry_lock:
+            entry = FileLease._registry.get(key)
+            if entry is not None:
+                entry[1] += 1
+                self._key = key
+                return self
+        fd = os.open(self._path, os.O_RDWR | os.O_CREAT, 0o600)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+        except BaseException:
+            os.close(fd)
+            raise
+        with FileLease._registry_lock:
+            FileLease._registry[key] = [fd, 1]
+        self._key = key
+        return self
+
+    def __exit__(self, *exc):
+        with FileLease._registry_lock:
+            entry = FileLease._registry.get(self._key)
+            if entry is None:
+                return False
+            entry[1] -= 1
+            if entry[1] > 0:
+                return False
+            del FileLease._registry[self._key]
+            fd = entry[0]
+        os.close(fd)  # closing releases the flock
+        return False
 
 
 class ManualCheckpointHost:

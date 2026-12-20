@@ -867,11 +867,11 @@
    "tokens_est": 922
   },
   {
-   "bytes": 6368,
+   "bytes": 8215,
    "gate": "host owns identity/secrets/budgets",
    "path": "capri_runtime/host_gate_wiring.py",
    "subsystem": "host",
-   "tokens_est": 1592
+   "tokens_est": 2054
   },
   {
    "bytes": 94737,
@@ -1478,11 +1478,11 @@
    "tokens_est": 901
   },
   {
-   "bytes": 1772,
+   "bytes": 1956,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/HOST_GATE_WIRING.md",
    "subsystem": "docs",
-   "tokens_est": 442
+   "tokens_est": 488
   },
   {
    "bytes": 18643,
@@ -3000,12 +3000,12 @@
    "tokens_est": 989
   },
   {
-   "bytes": 6199,
+   "bytes": 6584,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_host_gate_wiring.py",
    "subsystem": "tests",
    "tests_for": "host_gate_wiring",
-   "tokens_est": 1550
+   "tokens_est": 1646
   },
   {
    "bytes": 4257,
@@ -4207,7 +4207,7 @@
    "gates": [
     "subordinate to AGENTS.md + Protocol v1"
    ],
-   "tokens_est": 191630
+   "tokens_est": 191676
   },
   "eval": {
    "files": 7,
@@ -4221,7 +4221,7 @@
    "gates": [
     "host owns identity/secrets/budgets"
    ],
-   "tokens_est": 28559
+   "tokens_est": 29021
   },
   "memory": {
    "files": 14,
@@ -4288,7 +4288,7 @@
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 461186
+   "tokens_est": 461282
   },
   "token-economy": {
    "files": 3,
@@ -4310,5 +4310,5 @@
   }
  },
  "total_files": 564,
- "total_tokens_est": 1517360
+ "total_tokens_est": 1517964
 }
