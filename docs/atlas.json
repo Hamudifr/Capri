@@ -678,10 +678,10 @@
    "tokens_est": 1881
   },
   {
-   "bytes": 8766,
+   "bytes": 8759,
    "path": "capri_runtime/cost_aware_llm_pipeline.py",
    "subsystem": "runtime",
-   "tokens_est": 2192
+   "tokens_est": 2190
   },
   {
    "bytes": 7593,
@@ -1299,6 +1299,12 @@
    "path": "digest.py",
    "subsystem": "root",
    "tokens_est": 2514
+  },
+  {
+   "bytes": 941,
+   "path": "digest_results.jsonl",
+   "subsystem": "root",
+   "tokens_est": 236
   },
   {
    "bytes": 8528,
@@ -4149,14 +4155,14 @@
    "tokens_est": 25678
   },
   "root": {
-   "files": 61,
+   "files": 62,
    "gates": [],
-   "tokens_est": 100111
+   "tokens_est": 100347
   },
   "runtime": {
    "files": 80,
    "gates": [],
-   "tokens_est": 305871
+   "tokens_est": 305869
   },
   "rust": {
    "files": 4,
@@ -4217,6 +4223,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 551,
- "total_tokens_est": 1498400
+ "total_files": 552,
+ "total_tokens_est": 1498634
 }
