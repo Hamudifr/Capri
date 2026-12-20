@@ -11,6 +11,7 @@ Start here:
 - [Eval harness](EVAL_HARNESS.md)
 - [Skills provenance](SKILLS_PROVENANCE.md)
 - [Python support policy](PYTHON_SUPPORT_POLICY.md)
+- [Arena archive](arena/README.md) — compressed branch manifest by topic; arena ended 2026-12-20
 
 The remaining documents in this folder are subsystem specifications and
 decision records, named by topic. Search the folder by keyword; the Atlas
