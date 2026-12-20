@@ -1,4 +1,5 @@
 # Free-plan optimization: Vercel Hobby + Supabase Free
+WARM, current for Supabase keep-alive (live). Vercel sections historical: site paused 2026-12-19, do not redeploy without Hamudi.
 
 Goal: run Capri's two managed platforms on their free plans indefinitely,
 with measured headroom, automated keep-alive, and loud failure alerting.

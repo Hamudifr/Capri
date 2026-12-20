@@ -1,4 +1,5 @@
 # Hybrid Quantum-Adaptive Capri — control plane design
+WARM, current T2 design. Quantum-inspired classical control; no hardware/speedup claim; machinery vs flat formally unproven.
 Code pointer: implementation in https://github.com/Hamudifr/capri-runtime (pinned 83bb8455); this doc is the compiled contract.
 Quantum-inspired, classical, honest: no quantum hardware, no speedup, not smarter — more control.
 Superposition = candidate amplitudes; interference = overlap/conflict penalty + dependency reward; entanglement = dependency closure co-selection; decoherence = staleness decay; measurement = budget/permission/conflict-constrained collapse with trace; adaptation = bounded feedback from real eval outcomes only.

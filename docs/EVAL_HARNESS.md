@@ -1,4 +1,5 @@
 # Eval harness
+WARM, current T2 contract. Code in capri-runtime; this file is the measurement doctrine.
 Code pointer: implementation in https://github.com/Hamudifr/capri-runtime (pinned 83bb8455); this doc is the compiled contract.
 
 `capri_runtime/eval_harness.py` measures Capri evolution honestly.
