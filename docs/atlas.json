@@ -1128,6 +1128,12 @@
    "tokens_est": 2059
   },
   {
+   "bytes": 8965,
+   "path": "capri_runtime/run_contract.py",
+   "subsystem": "runtime",
+   "tokens_est": 2241
+  },
+  {
    "bytes": 11808,
    "path": "capri_runtime/runtime.py",
    "subsystem": "runtime",
@@ -1768,6 +1774,13 @@
    "path": "docs/RUNTIME_SPEC_TEMPLATE.md",
    "subsystem": "docs",
    "tokens_est": 1528
+  },
+  {
+   "bytes": 1886,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/RUN_CONTRACT.md",
+   "subsystem": "docs",
+   "tokens_est": 471
   },
   {
    "bytes": 15425,
@@ -3641,6 +3654,14 @@
    "tokens_est": 1615
   },
   {
+   "bytes": 4312,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_run_contract.py",
+   "subsystem": "tests",
+   "tests_for": "run_contract",
+   "tokens_est": 1078
+  },
+  {
    "bytes": 14755,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_runtime.py",
@@ -4349,11 +4370,11 @@
    "tokens_est": 83517
   },
   "docs": {
-   "files": 106,
+   "files": 107,
    "gates": [
     "subordinate to AGENTS.md + Protocol v1"
    ],
-   "tokens_est": 203501
+   "tokens_est": 203972
   },
   "eval": {
    "files": 7,
@@ -4392,9 +4413,9 @@
    "tokens_est": 100828
   },
   "runtime": {
-   "files": 87,
+   "files": 88,
    "gates": [],
-   "tokens_est": 321832
+   "tokens_est": 324073
   },
   "rust": {
    "files": 4,
@@ -4430,11 +4451,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 196,
+   "files": 197,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 466083
+   "tokens_est": 467161
   },
   "token-economy": {
    "files": 4,
@@ -4455,6 +4476,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 580,
- "total_tokens_est": 1543277
+ "total_files": 583,
+ "total_tokens_est": 1547067
 }
