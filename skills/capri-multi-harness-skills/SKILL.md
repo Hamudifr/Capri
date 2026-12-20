@@ -1,11 +1,6 @@
 ---
 name: capri-multi-harness-skills
 description: "Plugins, agents, skills, commands written once adapted across harnesses with validation and evals. Use porting skills."
-license: MIT
-metadata:
-  cluster: agent
-  depth: router
-  version: "2"
 ---
 # capri-multi-harness-skills
 **When:** writing skills/plugins/agents once and adapting across harnesses (Muse, Claude Code, Codex, etc.) for Capri continuity.
@@ -19,4 +14,4 @@ metadata:
 **Stop rule:** if a harness cannot be load-tested, label adapter unverified and stop — do not claim cross-harness support from format similarity.
 **DE triggers:** skill fuer alle agenten, skill portieren, harness anpassen, skill uebertragen, plugin fuer codex und Muse.
 
-Provenance: adapted pattern from wshobson/agents, MIT, https://github.com/wshobson/agents. Installed 2026-12-19 from GitHub Trending weekly, rewritten for Capri/Hamudi, no copied text.
+Provenance: adapted pattern from wshobson/agents, MIT, https://github.com/wshobson/agents. Installed from GitHub Trending weekly, rewritten for Capri/the user, no copied text.

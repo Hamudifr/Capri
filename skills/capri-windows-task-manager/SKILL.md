@@ -1,11 +1,6 @@
 ---
 name: capri-windows-task-manager
 description: "Argus Windows task manager Rust GPUI system monitor. Not Linux top."
-license: own
-metadata:
-  cluster: general
-  depth: router
-  version: "2"
 ---
 # capri-windows-task-manager
 Use when: Windows process/system monitor — process list, CPU/memory/disk/GPU per process, sorting/filtering, ending a process, sampling overhead. Owner of the monitor domain (metrics + destructive actions), not of the UI toolkit.
@@ -14,5 +9,5 @@ Workflow: 1) Name target Windows version + privilege level first; metrics availa
 Verification: values cross-checked against built-in Task Manager/Performance Monitor on same machine+interval; PID-reuse and process-exit-mid-sample cases tested; kill path tested only on a disposable process; overhead numbers from a timed run, median not best case.
 Anti-patterns: polling as fast as possible; killing by name match; trusting process name over path/signature; speedup/smoothness claims without frame+overhead bench.
 Mistake-focus: one defect per iteration (wrong metric, stale row, unsafe kill), before/after evidence, neighbour check (sorting fix must not break identity).
-Provenance: clean-room concept Ray-lea/Argus trending 2026-12-19, own words. Deepened 2026-12-19 scout C (owner/workflow/verification), own words.
+Provenance: clean-room concept Ray-lea/Argus trending , own words. Deepened scout C (owner/workflow/verification), own words.
 Honest tier: router+ (structured, still no real use; capability unproven until first real task + verdict).

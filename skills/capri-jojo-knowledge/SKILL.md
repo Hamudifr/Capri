@@ -1,14 +1,9 @@
 ---
 name: capri-jojo-knowledge
 description: "JoJo's Bizarre Adventure lore and accuracy: all 9 Parts, Stands/Hamon/Spin rules, iconic abilities, Araki visual language, Morioh town template."
-license: own
-metadata:
-  cluster: general
-  depth: workflow
-  version: "2"
 ---
 # capri-jojo-knowledge — JoJo's Bizarre Adventure lore, Stands, Hamon, Spin, Araki style
-Use when: anything JoJo for Hamudi — story/video/game accuracy, Stand design, lore questions, art direction. Load before creating JoJo-flavored work. Original characters/Stands inspired by rules; never claim canon for fan inventions.
+Use when: anything JoJo for the user — story/video/game accuracy, Stand design, lore questions, art direction. Load before creating JoJo-flavored work. Original characters/Stands inspired by rules; never claim canon for fan inventions.
 Full detail: references/JOJO-BIBLE.md (parts, power systems, iconic Stands, visual language, town-story template).
 
 ## Core canon in one breath
@@ -28,7 +23,7 @@ Star Platinum (precision/power, time stop ~2-5s, ORA) · The World (time stop up
 ## Visual/verbal language (what "looks like JoJo" means)
 Araki poses (fashion-photography C-curve contortions, Michelangelo/Versace), fashion outfits as real garments, art evolution: 80s hyper-muscular crosshatch → lean androgynous fashion-plate → realistic Steel Ball Run onward. Anime: thick outlines, hatching shading, saturated anti-realistic color shifts (sky/skin change hue mid-scene), speed lines, dramatic zooms, menacing ゴゴゴ aura text, onomatopoeia as typography (ORA/MUDA/DORA barrages, ドドド), Stand color identity tinting effects, poses held like statues. Names = Western music references (Queen, King Crimson, Pink Floyd, AC/DC→Esidisi, REO Speedwagon) — original Stands should sound like songs/bands. Catchphrase energy, narrator hype, "bizarre" incidents treated deadpan-serious.
 
-## Town-story template (for Hamudi's video format)
+## Town-story template (for the user's video format)
 Part 4 Morioh is the model: ordinary small town, Stand users living daily lives (chef whose Stand heals via food, beautician, mangaka, student), bizarre incidents as slice-of-life, danger hiding in normalcy (Kira wants a quiet life). Rules for our version: everyone having Stands means everyone sees them (no invisibility gag); abilities used for jobs/chores with strict conditions+costs; time-stop has seconds limit and stamina cost; damage shared; Stand users attract incidents (gravity); resolve>power; emotional twist via fate/time rule, not bigger punch.
 
-Provenance: researched 2026-12-19 (Simple Wikipedia, JoJo Wiki stand types, public guides/analyses; facts summarized own words, no copied text). Manga Parts 7-9 details thinner than 1-6 in sources — label uncertainty, verify on JoJo Wiki before asserting specifics.
+Provenance: researched (Simple Wikipedia, JoJo Wiki stand types, public guides/analyses; facts summarized own words, no copied text). Manga Parts 7-9 details thinner than 1-6 in sources — label uncertainty, verify on JoJo Wiki before asserting specifics.

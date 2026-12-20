@@ -1,11 +1,6 @@
 ---
 name: pre_delivery_surface_check
 description: "Resolve terse directives to object, medium, and surface before expensive work; audit on the user's device; keep long work visibly alive."
-license: own
-metadata:
-  cluster: general
-  depth: workflow
-  version: "2"
 ---
 # Pre-Delivery Surface Check
 
@@ -71,4 +66,4 @@ metadata:
 
 ## Provenance
 
-Own-authored for Hamudi from his 2026-12-18/19 corrections (dashboard taste miss, bloated nameplate, referent misreads, silent long work). No third-party code or text copied; license: Hamudi's own workspace skill.
+Own-authored for the user from his /19 corrections (dashboard taste miss, bloated nameplate, referent misreads, silent long work). No third-party code or text copied; license: the user's own workspace skill.

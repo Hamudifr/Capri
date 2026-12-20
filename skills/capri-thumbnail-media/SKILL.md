@@ -1,17 +1,12 @@
 ---
 name: capri-thumbnail-media
 description: "Thumbnails Roblox/YouTube/game discovery, posters, social visuals. Load image-creation first, inspect tiny."
-license: own
-metadata:
-  cluster: design
-  depth: full
-  version: "2"
 ---
 # capri-thumbnail-media — roblox youtube thumbnail poster discovery
-Use when: thumbnails (Roblox/YouTube/game discovery), posters, social visuals, game marketing art, image generation briefs, media art direction. Load capri-image-creation FIRST (general system), then this thumbnail specialist BEFORE generating — 2026-12-19 failure: generated Roblox thumbnail without loading Notion design skill, Hamudi judged it slop.
-Provenance: adopted 2026-12-19 from Hamudi's own Notion enabled skill "Capri — Multidisciplinary Design Craft & Art Direction" (438ac690-5d26-81d9-9263-cf06dddfdbd5, 24.5k chars) + Visual Production (435ac690-5d26-81bf-9c7a-c65d50a8c819). Own workspace material, condensed/adapted, no external license. Full doctrine stays in Notion; this is the local trigger+procedure.
+Use when: thumbnails (Roblox/YouTube/game discovery), posters, social visuals, game marketing art, image generation briefs, media art direction. Load capri-image-creation FIRST (general system), then this thumbnail specialist BEFORE generating — failure: generated Roblox thumbnail without loading Notion design skill, the user judged it slop.
+Provenance: adopted from the user's own Notion enabled skill "Capri — Multidisciplinary Design Craft & Art Direction" (438ac690-5d26-81d9-9263-cf06dddfdbd5, 24.5k chars) + Visual Production (435ac690-5d26-81bf-9c7a-c65d50a8c819). Own workspace material, condensed/adapted, no external license. Full doctrine stays in Notion; this is the local trigger+procedure.
 
-## Golden rule (Hamudi feedback, twice: 2026-12-16 and 2026-12-19)
+## Golden rule (the user feedback, twice: and )
 Human-made reference first. Generic AI promotional art = slop. Specific platform visual language beats universal anime/neon look. Critique the rendered artifact, not the prompt.
 
 ## Roblox thumbnail spec
@@ -26,13 +21,13 @@ Human-made reference first. Generic AI promotional art = slop. Specific platform
 3. Compose: focal character huge, one threat/action, title zone reserved, background supports not competes. Name what was removed and why.
 4. Generate/render draft. Inspect actual render full size AND shrunk to ~320px wide: focal clarity, silhouette, title legibility, crop safety, contrast, anatomy/geometry, text spelling.
 5. Score 1-5: brief fidelity, first-glance hierarchy, composition, typography, colour restraint, distinctiveness, platform fit. Don't average away a critical failure.
-6. Iterate smallest high-impact defect first; compare variants at target size; keep accepted version retrievable; Hamudi taste is judge.
+6. Iterate smallest high-impact defect first; compare variants at target size; keep accepted version retrievable; the user taste is judge.
 7. Record feedback + what changed in Notion design page / ledger. No improvement claim without >=2 comparable inspected iterations.
 
 ## Anti-slop scan (fail = redesign)
 Cluttered city/neon overload, multiple competing characters, generic gradient/glow pile, tiny unreadable text, stock shocked-face with no story, prompt-length as substitute for art direction, uninspected generation shipped as finished.
 
-## Evidence upgrade 2026-12-19 — top Roblox games + measured thumbnail studies
+## Evidence upgrade — top Roblox games + measured thumbnail studies
 Top by 2026 playtime/peak (Roblox Replay reporting): Brookhaven RP, Steal An Egg, 99 Nights in the Forest, Blox Fruits, Adopt Me!; peak Steal An Egg 14M+, Steal a Brainrot 13M+. Current chart leaders also Anime Pixel Legends, Murder Mystery 2. Copy the *new hits'* visual language, not old giants': giants sell on name/logo, breakthrough games show the verb.
 
 Measured patterns (ClipClip, 905 chart games, 6 Nov 2026; correlation among winners, NOT causal CTR proof — Roblox publishes no per-game CTR):
@@ -56,7 +51,7 @@ RoAutomation 555 charting games (lasted vs faded): fewer words (39% vs 30% no te
 6. First-person hands: tool/action POV, prize ahead.
 Anti-formulas: logo poster, lobby shot, feature collage, city/neon backdrop with no verb, text wall, copied competitor tile.
 
-## Adopted GitHub patterns (adapted own words, license-gated, 2026-12-19)
+## Adopted GitHub patterns (adapted own words, license-gated, )
 - ArnavPuri/designskills (MIT, https://github.com/ArnavPuri/designskills): explore→contact-sheet→commit; self-check spelling/contrast/crop/safe-zone before showing; thumbnail reads at 168px; exact export size; brand context saved once. REJECTED here: paid model keys pipeline — use Muse media + deterministic overlay.
 - social-media-skills/skills thumbnail-design (MIT, https://github.com/social-media-skills/skills): promise-not-poster; thumbnail shows / title tells, never repeat; CLICK adapted: Clarify promise, Lead one focal, Invoke emotion, Contrast+concise text (60-30-10, B&W test), Keep testing 3 meaningfully different concepts one variable; never fabricate CTR.
 - RZ-Logic/clean-thumbnail-skill (MIT): start from real image/capture; deterministic local text rendering instead of asking image model to draw letters — spelling/spacing/revisions controllable. For Roblox: staged Studio capture or generated scene WITHOUT text, then overlay exact title in code when precision matters.
@@ -65,7 +60,7 @@ Held: Higgsfield/MagicHour/SamurAIGPT/muapi/eachlabs/inference.sh skills (MIT te
 ## Upgraded procedure v2
 1. One-sentence promise: who does what, gets what. Title tells, thumbnail shows.
 2. References: 2-3 current genre chart tiles + note formula each uses; steal structure, never art/IP.
-3. Generate 3 meaningfully different concepts (different formula/motivation, not recolors) when Hamudi wants options; contact-sheet compare at 320px AND 168px, beside genre tiles if possible.
+3. Generate 3 meaningfully different concepts (different formula/motivation, not recolors) when the user wants options; contact-sheet compare at 320px AND 168px, beside genre tiles if possible.
 4. Text: 0-3 words top, deterministic overlay preferred; B&W/grayscale contrast test; bottom strip empty.
 5. Score + anti-slop scan; smallest high-impact defect first; keep winner retrievable.
 6. If real game: 2-5 active for personalization, keep winner, wait 7 days/update between rounds, judge qualified play-through.

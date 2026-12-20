@@ -1,20 +1,15 @@
 ---
 name: capri-global-intelligence-dashboard
 description: "WorldMonitor global intelligence dashboard geopolitics markets MCP. Not news opinion."
-license: own
-metadata:
-  cluster: general
-  depth: router
-  version: "2"
 ---
 # capri-global-intelligence-dashboard
 Use when: global intelligence dashboard, geopolitics/conflict/shipping/markets monitoring.
 Workflow: source provenance, freshness timestamps, map layers, alert thresholds, uncertainty labels, MCP read-only.
 Gates: verify primary sources, no rumor as fact, AGPL clean-room only.
-Provenance: clean-room concept koala73/worldmonitor AGPL-3.0 trending 2026-12-19, own words no code.
-Honest tier: workflow-deepened 2026-12-20, still no real use (fitness unproven). Exclusions/owner: capri-design (dashboard) / capri-recent-research (sources).
+Provenance: clean-room concept koala73/worldmonitor AGPL-3.0 trending , own words no code.
+Honest tier: workflow-deepened , still no real use (fitness unproven). Exclusions/owner: capri-design (dashboard) / capri-recent-research (sources).
 
-## Deepened 2026-12-20 (workflow, no live dashboard built)
+## Deepened (workflow, no live dashboard built)
 1. Source registry first: per feed owner, update cadence, license, reliability tier; no anonymous aggregator as primary.
 2. Every item carries: source, published_at, fetched_at, confidence label (confirmed/reported/rumor); stale >2x cadence renders visibly stale.
 3. Map layers separable (conflict/shipping/markets/weather); alert thresholds with hysteresis, alert log auditable.

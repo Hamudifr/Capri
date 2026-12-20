@@ -1,11 +1,6 @@
 ---
 name: capri-run-contract
 description: "Persistent run contract: declared goal, token budget, stop rules, evidence gate, effort routing, checkpoint resume for long autonomous runs."
-license: own
-metadata:
-  cluster: operations
-  depth: workflow
-  version: "2"
 ---
 # capri-run-contract
 **When:** any long autonomous run (continue-till-100, speed run, swarm, PR queue) — declare the contract before starting, not after burning budget.
@@ -14,7 +9,7 @@ metadata:
 **Self-critique loop:** at >=80% budget or step ceiling with evidence missing, warn + narrow scope or stop honestly; two defect-trading iterations = stop and report.
 **Failure modes:** padding activity into points; budget declared then ignored; resume with changed goal wearing old progress; completion claimed on waived/not-run checks; effort=max for cheap work (arena/token lesson); contract written in chat only, not checkpointed.
 **Eval fixture:** run declares budget 1000, spends 600+400 -> stop:budget; complete() without pr-merged evidence raises; checkpoint/resume same fingerprint restores steps/tokens, different goal refused. Pass = all three, fail = any fake closure.
-**Stop rule:** budget/steps/blocker/verdict-needed ends the run with exact remaining inventory; Hamudi decision ends debate, taste never argued.
+**Stop rule:** budget/steps/blocker/verdict-needed ends the run with exact remaining inventory; the user decision ends debate, taste never argued.
 **Capri:** persistent mode is a harness behavior copy, not Astra weights; metric = unattended completions + tokens/verified-success same class cohort-over-cohort, no improvement claim without it.
 DE triggers: laufvertrag, budget festlegen, stoppregel, beweis pflicht, langlauf, autonom weiterarbeiten, checkpoint fortsetzen.
-Provenance: own-authored 2026-12-20 for Hamudi (Astra 6.3 behavior-copy plan, workspace/capri-coordination/astra63-plan-2026-12-20/REPORT.md); repo module capri_runtime/run_contract.py + docs/RUN_CONTRACT.md, no copied text.
+Provenance: own-authored for the user (Astra 6.3 behavior-copy plan, workspace/capri-coordination/astra63-plan-/REPORT.md); repo module capri_runtime/run_contract.py + docs/RUN_CONTRACT.md, no copied text.

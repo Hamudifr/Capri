@@ -1,11 +1,6 @@
 ---
 name: capri-minimal-code
 description: "Minimal YAGNI code restraint, lazy senior dev review. Use before writing code and in review."
-license: MIT
-metadata:
-  cluster: engineering
-  depth: router
-  version: "2"
 ---
 # capri-minimal-code
 **When:** before writing any code, and in every review; especially when a change adds files, deps, or abstraction.
@@ -17,4 +12,4 @@ metadata:
 **Failure modes:** deleting 'dead' code that is a public/host entry point; inlining until duplication spreads to 3 callers; stdlib choice that is subtly wrong (timezone, hashing, parsing) vs vetted lib; minimal diff that leaves inconsistent naming/state.
 **Eval fixture:** task tempting a new config framework for 2 flags. Pass = flags added to existing config, zero new files/deps, tests green, diff net lines explained; fail = new abstraction without second caller.
 **Stop rule:** if smallest shape needs a waiver on correctness/security, stop shrinking — minimal never outranks evidence or safety gates.
-Provenance: adapted pattern from DietrichGebert/ponytail, MIT, https://github.com/DietrichGebert/ponytail. Installed 2026-12-19 from GitHub Trending weekly, rewritten for Capri/Hamudi, no copied text.
+Provenance: adapted pattern from DietrichGebert/ponytail, MIT, https://github.com/DietrichGebert/ponytail. Installed from GitHub Trending weekly, rewritten for Capri/the user, no copied text.
