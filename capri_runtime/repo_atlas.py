@@ -99,6 +99,66 @@ ROUTES: dict[str, dict[str, Any]] = {
               "files": ["AGENTS.md", ".github/workflows/quality.yml"]},
 }
 
+# Query-side synonym expansion: paraphrase/German task wording mapped to
+# canonical route/filename tokens before scoring. Measured need: fresh
+# paraphrase held-out recall 0.625 and German/colloquial 0.091 vs 0.9495
+# on keyword-style queries -- routes only fired on their own vocabulary.
+# Expansion adds canonical tokens only; it never removes query words, and
+# unmapped queries (weather/recipes) still abstain.
+SYNONYMS: dict[str, tuple[str, ...]] = {
+    # cost / token economy
+    "kosten": ("budget", "usage", "token"), "teuer": ("budget", "usage"),
+    "preis": ("budget", "usage"), "sparen": ("budget", "token"),
+    "guenstig": ("budget", "token"), "lauf": ("usage", "journal"),
+    "cost": ("budget", "usage", "token"), "expensive": ("budget", "usage"),
+    "price": ("budget", "usage"), "spend": ("budget", "usage"),
+    "spent": ("budget", "usage"), "save": ("budget", "token"),
+    "saving": ("budget", "token"), "cheaper": ("budget", "token"),
+    # memory / decisions / chronology
+    "gedaechtnis": ("memory", "recall"), "erinnerung": ("memory", "recall"),
+    "entschieden": ("memory", "recall"), "entscheidung": ("memory", "recall"),
+    "wiederfinden": ("recall", "retrieval"),
+    "notizen": ("notion", "ledger"), "chronik": ("ledger", "chronology"),
+    "verlauf": ("ledger", "chronology"), "eintragen": ("ledger", "notion"),
+    "decided": ("memory", "recall"), "decide": ("memory", "recall"),
+    "decision": ("memory", "recall"), "notes": ("notion", "ledger"),
+    "chronicle": ("ledger", "chronology"), "history": ("ledger", "chronology"),
+    # trust / injection / provenance
+    "sicherheit": ("security", "guard"), "einschleusung": ("injection", "guard"),
+    "abwehren": ("guard", "injection"), "herkunft": ("provenance", "trust"),
+    "nachweisen": ("provenance",), "woher": ("provenance",),
+    "stammt": ("provenance",), "attack": ("injection", "guard"),
+    "attacks": ("injection", "guard"), "hijack": ("injection", "guard"),
+    "hijacking": ("injection", "guard"), "prove": ("provenance",),
+    "origin": ("provenance",), "came": ("provenance",),
+    # skills / self-improvement
+    "faehigkeiten": ("skill", "evolution"), "verbessern": ("skill", "evolution"),
+    "lernen": ("skill", "evolution"), "improve": ("skill", "evolution"),
+    "better": ("skill", "evolution"), "learn": ("skill", "evolution"),
+    "learning": ("skill", "evolution"),
+    # swarm / solvers
+    "agenten": ("swarm",), "agents": ("swarm",), "schwarm": ("swarm",),
+    "subtasks": ("swarm",), "verteilen": ("swarm",),
+    "rucksack": ("knapsack", "solver"), "loesen": ("solver",),
+    "subset": ("knapsack", "solver"), "weight": ("knapsack",),
+    "optimal": ("solver",), "optimize": ("solver",), "solve": ("solver",),
+    # quantum
+    "quanten": ("quantum", "superposition"),
+    "ueberlagerung": ("superposition", "quantum"),
+    # coordination / leases
+    "arbeiter": ("worker", "lease"), "sperre": ("lease", "worker"),
+    "doppelt": ("idempotent", "worker"), "verhindern": ("idempotent",),
+    "duplicate": ("idempotent", "worker"), "crash": ("worker", "lease"),
+    "prevent": ("idempotent",),
+    # ci / merge / distill
+    "zweig": ("branch", "merge"), "zusammenfuehren": ("merge", "branch"),
+    "pruefung": ("check", "ci"), "bestehen": ("check",),
+    "land": ("merge", "check"), "gates": ("check", "contract"),
+    "green": ("check", "ci"), "safely": ("merge", "check"),
+    "zerlegen": ("distill", "slice"), "stuecke": ("slice", "distill"),
+    "split": ("distill", "slice"), "pieces": ("slice", "distill"),
+}
+
 # Lesson -> eval loop: every lesson names the eval/test that would catch
 # its regression. Packet includes lessons matching the task.
 LESSONS: list[dict[str, str]] = [
@@ -199,6 +259,14 @@ def context_packet(atlas: dict[str, Any], query: str, budget: int = 8000) -> dic
     route_words = {k for route in atlas["routes"].values() for k in route["keywords"]}
     words = [w for w in re.split(r"[^a-z0-9]+", query.lower())
              if len(w) > 2 or w in route_words]
+    # Synonym expansion (see SYNONYMS): canonical tokens appended once,
+    # original words untouched so keyword queries score as before.
+    seen = set(words)
+    for w in list(words):
+        for canon in SYNONYMS.get(w, ()):
+            if canon not in seen:
+                seen.add(canon)
+                words.append(canon)
     scored: dict[str, dict[str, Any]] = {}
     route_credited: dict[str, set[str]] = {}
     for name, route in atlas["routes"].items():

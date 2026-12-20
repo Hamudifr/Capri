@@ -141,6 +141,26 @@ class RepoAtlasTests(unittest.TestCase):
         self.assertTrue(memory)
         self.assertEqual(memory[0]["score"], 30)
 
+    def test_paraphrase_and_german_synonym_expansion(self):
+        # Routes fired only on their own vocabulary: fresh German/
+        # paraphrase held-out recall was 0.091 before SYNONYMS expansion.
+        for query, expected in [
+                ("kosten sparen beim modell lauf", "capri_runtime/budgets.py"),
+                ("gedaechtnis wiederfinden entschieden",
+                 "capri_runtime/memory.py"),
+                ("sicherheit einschleusung abwehren",
+                 "capri_runtime/instruction_override_guard.py"),
+                ("how much did that run cost", "capri_runtime/budgets.py"),
+                ("stop prompt attacks hijacking",
+                 "capri_runtime/instruction_override_guard.py"),
+                ("zweig zusammenfuehren pruefung", "AGENTS.md")]:
+            packet = context_packet(self.atlas, query, budget=8000)
+            self.assertIn(expected, [f["path"] for f in packet["files"]], query)
+        # Unmapped queries still abstain; expansion invents no match.
+        packet = context_packet(self.atlas, "wetter morgen regen", budget=8000)
+        self.assertEqual(packet["status"], "no_match")
+        self.assertEqual(packet["files"], [])
+
     def test_no_match_savings_is_null(self):
         packet = context_packet(self.atlas, "zzqqxxyy nonexistentwidget", budget=8000)
         self.assertEqual(packet["status"], "no_match")
