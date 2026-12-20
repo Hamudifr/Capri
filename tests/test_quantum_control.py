@@ -68,6 +68,19 @@ class T2(unittest.TestCase):
         old=QuantumControl(skills,desaturated_relevance=False)
         old_rel=[old._relevance("design stitch screens",s) for s in skills]
         self.assertEqual(old_rel.count(1.0),3)  # pre-v7: all tied at cap
+    def test_denominator_saturation(self):
+        # Broad-vocabulary skill (many triggers) must not be buried under
+        # the floor by hits/total alone; narrow skills unchanged; opt-out
+        # restores exact prior scoring; invalid cap rejected.
+        broad=Skill("capri-broad",tuple(f"wort{i} begriff{i}" for i in range(30))+("zielwort",),"general",300)
+        narrow=Skill("capri-narrow",("zielwort alpha beta",),"general",300)
+        q=QuantumControl([broad,narrow])
+        rel_broad=q._relevance("zielwort",broad)
+        uncapped=QuantumControl([broad,narrow],denominator_cap=None)
+        self.assertGreater(rel_broad,uncapped._relevance("zielwort",broad))
+        self.assertEqual(q._relevance("zielwort",narrow),uncapped._relevance("zielwort",narrow))
+        with self.assertRaises(ValueError): QuantumControl([narrow],denominator_cap=0)
+        with self.assertRaises(ValueError): QuantumControl([narrow],denominator_cap=float("nan"))
     def test_abstention_floor_and_cheap_prior(self):
         # v8: a weak generic match must abstain instead of filling budget,
         # the opt-out restores pre-v8 filler selection, and an ultra-cheap

@@ -40,10 +40,13 @@ class Candidate:
     def probability(self): return self.amplitude**2
 
 class QuantumControl:
-    def __init__(self, skills, *, half_life_days=30.0, feedback=None, desaturated_relevance=True):
+    def __init__(self, skills, *, half_life_days=30.0, feedback=None, desaturated_relevance=True, denominator_cap=12.0):
         skills=tuple(skills)
         if isinstance(half_life_days,bool) or not isinstance(half_life_days,(int,float)) or not math.isfinite(half_life_days) or half_life_days<=0:
             raise ValueError("half_life_days must be a positive finite number")
+        if denominator_cap is not None and (isinstance(denominator_cap,bool) or not isinstance(denominator_cap,(int,float)) or not math.isfinite(denominator_cap) or denominator_cap<=0):
+            raise ValueError("denominator_cap must be None or a positive finite number")
+        self.denominator_cap=None if denominator_cap is None else float(denominator_cap)
         self.skills={s.name:s for s in skills}
         if len(self.skills)!=len(skills): raise ValueError("duplicate skill")
         for s in skills:
@@ -130,7 +133,18 @@ class QuantumControl:
         name_toks=words & self._name_tokens[skill.name]
         if not skill.triggers and not name_toks: return 0.0
         name_hits=sum(weight(tok) for tok in name_toks)/(1.0/math.sqrt(3))
-        raw=(hits/max(1e-9,total))*1.4 + name_hits*0.22
+        # Denominator saturation: hits/total punishes vocabulary breadth --
+        # a skill with German+stemmed triggers (rarity-weighted total ~20-38
+        # vs ~7 median English-only) sits under the abstention floor even
+        # when ranked first. Soft-cap only the excess above the reference
+        # breadth: eff = cap + (cap/3)*tanh((total-cap)/(cap/3)), asymptote
+        # cap*4/3. Totals at/below cap are unchanged, so narrow registries
+        # keep exact prior scoring. denominator_cap=None disables.
+        eff_total=total
+        if self.denominator_cap is not None and total>self.denominator_cap:
+            span=self.denominator_cap/3.0
+            eff_total=self.denominator_cap+span*math.tanh((total-self.denominator_cap)/span)
+        raw=(hits/max(1e-9,eff_total))*1.4 + name_hits*0.22
         return 1.0-math.exp(-raw)
     def superposition(self,task):
         # v2: NO global interference here (v1 demoted correct skills before
