@@ -1,11 +1,6 @@
 ---
 name: capri-operations
 description: "Capri project work: cross-AI claims, sequential GitHub, merge gates, arena distill, Notion ledger."
-license: own
-metadata:
-  cluster: agent
-  depth: full
-  version: "2"
 ---
 # Capri Operations
 
@@ -23,15 +18,15 @@ metadata:
 
 ## Run GitHub work through one sequential executor
 
-- Delegate a queue to a single sequential executor with a compact brief. Parallel reviewers burn the GitHub rate budget and caused a 429 stop on 2026-12-18 with zero writes landed.
+- Delegate a queue to a single sequential executor with a compact brief. Parallel reviewers burn the GitHub rate budget and caused a 429 stop on with zero writes landed.
 
 - Cap calls at roughly three per PR. Unwrap nested MCP JSON responses before reading bodies, cap body sizes, and aggregate with code instead of pulling raw output into context.
 
-- Stop all GitHub calls immediately on a real HTTP 429 response. Do not retry, work around, or switch endpoints. Record the stop, release or pause the claim, and resume only with Hamudi's authorization after cooldown.
+- Stop all GitHub calls immediately on a real HTTP 429 response. Do not retry, work around, or switch endpoints. Record the stop, release or pause the claim, and resume only with the user's authorization after cooldown.
 
 - Distinguish a real 429 from the substring appearing inside comment IDs or SHAs. Check the response status, not the text.
 
-- Expect the GitHub App to lack workflows permission. Workflow-file edits return 403 even with full repo access. Record the exact one-line fix in a diagnosis comment and ask Hamudi for the permission grant or a waiver. Never weaken CI to route around it.
+- Expect the GitHub App to lack workflows permission. Workflow-file edits return 403 even with full repo access. Record the exact one-line fix in a diagnosis comment and ask the user for the permission grant or a waiver. Never weaken CI to route around it.
 
 ## Apply the merge gates to every PR
 
@@ -71,11 +66,11 @@ metadata:
 
 - Never fabricate evidence. Trials, smokes, and migration states that were not run or not independently verified stay labeled that way in every comment, ledger entry, and report.
 
-- When Hamudi directs finishing past a gate, record the waiver explicitly in the PR or issue comment, naming what was not run and whose directive waived it. Trial B and the LoRA smoke on 2026-12-18 are the pattern.
+- When the user directs finishing past a gate, record the waiver explicitly in the PR or issue comment, naming what was not run and whose directive waived it. Trial B and the LoRA smoke on are the pattern.
 
 - Separate verified, reported, inferred, unverified, and failed in every report. A written rule or a successful tool call is not proof of the outcome it aimed at.
 
-- Keep evidence images in the PR comment and the ledger. Do not send them unsolicited in chat unless Hamudi asks or the image is the deliverable.
+- Keep evidence images in the PR comment and the ledger. Do not send them unsolicited in chat unless the user asks or the image is the deliverable.
 
 ## Save everything, compactly
 
@@ -99,15 +94,15 @@ metadata:
 
 ## Design and quality standard — no generic AI slop
 
-Hamudi called the first Capri dashboard "generic AI slop" (2026-12-18). He was right: dark background, pink accent, card grid, stat tiles, tabs — a template with his data poured in. That failure mode is now a named gate, not a vibe.
+the user called the first Capri dashboard "generic AI slop". He was right: dark background, pink accent, card grid, stat tiles, tabs — a template with his data poured in. That failure mode is now a named gate, not a vibe.
 
 - Start from identity, not template. Before building anything visual, name what makes this specific: whose it is, what story the data tells, what only this artifact could look like. If the design would work unchanged for any other project, it is slop. Redesign.
 - Visualize real data, don't decorate it. Prefer structures that carry information — timelines that show density and sequence, dependency graphs, flow diagrams, diffs, maps, state machines — over uniform card grids and stat tiles that flatten everything to the same weight.
 - Typography and layout are decisions. Choose a type pairing, scale, rhythm, and grid for this artifact's character; vary density and hierarchy so the important thing is visibly important. Default sans on default spacing is a confession, not a style.
-- Evidence-dense beats feature-dense. Every element should show a fact, a state, or a decision Hamudi can act on. Cut filler sections, placeholder copy, and decorative interactivity.
+- Evidence-dense beats feature-dense. Every element should show a fact, a state, or a decision the user can act on. Cut filler sections, placeholder copy, and decorative interactivity.
 - Interaction must mean something. Filters, tabs, and detail views exist to answer a question or reveal a relationship, not to simulate an app. If removing an interaction loses no information, remove it.
-- Critique your own output before delivery. Render or inspect the result and ask: would Hamudi call this slop? Where is it generic, padded, or merely plausible? Fix the weakest part, then look again. One iteration minimum after first render; ship the second version, not the first.
-- Craft is part of correctness. A working artifact that looks templated has failed Hamudi's bar the same way a green CI on a stale head has. Report design iterations honestly, like waivers.
+- Critique your own output before delivery. Render or inspect the result and ask: would the user call this slop? Where is it generic, padded, or merely plausible? Fix the weakest part, then look again. One iteration minimum after first render; ship the second version, not the first.
+- Craft is part of correctness. A working artifact that looks templated has failed the user's bar the same way a green CI on a stale head has. Report design iterations honestly, like waivers.
 
 ## Available connectors
 
@@ -123,25 +118,23 @@ Hamudi called the first Capri dashboard "generic AI slop" (2026-12-18). He was r
 
 - If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
 
-## Challenge-and-improve gate (2026-12-19)
+## Challenge-and-improve gate
 - Before substantial execution, run capri-challenge-improve: classify, steelman, assumption audit, better version, show upgrade. Execute upgraded version within authority; flag scope growth, never smuggle paid/external/destructive steps into a reframe.
-- Facts yield to evidence only; tradeoffs get one recommendation then Hamudi decides; taste never argued.
+- Facts yield to evidence only; tradeoffs get one recommendation then the user decides; taste never argued.
 
-## Evolution is measured, not declared (2026-12-18)
+## Evolution is measured, not declared
 - Use capri-learning for the capture-extract-verify-index-retrieve-review loop and capri-design for visual work.
 - Gap inventory lives at workspace/capri-coordination/GAP-INVENTORY.md; index at INDEX.md. Update both when gaps close or open.
 - Token Economy v2 budgets in PROTOCOL.md: soft caps per task type, cache-stable prefixes, observation masking, progressive disclosure, tokens per successful task recorded.
 - A skill/memory change is improvement only with eval evidence or a changed outcome; otherwise label it hypothesis.
 
-## Evidence freshness guard (2026-12-19)
+## Evidence freshness guard
 Adopted OthmanAdi/planning-with-files MIT adapted: task_plan/findings/progress per substantial task; verification guard flags missing/failed/STALE evidence per requirement (revision/date mismatch = stale, re-verify). Constraint-driven: quality bar in CONSTRAINTS.md, checks by cost, never silence checks for green (addyosmani MIT). Doubt-driven: CLAIM->EXTRACT->DOUBT->RECONCILE->STOP fresh-context review for high-stakes.
 
-Provenance: own-authored for Hamudi 2026-12-18/19 from his directives, corrections, and verified Capri repo/Notion operations; external patterns adopted per-section above with license attribution, no copied code/text.
+Provenance: own-authored for the user /19 from his directives, corrections, and verified Capri repo/Notion operations; external patterns adopted per-section above with license attribution, no copied code/text.
 
-## Arena ended 2026-12-20 — branch budget rule
+## Arena ended — branch budget rule
 - Arena/distill is closed: useful shortlist landed through #460, remainder provenance-held/templated/filler documented in repo `docs/arena/README.md` (PR #481). #332/#342 closed, not merged. 458 heads → 2 (main + #428) verified.
 - Lesson: preservation = manifest name+SHA compressed into main by topic, NOT keeping hundreds of live heads. Live sprawl pollutes every listing (~42KB→0.2KB after deletion), burns tokens, and rots context.
 - Gate: branch budget — every new branch has a named purpose and a deletion trigger (merge/close/supersede); >20 remote heads triggers a classify-and-delete audit; archive manifest lands in main BEFORE bulk deletion; keep only main + open-PR heads.
 
-## Scripts (deterministic enforcement)
-- `scripts/branch_budget.py` — heads count, FAIL >20 (arena lesson). Run before/after branch work.

@@ -1,16 +1,11 @@
 ---
 name: capri-context-compression
 description: "Compress tool outputs logs files RAG chunks before LLM, token reduction. Use token economy."
-license: Apache-2.0
-metadata:
-  cluster: research
-  depth: router
-  version: "2"
 ---
 # capri-context-compression
 - Compress deterministically, preserve answers, measure savings and accuracy.
 - Smallest high-signal context, observation masking, delta retrieval.
-Provenance: adapted pattern from headroomlabs-ai/headroom, Apache-2.0, https://github.com/headroomlabs-ai/headroom. Installed 2026-12-19 from GitHub Trending daily/weekly, rewritten for Capri/Hamudi, no copied text.
+Provenance: adapted pattern from headroomlabs-ai/headroom, Apache-2.0, https://github.com/headroomlabs-ai/headroom. Installed from GitHub Trending daily/weekly, rewritten for Capri/the user, no copied text.
 
 ## Full workflow
 1. Measure first: tokens in, task type, what must survive (ids, numbers, decisions, errors verbatim).

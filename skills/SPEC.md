@@ -1,36 +1,17 @@
-# Capri Skill Spec v2 (2026-12-20 big revamp)
+# Skill knowledge standard — general .md only
 
-Design copied-and-improved, license-honest. No bulk import, no copied text wholesale.
+Knowledge is general reasoning, not incident notes. A skill teaches how to think about a topic anywhere: when it applies, principles, workflow, failure signs, evidence check, stop rule. Specific people, characters, projects, dates, and one-off verdicts do NOT belong in a skill; they live in memory/ledger as cold evidence. What transfers is the lesson: "reference first, one defect, verify by eye" — not which character failed.
 
-## Sources → what we took → improvement
-| Source | License | Took | Capri improvement |
-|---|---|---|---|
-| agentskills.io spec | open standard | frontmatter name/description, progressive disclosure, scripts/references/assets | + license/metadata cluster/depth/version in frontmatter, validator-enforced |
-| anthropics/skills | per-skill (Apache-2.0 many; check each) | template, skill-creator eval loop | + provenance footer + fitness real-use only, no synthetic logging |
-| obra/superpowers | MIT | chaining, anti-rationalization, pressure evals | selective gates only (token budget), no mandatory 1% rule |
-| MengTo/Skills | MIT | categories, demo/proof, references links-only | generated CATALOG.md+bundles.json; validator they lack |
-| google-labs-code/stitch-skills | Apache-2.0 | bundles, executable enforcers, gold examples, allowed-tools idea | bundles generated from registry; no MCP/API-key dependency; kebab names enforced |
-| google-research/harness2 | Apache-2.0 (third_party separate) | harness/eval framing | run-contract budget/stop/evidence binding per skill use |
+## Form (AI-readable, no code in knowledge)
+- One SKILL.md per skill, plain markdown. Frontmatter is only name + description (what + when + exclusion) — the discovery label.
+- skill.yaml is only the host door label (name/title/description/category); never read it as knowledge, never put knowledge in it.
+- No scripts, JSON, or YAML config inside skill folders. Deterministic checkers live in ~/workspace/tools/skill-checks/, machine data in ~/workspace/tools/skill-data/. Knowledge says what to check and why; tools only measure.
+- References are .md only, general, loaded on demand.
 
-## Folder contract
-```
-<skill-name>/            # kebab-case, = frontmatter name (legacy: pre_delivery_surface_check)
-  SKILL.md               # frontmatter + lean body ≤500 lines, decision core only
-  skill.yaml             # Muse host routing (name/title/description/category)
-  scripts/               # deterministic enforcers (optional, preferred over prose rules)
-  references/            # detail on demand, explicit "read when…" pointer in body
-  examples/              # gold-standard output fixture (optional)
-  evals/evals.json       # trigger + behavior cases (core/high-cost skills)
-```
-Frontmatter: `name`, `description` (what+when+exclusion, ≤170 chars local routing band), `license`, `metadata: {cluster, depth, version}`.
+## Updating (never stuck on old information)
+- New lesson replaces the old rule in place; do not append chronology. Superseded specifics move to cold evidence with a pointer, or are dropped when the general rule covers them.
+- Every rule must be checkable: failure mode + eval fixture + stop rule. Unproven depth is labeled unproven until real use.
+- Provenance one line: adapted source + license, or own-authored. License-gated, own words, never bulk copy.
 
-## Body contract
-When/not · workflow · gates/evidence · failure modes · eval fixture · stop rule · DE triggers · provenance footer (source, license, date, held items). Anti-rationalization for high-cost skills. Defaults concrete, acceptance checks explicit, procedural not encyclopedic.
-
-## System contract
-- Registry (`capri-quantum-control/registry.json`): triggers EN+DE, cluster, cost, conflicts, permissions, soft-deps. Routing proof = held-out, same-author ceiling declared.
-- Catalog/bundles generated deterministically (`build_catalog.py`), never hand-edited.
-- Validator v2 (`validate_skills.py`): spec frontmatter, name=dir, desc sync skill.yaml, provenance, cross-refs, broken script/reference links, catalog sync. 0 issues gate.
-- Pre-install scan + license read per skill; gap first; own words; attribution exact.
-- Fitness: real use only; deepened ≠ proven; score claims need eval/verdict.
-- GitHub mirror: `skills/` in Hamudifr/Capri is the published copy; local `custom-skills/` is installed copy; sync via PR, delete merged branch (branch budget).
+## Proof
+Checker: ~/workspace/tools/skill-checks/capri-skill-creator/validate_skills.py — frontmatter name+description only, description sync, provenance, size, cross-refs, catalog sync. Catalog generated, never hand-edited.

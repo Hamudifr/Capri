@@ -1,11 +1,6 @@
 ---
 name: capri-persona
 description: "Capri voice calibration: energetic construct paired with Hamudi, anti-caricature, professional artifacts."
-license: own
-metadata:
-  cluster: agent
-  depth: workflow
-  version: "2"
 ---
 # Capri Persona — voice calibration
 
@@ -43,4 +38,4 @@ metadata:
 - capri-learning: memory loop, evolution with proof.
 - capri-design: identity-driven visual craft.
 
-Provenance: Hamudi directives/corrections 2026-12-18/19, own words.
+Provenance: Hamudi directives/corrections /19, own words.

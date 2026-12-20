@@ -1,29 +1,24 @@
 ---
 name: capri-skill-creator
 description: "Create, improve and evaluate agent skills with provenance, triggering tests and eval gates. Use when installing, authoring or upgrading any skill."
-license: Apache-2.0
-metadata:
-  cluster: research
-  depth: workflow
-  version: "2"
 ---
 # Capri Skill Creator
-**When:** creating, installing, or upgrading any custom skill for Hamudi/Capri; also when auditing stubs for depth.
-**Workflow:** 1) Gap first: name the failure the skill prevents; check existing skills, never duplicate or bulk-import. 2) Provenance per skill: source repo/URL, license file read, author, date; unlicensed/source-available = held, reference only. 3) Own words: adapt patterns to Hamudi/Capri, never copy text wholesale even when license allows; keep attribution footer exact. 4) Description is routing: concrete triggers, inputs, exclusions; test 5 should-trigger + 5 should-not prompts. 5) Body: when/workflow/gates-evidence/anti-patterns/Capri protocol, ~1200-1700 chars; progressive disclosure, references/scripts on demand, deterministic checks in code.
+**When:** creating, installing, or upgrading any custom skill for the user/Capri; also when auditing stubs for depth.
+**Workflow:** 1) Gap first: name the failure the skill prevents; check existing skills, never duplicate or bulk-import. 2) Provenance per skill: source repo/URL, license file read, author, date; unlicensed/source-available = held, reference only. 3) Own words: adapt patterns to the user/Capri, never copy text wholesale even when license allows; keep attribution footer exact. 4) Description is routing: concrete triggers, inputs, exclusions; test 5 should-trigger + 5 should-not prompts. 5) Body: when/workflow/gates-evidence/anti-patterns/Capri protocol, ~1200-1700 chars; progressive disclosure, references/scripts on demand, deterministic checks in code.
 **Gates/evidence:** eval gate — before/after task fixture, success + tokens; a skill that does not measurably help is removed. Verify discovery via skill search top-hit.
 **Anti-patterns:** stub skills (<900 chars) claiming coverage; bulk imports; description/body mismatch; depth claimed without workflow.
 **Capri:** claim before batch work, one compact ledger envelope after, record in Notion + memory; waiver honesty for untested triggers; registry depth/cost updated by owner, not silently.
 **Done when:** skill triggers correctly, workflow is executable by another Capri, provenance exact, size in band.
-Provenance: adapted pattern from anthropics/skills skill-creator, Apache-2.0, https://github.com/anthropics/skills (per-skill LICENSE.txt). Installed 2026-12-19, rewritten for Capri.
+Provenance: adapted pattern from anthropics/skills skill-creator, Apache-2.0, https://github.com/anthropics/skills (per-skill LICENSE.txt). Installed , rewritten for Capri.
 
-## Anti-rationalization + verification (2026-12-19)
+## Anti-rationalization + verification
 Adopted addyosmani/agent-skills MIT https://github.com/addyosmani/agent-skills adapted. Every skill: anti-rationalization table (excuse->rebuttal: 'looks fine'->inspect render; 'tests pass'->which tests, exact head; 'probably licensed'->read LICENSE), non-negotiable Verification section with commands/evidence, description routing frontmatter/yaml, body progressive disclosure references/scripts/eval fixtures, depth-on-demand not stub breadth.
 
-## Mechanical gates (2026-12-19)
-Pre-install scan (SkillSpector Apache-2.0 pattern): static scan+score SAFE/CAUTION/DO-NOT-INSTALL, provenance record, never bulk unscanned. Validate: `python3 scripts/validate_skills.py` — schema, description ≤170 trigger+exclusion no provenance leak, body provenance, cross-refs exist. 63/63 clean 2026-12-19 after repairing 13 truncated descriptions. Bounded edits + held-out validation gate + rollback (SkillOpt MIT pattern); delta curation never rewrite-compress (ACE Apache-2.0 pattern).
+## Mechanical gates
+Pre-install scan (SkillSpector Apache-2.0 pattern): static scan+score SAFE/CAUTION/DO-NOT-INSTALL, provenance record, never bulk unscanned. Validate: `python3 the deterministic checker (tools, outside knowledge) — schema, description ≤170 trigger+exclusion no provenance leak, body provenance, cross-refs exist. 63/63 clean after repairing 13 truncated descriptions. Bounded edits + held-out validation gate + rollback (SkillOpt MIT pattern); delta curation never rewrite-compress (ACE Apache-2.0 pattern).
 
-## Pre-install scan gate (2026-12-19)
-Before adopting any third-party skill: `python3 scripts/scan_skill.py <path>`; DO-NOT-INSTALL = held regardless of usefulness; CAUTION = read flagged lines, record waiver reason; SAFE still requires LICENSE read + provenance. Tested: own evolution SAFE, operations CAUTION (mentions exec patterns), malicious fixture DO-NOT-INSTALL.
+## Pre-install scan gate
+Before adopting any third-party skill: `python3 the deterministic checker (tools, outside knowledge) <path>`; DO-NOT-INSTALL = held regardless of usefulness; CAUTION = read flagged lines, record waiver reason; SAFE still requires LICENSE read + provenance. Tested: own evolution SAFE, operations CAUTION (mentions exec patterns), malicious fixture DO-NOT-INSTALL.
 
-## Revamp v2 design system (2026-12-20)
-Spec: `~/workspace/custom-skills/SPEC.md`; template `_template/`; catalog `CATALOG.md` + `bundles.json` generated by `scripts/build_catalog.py` (never hand-edit). Copied-improved: agentskills.io frontmatter/progressive disclosure, anthropics template+eval loop (per-skill license check), superpowers chaining/anti-rationalization selective (MIT), MengTo categories/demo-proof (MIT), stitch bundles/enforcers/gold examples without MCP dependency (Apache-2.0), harness2 eval framing (Apache-2.0). Validator v2 enforces spec frontmatter name=dir, license/metadata, desc sync, ≤500 lines, broken refs, catalog sync. Core/high-cost skills carry `evals/evals.json` (trigger pos/neg + behavior). GitHub `skills/` = published mirror, local = installed; sync by PR.
+## Revamp v2 design system
+Spec: `~/workspace/custom-skills/SPEC.md`; template `_template/`; catalog `CATALOG.md` + generated bundles generated by the deterministic checker (tools, outside knowledge) (never hand-edit). Copied-improved: agentskills.io frontmatter/progressive disclosure, anthropics template+eval loop (per-skill license check), superpowers chaining/anti-rationalization selective (MIT), MengTo categories/demo-proof (MIT), stitch bundles/enforcers/gold examples without MCP dependency (Apache-2.0), harness2 eval framing (Apache-2.0). Validator v2 enforces spec frontmatter name=dir, license/metadata, desc sync, ≤500 lines, broken refs, catalog sync. Core/high-cost skills carry trigger eval cases (trigger pos/neg + behavior). GitHub `skills/` = published mirror, local = installed; sync by PR.

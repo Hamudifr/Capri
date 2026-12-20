@@ -1,11 +1,6 @@
 ---
 name: capri-harness-optimization
 description: "Agent harness optimization: skills instincts memory security research-first. Use tuning agent harness."
-license: MIT
-metadata:
-  cluster: agent
-  depth: router
-  version: "2"
 ---
 # capri-harness-optimization
 **When:** tuning Capri's own harness — skills, hooks, memory, prompts, tool routing — or after a repeated failure.
@@ -18,4 +13,4 @@ metadata:
 **Eval fixture:** one harness change with frozen before/after fixture; pass = metric moved (recall/precision or tokens/verified-success) with no regression, else reverted; fail = improvement claimed from vibes.
 **Stop rule:** no measurable movement after one controlled change = revert and record lesson; never stack a second change on an unmeasured first.
 **DE triggers:** harness verbessern, skills optimieren, token sparen, workflow tunen, agent einstellen.
-Provenance: adapted pattern from affaan-m/ECC, MIT, https://github.com/affaan-m/ECC. Installed 2026-12-19 from GitHub Trending monthly, rewritten for Capri/Hamudi, no copied text.
+Provenance: adapted pattern from affaan-m/ECC, MIT, https://github.com/affaan-m/ECC. Installed from GitHub Trending monthly, rewritten for Capri/the user, no copied text.

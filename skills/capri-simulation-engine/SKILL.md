@@ -1,31 +1,26 @@
 ---
 name: capri-simulation-engine
 description: "Physics/universe simulations, N-body, galaxy/solar, orbital mechanics, WebGPU/WASM engines."
-license: own
-metadata:
-  cluster: engineering
-  depth: full
-  version: "2"
 ---
 # capri-simulation-engine — physics universe n-body gravity galaxy orbital simulation wasm webgpu engine
-**When:** building/improving physics & universe simulations for Hamudi — N-body gravity, galaxy/solar-system sims, particle/SPH, orbital mechanics, simulation games/engines, WebGPU/WASM compute, realistic universe engine work. Load BEFORE coding a sim; route visuals through capri-image-creation/design, gameplay through capri-gamedev.
-**Born:** 2026-12-19, Hamudi directive: "note everything you learn notion and make skill of, look in GitHub and copying their codes that would help you a lot and improve after and much better them." Copy rule below is the license-gated form of that directive.
+**When:** building/improving physics & universe simulations for the user — N-body gravity, galaxy/solar-system sims, particle/SPH, orbital mechanics, simulation games/engines, WebGPU/WASM compute, realistic universe engine work. Load BEFORE coding a sim; route visuals through capri-image-creation/design, gameplay through capri-gamedev.
+**Born:** , the user directive: "note everything you learn notion and make skill of, look in GitHub and copying their codes that would help you a lot and improve after and much better them." Copy rule below is the license-gated form of that directive.
 
 ## Copy / adapt / hold rule (non-negotiable)
 - **Copy code only from permissive licenses** (MIT/BSD/Apache-2.0) with attribution + license notice preserved in the file/repo, per-file provenance (repo, commit/path, license). Then improve: our tests, our interface, measured delta vs source.
-- **GPL/AGPL (e.g. REBOUND GPLv3): never copy code** into Hamudi's projects. Concepts/algorithms from papers/docs may be reimplemented clean-room; cite the paper, not the GPL source.
+- **GPL/AGPL (e.g. REBOUND GPLv3): never copy code** into the user's projects. Concepts/algorithms from papers/docs may be reimplemented clean-room; cite the paper, not the GPL source.
 - **No license = all rights reserved: held.** Read for understanding of what exists; do not copy code or text. Pattern-level inspiration only, stated as held.
 - Paid-API-dependent sims/renderers: held (free/local first).
-- Every adoption records: source, license verified from LICENSE file (not search metadata — GitHub search returned license=None for all candidates 2026-12-19; verify by reading LICENSE), what was taken, what was improved, evidence.
+- Every adoption records: source, license verified from LICENSE file (not search metadata — GitHub search returned license=None for all candidates ; verify by reading LICENSE), what was taken, what was improved, evidence.
 
-## GitHub radar 2026-12-19 (verified licenses)
+## GitHub radar (verified licenses)
 Adapted (MIT, concepts/patterns, own implementation):
 - **angeluriot/Galaxy_simulation** (211★, C++/OpenCL, MIT ©2024 Angel Uriot) — galaxy collision + expanding-universe presets, settings-menu + camera pattern. Adapt: collision preset (two disks, parabolic encounter) + Hubble-expansion mode into our WASM engine; improve: mobile touch + Barnes-Hut CPU (no OpenCL dependency), single-file offline.
 - **hyqzz/Solar-Wanderer** (799★, JS, MIT) — 1:1 real-time solar explorer, NASA-data ephemeris pattern. Adapt: real ephemeris initial conditions option; improve: keep N-body live (not just Kepler playback) so perturbations/collisions stay physical.
 - **mrdoob/three.js** (MIT) — WebGL scene/camera/controls patterns if rendering outgrows raw WebGL; currently raw WebGL is smaller (70KB single file) — adopt only when postprocessing/shaders justify it.
 Held:
 - **hannorein/rebound** (1176★, C, **GPLv3**) — best-in-class integrators (WHFast, IAS15, MERCURIUS). Code held; reimplement Wisdom–Holman / adaptive IAS15-style from published papers when planetary accuracy demands it.
-- **timokoesters/nbodysim** (512★ Rust), **nuzzles/nbody-wasm-sim** (252★ Rust/WebGPU), **pavelsevecek/OpenSPH** (257★ C++), **pentilm/StellarSolver** (362★ CUDA), **jshor/tycho** (114★ TS) — no LICENSE found at repo root 2026-12-19 → held for copying; WebGPU-compute and SPH directions noted as patterns only.
+- **timokoesters/nbodysim** (512★ Rust), **nuzzles/nbody-wasm-sim** (252★ Rust/WebGPU), **pavelsevecek/OpenSPH** (257★ C++), **pentilm/StellarSolver** (362★ CUDA), **jshor/tycho** (114★ TS) — no LICENSE found at repo root → held for copying; WebGPU-compute and SPH directions noted as patterns only.
 - **jobovy/galpy** — license file not confirmed in this pass → held until verified (do not assume BSD from memory).
 
 ## Our engine state (the thing to improve)
@@ -56,9 +51,9 @@ Held:
 6. Real ephemeris ICs (MIT Solar-Wanderer pattern) + asteroid/comet catalog subset.
 7. Block/adaptive timesteps; FMM only if Barnes-Hut error/speed actually blocks.
 8. Trails as GPU line strips, accretion disk shader, lensing postprocess — visual, after physics queue.
-Each: claim, tests first, bench before/after, Notion ledger + memory, Hamudi taste gate on visuals.
+Each: claim, tests first, bench before/after, Notion ledger + memory, the user taste gate on visuals.
 
 ## Anti-patterns
 Copying GPL/unlicensed code; JS physics mirror drifting from native core; framework-first (three.js before need); pretty render wrong physics; claiming realism with exaggerated radii/units unstated; Euler default; collisions-on stellar chaos as "realistic"; improvement claims without bench/test delta; evidence images unsolicited in chat.
 
-Provenance: own engine + learnings 2026-12-19; GitHub patterns above license-verified from LICENSE files that date; no copied code in this skill. Full audit: references/GITHUB-RADAR.md.
+Provenance: own engine + learnings ; GitHub patterns above license-verified from LICENSE files that date; no copied code in this skill. Full audit: references/GITHUB-RADAR.md.

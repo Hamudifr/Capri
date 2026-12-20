@@ -1,17 +1,12 @@
 ---
 name: capri-codebase-graph
 description: "Codebase knowledge graph, local deterministic AST parsing, queryable edges. Use navigating large repos."
-license: Apache-2.0
-metadata:
-  cluster: engineering
-  depth: router
-  version: "2"
 ---
 # capri-codebase-graph
 - Local deterministic parsing, every edge explained, no vector store required.
 - Model backends off by default, explicit host opt-in; pin installs, read hooks.
 - Atlas packet first for Capri repo, graph for questions Atlas cannot answer.
-Provenance: adapted pattern from Graphify-Labs/graphify, Apache-2.0, https://github.com/Graphify-Labs/graphify. Installed 2026-12-19 from GitHub Trending weekly/monthly, rewritten for Capri/Hamudi, no copied text.
+Provenance: adapted pattern from Graphify-Labs/graphify, Apache-2.0, https://github.com/Graphify-Labs/graphify. Installed from GitHub Trending weekly/monthly, rewritten for Capri/the user, no copied text.
 
 ## Full workflow
 1. Atlas first for Capri repo: packet '<task>' --budget 8000; graph only for questions Atlas cannot answer (callers, impact radius, cycles).
