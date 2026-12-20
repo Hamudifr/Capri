@@ -1,0 +1,5 @@
+name: "capri_run_contract"
+title: "Capri Run Contract"
+description: "Persistent run contract: declared goal, token budget, stop rules, evidence gate, effort routing, checkpoint resume for long autonomous runs."
+category: "Work and knowledge"
+include_in_prompt: true

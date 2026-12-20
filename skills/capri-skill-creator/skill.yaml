@@ -1,0 +1,5 @@
+name: "capri_skill_creator"
+title: "Capri Skill Creator"
+description: "Create, improve and evaluate agent skills with provenance, triggering tests and eval gates. Use when installing, authoring or upgrading any skill."
+category: "Work and knowledge"
+include_in_prompt: true

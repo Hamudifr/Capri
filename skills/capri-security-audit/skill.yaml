@@ -1,0 +1,5 @@
+name: "capri_security_audit"
+title: "Capri Security Audit"
+description: "Multi-phase security audit with independently verified machine-readable findings. Use auditing codebases."
+category: "Work and knowledge"
+include_in_prompt: true

@@ -1,0 +1,5 @@
+name: "capri_mcp_builder"
+title: "Capri MCP Builder"
+description: "Design and build MCP servers/connectors with host-owned auth, least-privilege tools, evaluation and provenance. Use for new integrations."
+category: "Work and knowledge"
+include_in_prompt: true

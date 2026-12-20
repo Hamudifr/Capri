@@ -1,0 +1,5 @@
+name: "capri_persistent_agent"
+title: "Capri Persistent Agent"
+description: "Persistent self-improving agent writing and improving own skills. Use Capri evolution design."
+category: "Work and knowledge"
+include_in_prompt: true

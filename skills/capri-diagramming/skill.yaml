@@ -1,0 +1,5 @@
+name: "capri_diagramming"
+title: "Capri Diagramming"
+description: "Interactive architecture diagrams and PR walkthroughs from idea, plan or codebase. Use visualizing systems."
+category: "Work and knowledge"
+include_in_prompt: true

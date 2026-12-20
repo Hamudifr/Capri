@@ -1,0 +1,5 @@
+name: "capri_gamedev"
+title: "Capri Gamedev"
+description: "Game development skills across Godot Unity Unreal Phaser three.js Bevy pygame. Use building games."
+category: "Work and knowledge"
+include_in_prompt: true

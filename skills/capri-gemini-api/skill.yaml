@@ -1,0 +1,5 @@
+name: "capri_gemini_api"
+title: "Capri Gemini Api"
+description: "Gemini API, SDK, embeddings RAG, Live API skills. Use only when building with Gemini."
+category: "Work and knowledge"
+include_in_prompt: true

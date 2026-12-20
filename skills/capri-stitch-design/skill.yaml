@@ -1,0 +1,5 @@
+name: "capri_stitch_design"
+title: "Capri Stitch Design"
+description: "Agent skills for Stitch MCP design generation. Use Stitch design workflows."
+category: "Work and knowledge"
+include_in_prompt: true

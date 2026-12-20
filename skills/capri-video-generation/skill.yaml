@@ -1,0 +1,5 @@
+name: "capri_video_generation"
+title: "Capri Video Generation"
+description: "AI video generation for Hamudi: anime shorts, TikTok POV, voices/dialogue, style lock, pilot-clip and token-cost gates. Load before generating any video."
+category: "Work and knowledge"
+include_in_prompt: true

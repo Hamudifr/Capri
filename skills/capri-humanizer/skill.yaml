@@ -1,0 +1,5 @@
+name: "capri_humanizer"
+title: "Capri Humanizer"
+description: "Removing signs of AI-generated writing, natural voice editing. Use editing prose."
+category: "Work and knowledge"
+include_in_prompt: true

@@ -1,0 +1,5 @@
+name: "capri_agent_memory_learning"
+title: "Capri Agent Memory Learning"
+description: "Agent memory that learns from outcomes, retain/recall/reflect. Use designing persistent memory."
+category: "Work and knowledge"
+include_in_prompt: true

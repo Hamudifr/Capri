@@ -1,0 +1,3 @@
+name: capri_quantum_control
+description: "Quantum-inspired skill routing/control, budget permissions provenance. Use routing many skills, benchmark vs flat."
+include_in_prompt: true

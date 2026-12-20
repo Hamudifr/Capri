@@ -1,0 +1,122 @@
+{
+ "version": 2,
+ "bundles": {
+  "design": [
+   "capri-3d-character",
+   "capri-3d-character-pro",
+   "capri-3d-world-design",
+   "capri-anatomy",
+   "capri-anti-slop-design",
+   "capri-art-director",
+   "capri-blender-pro",
+   "capri-character-image",
+   "capri-design",
+   "capri-design-critique",
+   "capri-design-md",
+   "capri-design-taste",
+   "capri-designer-builder",
+   "capri-diagramming",
+   "capri-ffmpeg-video",
+   "capri-image-creation",
+   "capri-mcp-builder",
+   "capri-motion-design",
+   "capri-one",
+   "capri-stitch-design",
+   "capri-thumbnail-media",
+   "capri-ui-ux-system",
+   "capri-video-from-html",
+   "capri-video-generation",
+   "capri-visual-3d-pipeline",
+   "capri-visual-inspection"
+  ],
+  "agent": [
+   "capri-agent-control-plane",
+   "capri-agent-evaluation",
+   "capri-agent-fleet",
+   "capri-agent-reach",
+   "capri-agentic-engineering",
+   "capri-challenge-improve",
+   "capri-cli-native-tools",
+   "capri-evolution",
+   "capri-harness-optimization",
+   "capri-multi-harness-skills",
+   "capri-operations",
+   "capri-persistent-agent",
+   "capri-persona",
+   "capri-quantum-control",
+   "capri-tool-capability-router"
+  ],
+  "memory": [
+   "capri-agent-memory-learning",
+   "capri-fetch-core",
+   "capri-knowledge-images",
+   "capri-learning",
+   "capri-notion-architecture",
+   "capri-session-memory"
+  ],
+  "general": [
+   "capri-blackwell-inference",
+   "capri-bluetooth-tracking",
+   "capri-browser-engine",
+   "capri-chatbot-platforms",
+   "capri-global-intelligence-dashboard",
+   "capri-jojo-knowledge",
+   "capri-local-inference",
+   "capri-local-meeting-notes",
+   "capri-physics-ai",
+   "capri-robotics-openpilot",
+   "capri-rust-gpui",
+   "capri-selfhosted-photos",
+   "capri-train-small-llm",
+   "capri-voice-generation",
+   "capri-windows-task-manager",
+   "pre_delivery_surface_check"
+  ],
+  "security": [
+   "capri-bug-hunting",
+   "capri-offensive-security-mcp",
+   "capri-reverse-engineering",
+   "capri-security-audit",
+   "capri-security-review"
+  ],
+  "engineering": [
+   "capri-codebase-graph",
+   "capri-discord-bot-engineering",
+   "capri-engineering-skills",
+   "capri-gamedev",
+   "capri-minimal-code",
+   "capri-production-engineering",
+   "capri-role-review-qa",
+   "capri-simulation-engine",
+   "capri-spec-driven",
+   "capri-superpowers-method",
+   "capri-systems-programming",
+   "capri-vercel-free",
+   "capri-webapp-testing",
+   "discord-browser"
+  ],
+  "research": [
+   "capri-context-compression",
+   "capri-gemini-api",
+   "capri-humanizer",
+   "capri-recent-research",
+   "capri-skill-creator",
+   "capri-socratic-tutor",
+   "capri-trading-quant-research"
+  ],
+  "operations": [
+   "capri-mutation-testing",
+   "capri-run-contract"
+  ],
+  "image": [
+   "capri-parametric-human",
+   "capri-visual-imagination"
+  ],
+  "orchestration": [
+   "capri-plugin-systems",
+   "capri-skill-catalog-discovery",
+   "capri-trending-catalog"
+  ]
+ },
+ "count": 96
+}

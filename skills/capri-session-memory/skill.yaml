@@ -1,0 +1,5 @@
+name: "capri_session_memory"
+title: "Capri Session Memory"
+description: "Persistent context across sessions, capture compress restore agent work. Use memory systems."
+category: "Work and knowledge"
+include_in_prompt: true
