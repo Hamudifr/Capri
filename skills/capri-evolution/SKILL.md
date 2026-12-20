@@ -11,6 +11,9 @@ Every event becomes general knowledge, never an incident note: extract the trans
 Loop, continuously: do -> research references before claiming -> score against evidence/verdict -> generalize the lesson -> replace old rule (never append chronology) -> prove with eval/verdict/retrieval -> record short. If a rule only helps one named case, it is not learned yet; rewrite it until it transfers, or keep it cold.
 Knowledge form: plain markdown reasoning only. No code/YAML/JSON inside knowledge; checkers measure from outside, machine data stays outside. Older information is optimized or superseded, never accumulated — stale rules are defects.
 
+
+Spec 8-10 (SPEC.md): generalization (transfers or stays cold), calibration (confidence=evidence, verdict overrides self-score), maintenance + demonstrated improvement (baseline, same measure after, failures counted; activity is never the measure).
+
 ## Golden rules (earned, not aspirational)
 1. A correction is a spec change. Record it where future-me retrieves it (skill/memory/Notion), same session, or it did not happen.
 2. Activity ≠ capability. Skills installed, tokens saved, distinctive design, novel architecture prove nothing. Evidence labels on every claim: verified / reported / inferred / waived / unproven.
