@@ -780,6 +780,12 @@
    "tokens_est": 4377
   },
   {
+   "bytes": 9092,
+   "path": "capri_runtime/forecasting.py",
+   "subsystem": "runtime",
+   "tokens_est": 2271
+  },
+  {
    "bytes": 9382,
    "path": "capri_runtime/fuzzy_match.py",
    "subsystem": "runtime",
@@ -2780,6 +2786,14 @@
    "tokens_est": 2062
   },
   {
+   "bytes": 4716,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_forecasting.py",
+   "subsystem": "tests",
+   "tests_for": "forecasting",
+   "tokens_est": 1179
+  },
+  {
    "bytes": 5653,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_fuzzy_match.py",
@@ -4098,9 +4112,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 76,
+   "files": 77,
    "gates": [],
-   "tokens_est": 296174
+   "tokens_est": 298445
   },
   "rust": {
    "files": 4,
@@ -4136,11 +4150,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 183,
+   "files": 184,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 448031
+   "tokens_est": 449210
   },
   "token-economy": {
    "files": 3,
@@ -4161,6 +4175,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 543,
- "total_tokens_est": 1483016
+ "total_files": 545,
+ "total_tokens_est": 1486466
 }
