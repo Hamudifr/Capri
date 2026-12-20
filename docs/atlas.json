@@ -170,10 +170,10 @@
    "tokens_est": 13
   },
   {
-   "bytes": 8249,
+   "bytes": 8428,
    "path": "benchmarks/atlas_packet/dataset.json",
    "subsystem": "root",
-   "tokens_est": 2063
+   "tokens_est": 2107
   },
   {
    "bytes": 3957,
@@ -1090,10 +1090,10 @@
    "tokens_est": 2073
   },
   {
-   "bytes": 20681,
+   "bytes": 21593,
    "path": "capri_runtime/repo_atlas.py",
    "subsystem": "runtime",
-   "tokens_est": 5170
+   "tokens_est": 5398
   },
   {
    "bytes": 5680,
@@ -1349,12 +1349,6 @@
    "path": "digest.py",
    "subsystem": "root",
    "tokens_est": 2514
-  },
-  {
-   "bytes": 941,
-   "path": "digest_results.jsonl",
-   "subsystem": "root",
-   "tokens_est": 236
   },
   {
    "bytes": 8528,
@@ -3491,12 +3485,12 @@
    "tokens_est": 1352
   },
   {
-   "bytes": 7090,
+   "bytes": 7918,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_repo_atlas.py",
    "subsystem": "tests",
    "tests_for": "repo_atlas",
-   "tokens_est": 1773
+   "tokens_est": 1980
   },
   {
    "bytes": 2519,
@@ -4157,6 +4151,25 @@
    ],
    "tokens_est": 26476
   },
+  "quantum-control": {
+   "files": [
+    "capri_runtime/quantum_control.py",
+    "docs/QUANTUM_CONTROL.md",
+    "tests/test_quantum_control.py"
+   ],
+   "keywords": [
+    "quantum",
+    "superposition",
+    "interference",
+    "decoherence",
+    "entanglement",
+    "abstention",
+    "amplitude",
+    "adaptive",
+    "dependency"
+   ],
+   "tokens_est": 8821
+  },
   "skills": {
    "files": [
     "skill_registry.py",
@@ -4275,14 +4288,14 @@
    "tokens_est": 25678
   },
   "root": {
-   "files": 62,
+   "files": 61,
    "gates": [],
-   "tokens_est": 100913
+   "tokens_est": 100721
   },
   "runtime": {
    "files": 86,
    "gates": [],
-   "tokens_est": 316582
+   "tokens_est": 316810
   },
   "rust": {
    "files": 4,
@@ -4322,7 +4335,7 @@
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 462859
+   "tokens_est": 463066
   },
   "token-economy": {
    "files": 4,
@@ -4343,6 +4356,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 569,
- "total_tokens_est": 1523063
+ "total_files": 568,
+ "total_tokens_est": 1523306
 }
