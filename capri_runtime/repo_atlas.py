@@ -19,7 +19,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
-SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv"}
+# Build artifacts are copies of source (CI runs pip install before tests);
+# scanning them duplicates every module and poisons packet routing.
+SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "build", "dist"}
 BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf",
               ".zip", ".gz", ".woff", ".woff2", ".mp3", ".mp4", ".blend",
               ".pyc", ".so", ".dll", ".dylib", ".bin", ".db", ".sqlite"}
@@ -82,7 +84,7 @@ ROUTES: dict[str, dict[str, Any]] = {
     "swarm-solvers": {"keywords": ["swarm", "solver", "sat", "knapsack", "tsp", "coloring"],
                       "files": ["swarm_harness.py", "swarm_self_improve.py", "solve_engine.py"]},
     "ci-pr": {"keywords": ["ci", "workflow", "pr", "merge", "branch", "actions", "check",
-                           "codeql", "contract", "gate", "squash", "pull", "rate", "429"],
+                           "codeql", "contract", "squash", "pull", "rate", "429"],
               "files": ["AGENTS.md", ".github/workflows/quality.yml"]},
 }
 
@@ -127,7 +129,8 @@ def scan(root: Path) -> list[dict[str, Any]]:
         if not path.is_file():
             continue
         rel = path.relative_to(root).as_posix()
-        if any(part in SKIP_DIRS for part in path.relative_to(root).parts):
+        if any(part in SKIP_DIRS or part.endswith(".egg-info")
+               for part in path.relative_to(root).parts):
             continue
         if path.name in {"atlas.json", "AI_ATLAS.md"}:  # generated; self-reference
             continue
@@ -204,6 +207,19 @@ def context_packet(atlas: dict[str, Any], query: str, budget: int = 8000) -> dic
             e = scored.setdefault(f["path"], {"path": f["path"], "score": 0, "why": []})
             e["score"] += 3 * len(hits)
             e["why"].append(f"path/subsystem match ({','.join(hits)})")
+        # Exact filename-token match is the strongest task signal for
+        # subsystems with no curated route (host/checkpoint/provider/...):
+        # without it those files are weak secondary matches and a generic
+        # route word ("gate", "skill", "usage") hides them entirely.
+        # Test files are excluded: test_<module> would double-count the
+        # module name and pad the packet instead of routing to source.
+        if not f["path"].startswith("tests/"):
+            stem_tokens = set(re.split(r"[^a-z0-9]+", Path(f["path"]).stem.lower()))
+            name_hits = [w for w in words if w in stem_tokens]
+            if name_hits:
+                e = scored.setdefault(f["path"], {"path": f["path"], "score": 0, "why": []})
+                e["score"] += 10 * len(name_hits)
+                e["why"].append(f"filename match ({','.join(name_hits)})")
     by_path = {f["path"]: f for f in atlas["files"]}
     ranked = sorted(scored.values(), key=lambda e: (-e["score"], e["path"]))
     budget = max(0, budget)
@@ -218,15 +234,20 @@ def context_packet(atlas: dict[str, Any], query: str, budget: int = 8000) -> dic
     primary = [e for e in ranked if e["score"] >= 10]
     secondary = [e for e in ranked if e["score"] < 10]
     pool = primary or secondary
-    cap = -(-budget // min(3, len(pool))) if pool and budget else 0
-    chosen, spent, any_truncated = [], 0, False
+    # Relevance cutoff: files scoring under 60% of the top score are
+    # route-mates of a weaker route, not this task's start set; keeping
+    # them dilutes precision and steals fair-share budget from the files
+    # the task actually named.
+    if pool:
+        pool = [e for e in pool if e["score"] >= 0.6 * pool[0]["score"]]
+    cap = -(-budget // min(4, len(pool))) if pool and budget else 0
+    chosen, spent = [], 0
 
     def take(e: dict[str, Any], limit: int) -> None:
-        nonlocal spent, any_truncated
+        nonlocal spent
         cost = by_path[e["path"]]["tokens_est"]
         charged = min(cost, limit, budget - spent)
         truncated = charged < cost
-        any_truncated = any_truncated or truncated
         chosen.append({**e, "tokens_est": charged, "full_tokens_est": cost,
                        "truncated": truncated,
                        "subsystem": by_path[e["path"]]["subsystem"],
@@ -248,12 +269,10 @@ def context_packet(atlas: dict[str, Any], query: str, budget: int = 8000) -> dic
             entry["tokens_est"] += extra
             spent += extra
             entry["truncated"] = entry["tokens_est"] < entry["full_tokens_est"]
-    if primary and not any_truncated:
-        for e in secondary:
-            if spent >= budget:
-                break
-            if by_path[e["path"]]["tokens_est"] <= budget - spent:
-                take(e, budget)
+    # Secondary path-only matches never pad a primary packet: they are
+    # weak signals (often the test file of a routed module) and measured
+    # precision drops when leftover budget is spent on them. They remain
+    # the fallback pool above when nothing primary matches.
     lessons = [l for l in atlas["lessons"]
                if any(w in (l["id"] + l["lesson"]).lower() for w in words)] or atlas["lessons"][:3]
     naive = atlas["total_tokens_est"]
