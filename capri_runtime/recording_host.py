@@ -43,6 +43,13 @@ def _recorder(db: str, outcomes: str, agent: str) -> EvalRecorder:
 def _record_task(args: argparse.Namespace) -> int:
     recorder = _recorder(args.db, args.outcomes, args.agent)
     usage = None
+    if getattr(args, "outcome_only", False) and any(
+            v is not None for v in (args.response_id, args.provider,
+                                    args.model, args.input_tokens,
+                                    args.output_tokens, args.latency_ms,
+                                    args.tokens_estimated)):
+        raise ValueError(
+            "--outcome-only refuses usage/estimate args; tokens stay null")
     if args.response_id is not None:
         if args.provider is None or args.model is None:
             raise ValueError("--provider and --model required with --response-id")
@@ -71,7 +78,10 @@ def _record_task(args: argparse.Namespace) -> int:
     except RuntimeError:
         if args.success:
             raise
-    print(json.dumps({"recorded": args.task_id, "success": args.success}))
+    print(json.dumps({"recorded": args.task_id, "success": args.success,
+                      "outcome_only": bool(getattr(args, "outcome_only", False)),
+                      "tokens": None if getattr(args, "outcome_only", False)
+                      else "provider_reported_or_unavailable"}))
     return 0
 
 
@@ -116,6 +126,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     rec.add_argument("--success", action=argparse.BooleanOptionalAction, default=True)
     rec.add_argument("--tokens-estimated", type=int, default=None)
     rec.add_argument("--case-id", default=None, help="repeated-trial case for pass^k")
+    rec.add_argument("--outcome-only", action="store_true",
+                     help="D4: record outcome only; tokens stay null")
     rec.add_argument("--session", default="local")
     rec.add_argument("--principal", default="operator")
     rec.add_argument("--provider", default=None)

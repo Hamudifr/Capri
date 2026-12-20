@@ -1,0 +1,24 @@
+# Host-gate wiring — D1-D4 (#19 + #246)
+
+Implemented recommended defaults, fail-closed. `HOST_GATE_READY` still
+never authorizes a write/restore; the host/Hamudi decision does.
+
+- **D1 manual checkpoint:** `ManualCheckpointHost.write_once(gate)` is
+  the only path — no scheduler/background. Requires `HOST_GATE_READY`
+  bound to the host scope, then writes under a single-writer lease
+  (e.g. `PosixSupervisorLock`) via `CheckpointHostPolicy`.
+- **D2 HMAC + digest export:** `hmac_pair_from_env("CAPRI_...", key_id)`
+  reads one explicitly named host env var (>=32 bytes, never logged).
+  After a write, `digest_export` receives digest-only payload
+  (scope/generation/checkpoint_sha256/key_id/algorithm/issued_at) for a
+  second location such as the Notion ledger — never key or signature.
+  Export failure is reported as `export_status="failed"`, not success.
+- **D3 read-only sync first:** `ReadOnlyMemorySync(adapter)` exposes
+  get/search/search_active/domain_events/export_json; create/correct/
+  archive/delete/expire refuse. Writes stay approval-gated elsewhere.
+- **D4 outcome-only recording:** `recording_host record-task
+  --outcome-only` records success/pass^k with tokens null and refuses
+  usage/estimate args. Never backfill tokens from weekly percentages.
+
+D5 branch deletion is intentionally not implemented here; it needs
+explicit authorization naming the branches.
