@@ -1261,6 +1261,12 @@
    "tokens_est": 3382
   },
   {
+   "bytes": 6753,
+   "path": "capri_runtime/weighted_scorecard.py",
+   "subsystem": "runtime",
+   "tokens_est": 1689
+  },
+  {
    "bytes": 14276,
    "gate": "leases/idempotency",
    "path": "capri_runtime/worker_process.py",
@@ -3848,6 +3854,14 @@
    "tokens_est": 775
   },
   {
+   "bytes": 4835,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_weighted_scorecard.py",
+   "subsystem": "tests",
+   "tests_for": "weighted_scorecard",
+   "tokens_est": 1209
+  },
+  {
    "bytes": 5602,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_worker_process.py",
@@ -4182,9 +4196,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 82,
+   "files": 83,
    "gates": [],
-   "tokens_est": 309428
+   "tokens_est": 311117
   },
   "rust": {
    "files": 4,
@@ -4220,11 +4234,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 189,
+   "files": 190,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 455935
+   "tokens_est": 457144
   },
   "token-economy": {
    "files": 3,
@@ -4245,6 +4259,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 555,
- "total_tokens_est": 1504174
+ "total_files": 557,
+ "total_tokens_est": 1507072
 }
