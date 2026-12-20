@@ -19,7 +19,7 @@ ALLOWED_LICENSES={"MIT","Apache-2.0","BSD-3-Clause","own","first-party"}
 class Skill:
     name:str; triggers:tuple[str,...]=(); cluster:str="general"; cost_tokens:int=400
     license:str="own"; provenance:str="first-party"; permissions:tuple[str,...]=()
-    depends_on:tuple[str,...]=(); conflicts_with:tuple[str,...]=(); prior:float=0.5
+    depends_on:tuple[str,...]=(); conflicts_with:tuple[str,...]=(); soft_depends_on:tuple[str,...]=(); prior:float=0.5
     age_days:float=0.0; depth:str="router"  # router|workflow|full (stub=legacy router)
     def validate(self):
         if not isinstance(self.name,str) or not self.name.strip(): raise ValueError("invalid skill name")
@@ -29,7 +29,7 @@ class Skill:
         if isinstance(self.prior,bool) or not isinstance(self.prior,(int,float)) or not math.isfinite(self.prior) or not 0<=self.prior<=1: raise ValueError("prior range")
         if isinstance(self.age_days,bool) or not isinstance(self.age_days,(int,float)) or not math.isfinite(self.age_days) or self.age_days<0: raise ValueError("age_days range")
         if self.depth not in ("stub","router","workflow","full"): raise ValueError("depth must be router|workflow|full")
-        for field_name in ("triggers","permissions","depends_on","conflicts_with"):
+        for field_name in ("triggers","permissions","depends_on","conflicts_with","soft_depends_on"):
             value=getattr(self,field_name)
             if isinstance(value,str) or not all(isinstance(x,str) and x for x in value): raise ValueError(f"{field_name} must be an iterable of non-empty strings")
 
@@ -55,6 +55,9 @@ class QuantumControl:
                 if d not in self.skills: raise ValueError(f"missing dependency {d} for {s.name}")
             for c in s.conflicts_with:
                 if c not in self.skills: raise ValueError(f"missing conflict target {c} for {s.name}")
+            for d in s.soft_depends_on:
+                if d==s.name: raise ValueError(f"self soft dependency {s.name}")
+                if d not in self.skills: raise ValueError(f"missing soft dependency {d} for {s.name}")
         self.half_life=float(half_life_days)
         self.feedback=self._validate_feedback(feedback)  # name->[-1,1]
         self._adapted_tasks={}  # task_id -> outcome fingerprint (idempotency)
@@ -203,11 +206,25 @@ class QuantumControl:
         else:
             floor=min_relevance
         pool=[c for c in cands if c.relevance>=floor]
+        by_name={c.skill.name:c for c in cands}
+        def admit_soft(skill):
+            # Soft dependency admission: a selected specialist admits its
+            # owner/router to the pool at relevance>=min_relevance (below
+            # the abstention floor is ok). Admission is not selection: the
+            # owner still faces own permissions/conflicts/cluster/budget,
+            # and the specialist is never rejected if the owner cannot fit.
+            for d in skill.soft_depends_on:
+                c=by_name.get(d)
+                if c is None or c.relevance<min_relevance: continue
+                if d in {x.skill.name for x in selected+pool}: continue
+                if d in {n for n,_ in rejected}: continue
+                c.reasons.append(f"soft-admitted-by:{skill.name}"); pool.append(c)
         while pool and len(selected)<max_skills:
             def score(c):
                 s=c.skill; f=1.0
                 for x in selected:
                     if x.skill.name in s.depends_on or s.name in x.skill.depends_on: f*=1.20
+                    elif s.name in x.skill.soft_depends_on: f*=1.20  # soft dep: boost only, never forced
                     elif x.skill.cluster==s.cluster and s.cluster!="general": f*=interference
                 cheap=(min(1.0,s.cost_tokens/median_cost)**0.25) if abstention_floor and median_cost else 1.0
                 return c.probability*f*cheap/(1.0+lam*s.cost_tokens/400.0)
@@ -228,6 +245,7 @@ class QuantumControl:
             if spent+cost>budget_tokens: rejected.append((s.name,"budget")); continue
             for d in deps: selected.append(Candidate(d,0,0,reasons=[f"entangled-by:{s.name}"])); spent+=d.cost_tokens
             c.reasons.append(f"mode={mode}"); selected.append(c); spent+=s.cost_tokens
+            admit_soft(s)
         result={"task":task,"selected":[c.skill.name for c in selected],"spent_tokens":spent,
                 "budget_tokens":budget_tokens,"mode":mode,"rejected":rejected,"cluster_cap_effective":cap_effective,"cap_relaxation":round(relax,3),"budget_capacity":round(capacity,3),"relevance_floor":round(floor,4),"top_relevance":round(top_relevance,4),"abstained":not selected,
                 "trace":[{"skill":c.skill.name,"p":round(c.probability,4),"reasons":c.reasons} for c in selected]}
@@ -266,7 +284,7 @@ class QuantumControl:
         for r in raw:
             if not isinstance(r,dict): raise ValueError("skill entries must be objects")
             r=dict(r)
-            for k in ("triggers","permissions","depends_on","conflicts_with"):
+            for k in ("triggers","permissions","depends_on","conflicts_with","soft_depends_on"):
                 if k in r:
                     if not isinstance(r[k],list) or not all(isinstance(x,str) for x in r[k]):
                         raise ValueError(f"{k} must be a list of strings")
