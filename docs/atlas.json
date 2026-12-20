@@ -861,6 +861,13 @@
    "tokens_est": 922
   },
   {
+   "bytes": 6368,
+   "gate": "host owns identity/secrets/budgets",
+   "path": "capri_runtime/host_gate_wiring.py",
+   "subsystem": "host",
+   "tokens_est": 1592
+  },
+  {
    "bytes": 94737,
    "gate": "host owns identity/secrets/budgets",
    "path": "capri_runtime/host_runtime.py",
@@ -1046,10 +1053,10 @@
    "tokens_est": 5111
   },
   {
-   "bytes": 5497,
+   "bytes": 6275,
    "path": "capri_runtime/recording_host.py",
    "subsystem": "runtime",
-   "tokens_est": 1375
+   "tokens_est": 1569
   },
   {
    "bytes": 6145,
@@ -1463,6 +1470,13 @@
    "path": "docs/GOLDEN_RULES.md",
    "subsystem": "docs",
    "tokens_est": 901
+  },
+  {
+   "bytes": 1391,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/HOST_GATE_WIRING.md",
+   "subsystem": "docs",
+   "tokens_est": 347
   },
   {
    "bytes": 18643,
@@ -2972,6 +2986,14 @@
    "tokens_est": 989
   },
   {
+   "bytes": 6199,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_host_gate_wiring.py",
+   "subsystem": "tests",
+   "tests_for": "host_gate_wiring",
+   "tokens_est": 1550
+  },
+  {
    "bytes": 4257,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_host_gateway.py",
@@ -4167,11 +4189,11 @@
    "tokens_est": 83517
   },
   "docs": {
-   "files": 95,
+   "files": 96,
    "gates": [
     "subordinate to AGENTS.md + Protocol v1"
    ],
-   "tokens_est": 191188
+   "tokens_est": 191535
   },
   "eval": {
    "files": 7,
@@ -4181,11 +4203,11 @@
    "tokens_est": 17768
   },
   "host": {
-   "files": 4,
+   "files": 5,
    "gates": [
     "host owns identity/secrets/budgets"
    ],
-   "tokens_est": 26967
+   "tokens_est": 28559
   },
   "memory": {
    "files": 14,
@@ -4212,7 +4234,7 @@
   "runtime": {
    "files": 84,
    "gates": [],
-   "tokens_est": 312923
+   "tokens_est": 313117
   },
   "rust": {
    "files": 4,
@@ -4248,11 +4270,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 191,
+   "files": 192,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 458359
+   "tokens_est": 459909
   },
   "token-economy": {
    "files": 3,
@@ -4273,6 +4295,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 559,
- "total_tokens_est": 1510093
+ "total_files": 562,
+ "total_tokens_est": 1513776
 }
