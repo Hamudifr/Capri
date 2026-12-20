@@ -25,7 +25,7 @@ Deterministic, offline, stdlib-only.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from capri_core.validation import contains_surrogate
 

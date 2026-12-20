@@ -1261,10 +1261,10 @@
    "tokens_est": 3382
   },
   {
-   "bytes": 6760,
+   "bytes": 6753,
    "path": "capri_runtime/weighted_scorecard.py",
    "subsystem": "runtime",
-   "tokens_est": 1690
+   "tokens_est": 1689
   },
   {
    "bytes": 14276,
@@ -4198,7 +4198,7 @@
   "runtime": {
    "files": 83,
    "gates": [],
-   "tokens_est": 311118
+   "tokens_est": 311117
   },
   "rust": {
    "files": 4,
@@ -4260,5 +4260,5 @@
   }
  },
  "total_files": 557,
- "total_tokens_est": 1507073
+ "total_tokens_est": 1507072
 }
