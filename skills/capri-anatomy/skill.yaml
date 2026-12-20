@@ -1,0 +1,5 @@
+name: "capri_anatomy"
+title: "Capri Anatomy"
+description: "Figure anatomy: joints, hands/feet, pose physics. Use before generating or inspecting any figure."
+category: "Work and knowledge"
+include_in_prompt: true

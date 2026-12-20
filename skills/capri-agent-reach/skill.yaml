@@ -1,0 +1,5 @@
+name: "capri_agent_reach"
+title: "Capri Agent Reach"
+description: "Agent reading searching X Reddit YouTube GitHub Bilibili web via CLI. Use social/web research."
+category: "Work and knowledge"
+include_in_prompt: true

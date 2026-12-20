@@ -1,0 +1,4 @@
+{"skill":"_template","cases":[
+ {"id":"trigger-pos-1","prompt":"<should trigger>","expect":"trigger"},
+ {"id":"trigger-neg-1","prompt":"<near miss, should not>","expect":"no-trigger"},
+ {"id":"behavior-1","prompt":"<task>","expect":"<assertions>","baseline":"with-vs-without skill"}]}

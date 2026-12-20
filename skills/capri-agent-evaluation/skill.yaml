@@ -1,0 +1,5 @@
+name: "capri_agent_evaluation"
+title: "Capri Agent Evaluation"
+description: "Evaluate agents/skills with labelled tasks, recall/precision, tokens per successful task and regression gates. Use before claiming improvement."
+category: "Work and knowledge"
+include_in_prompt: true

@@ -1,3 +1,12 @@
+---
+name: capri-mutation-testing
+description: "Mutation testing: plant small bugs in a copy, check tests actually catch them, triage survivors, write killing tests. Use when green tests are unproven."
+license: MIT-pattern
+metadata:
+  cluster: operations
+  depth: workflow
+  version: "2"
+---
 # capri-mutation-testing
 **When:** tests are green but unproven; before claiming a guard/test works; after a PR slice lands. Not for: writing first tests, coverage chasing, visual verdicts (Hamudi).
 **Idea:** plant small bugs (mutants); a test that still passes is decoration. Killed = suite noticed. Survived = named blind spot. Coverage proves execution, mutation proves verification.

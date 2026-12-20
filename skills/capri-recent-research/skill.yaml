@@ -1,0 +1,5 @@
+name: "capri_recent_research"
+title: "Capri Recent Research"
+description: "Research last 30 days across Reddit X YouTube HN web with grounded synthesis. Use current-topic research."
+category: "Work and knowledge"
+include_in_prompt: true

@@ -1,0 +1,5 @@
+name: "capri_agent_control_plane"
+title: "Capri Agent Control Plane"
+description: "Control coding agents from any device, remote sessions and approvals. Use remote agent operation."
+category: "Work and knowledge"
+include_in_prompt: true

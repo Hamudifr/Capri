@@ -1,0 +1,5 @@
+name: "capri_agentic_engineering"
+title: "Capri Agentic Engineering"
+description: "Agentic engineering practice: subagents, commands, skills, hooks, MCP, memory, orchestration. Use designing agent workflows."
+category: "Work and knowledge"
+include_in_prompt: true

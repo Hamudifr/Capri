@@ -1,0 +1,5 @@
+name: "capri_engineering_skills"
+title: "Capri Engineering Skills"
+description: "Composable engineering skills: grill requirements, TDD, diagnose bugs, code review, architecture. Use for real software engineering tasks."
+category: "Work and knowledge"
+include_in_prompt: true

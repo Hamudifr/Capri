@@ -1,0 +1,5 @@
+name: "capri_agent_fleet"
+title: "Capri Agent Fleet"
+description: "Running fleets of coding agents in parallel worktrees with orchestration. Use multi-agent execution."
+category: "Work and knowledge"
+include_in_prompt: true

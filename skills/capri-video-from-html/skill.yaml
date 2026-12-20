@@ -1,0 +1,5 @@
+name: "capri_video_from_html"
+title: "Capri Video From Html"
+description: "HTML CSS animation rendered to deterministic MP4 video for agents. Use creating videos from code."
+category: "Work and knowledge"
+include_in_prompt: true

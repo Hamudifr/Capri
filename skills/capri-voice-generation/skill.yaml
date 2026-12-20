@@ -1,0 +1,5 @@
+name: "capri_voice_generation"
+title: "Capri Voice Generation"
+description: "Local free TTS voice generation in terminal: Kokoro-82M narrator voices for videos, zero generation-token cost, license-gated GitHub radar."
+category: "Work and knowledge"
+include_in_prompt: true

@@ -1,0 +1,5 @@
+name: "capri_designer_builder"
+title: "Capri Designer Builder"
+description: "Agent skills for designers and builders using coding agents. Use design-to-build workflows."
+category: "Work and knowledge"
+include_in_prompt: true

@@ -1,0 +1,5 @@
+name: "capri_production_engineering"
+title: "Capri Production Engineering"
+description: "Production-grade engineering skills for AI coding agents. Use production web software."
+category: "Work and knowledge"
+include_in_prompt: true
