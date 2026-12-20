@@ -51,8 +51,6 @@ SUBSYSTEMS: list[tuple[str, str, str]] = [
     ("docs/", "docs", "subordinate to AGENTS.md + Protocol v1"),
     ("evals/", "eval", ""),
     ("research/", "research", "curated; subordinate to AGENTS.md"),
-    ("c/", "c-bot", ""),
-    ("rust/", "rust", ""),
     (".github/", "ci", "workflows permission: App cannot edit; record fix, never weaken CI"),
 ]
 

@@ -1,13 +1,9 @@
 name: CodeQL
 
-# Free for public repositories. Analyzes the Python runtime/WSGI app,
-# the TypeScript edge functions (supabase/functions), the C session
-# store (c/), and the experimental Rust implementation (rust/) with no
-# manual build steps. build-mode none is confirmed for the interpreted
-# languages and C; the rust row is validated by this workflow's own
-# PR checks (rust is a BuiltInLanguage in the pinned codeql-action -
-# src/languages/index.ts - but per-language build-mode availability is
-# decided by the CodeQL CLI, which the Analyze (rust) job proves).
+# Free for public repositories. Analyzes the Python runtime and the
+# TypeScript edge functions (supabase/functions) with no manual build
+# steps (build-mode none). C/Rust systems experiments were removed in
+# the 2026-12-20 revamp; they belong in a separate repo if revived.
 
 on:
   push:
@@ -45,10 +41,6 @@ jobs:
           - language: python
             build-mode: none
           - language: javascript-typescript
-            build-mode: none
-          - language: c-cpp
-            build-mode: none
-          - language: rust
             build-mode: none
     steps:
       - name: Checkout repository

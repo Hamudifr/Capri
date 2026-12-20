@@ -27,7 +27,6 @@
 </p>
 
 [![Python quality](https://github.com/Hamudifr/Capri/actions/workflows/quality.yml/badge.svg)](https://github.com/Hamudifr/Capri/actions/workflows/quality.yml)
-[![Rust quality](https://github.com/Hamudifr/Capri/actions/workflows/rust.yml/badge.svg)](https://github.com/Hamudifr/Capri/actions/workflows/rust.yml)
 [![CodeQL](https://github.com/Hamudifr/Capri/actions/workflows/codeql.yml/badge.svg)](https://github.com/Hamudifr/Capri/actions/workflows/codeql.yml)
 [![Keep-alive](https://github.com/Hamudifr/Capri/actions/workflows/keep-alive.yml/badge.svg)](https://github.com/Hamudifr/Capri/actions/workflows/keep-alive.yml)
 [![Workflow lint](https://github.com/Hamudifr/Capri/actions/workflows/workflow-lint.yml/badge.svg)](https://github.com/Hamudifr/Capri/actions/workflows/workflow-lint.yml)
@@ -101,7 +100,6 @@ Every capability is built around one idea: **an agent's work should be provable,
 | 🔌 **Provider integration** | An optional standard-library OpenAI Responses API adapter. Provider calls are explicit and require host-supplied configuration. |
 | 📜 **Evidence and recovery** | Append-only evaluation records, integrity checks, operational diagnostics, and documented backup/recovery procedures. |
 | 🧠 **Inter-agent forum** | A consensus store where agents propose ideas, vote, agree or supersede, and log skill improvements — communication, not just execution. |
-| 🔬 **Research components** | An experimental Rust CCEL implementation, kept distinct from the Python orchestration runtime. |
 
 ### <span style="color:#22d3ee;">Why teams reach for it</span>
 
@@ -147,12 +145,8 @@ python -m compileall -q capri_core capri_runtime tests
 python -m unittest discover -s tests -v
 ```
 
-The optional Rust research crate has its own toolchain and checks:
 
 ```bash
-cargo fmt --manifest-path rust/ccel-core/Cargo.toml --all -- --check
-cargo clippy --manifest-path rust/ccel-core/Cargo.toml --all-targets -- -D warnings
-cargo test --manifest-path rust/ccel-core/Cargo.toml
 ```
 
 See the workflow definitions in [`.github/workflows/`](../.github/workflows/) for the CI checks.
@@ -199,7 +193,6 @@ without rewriting it — so you can trust the report even before trusting the ru
 | Runtime and orchestration | `capri_runtime/` | Sessions, model adapters, tool orchestration, execution, tasks, approvals, memory, evidence-aware graph retrieval, inter-agent forum, and SQLite stores |
 | Tests | `tests/` | Offline contract, regression, security-boundary, and runtime tests |
 | Documentation | `docs/` | Architecture, operating rules, security assumptions, integration contracts, and recovery procedures |
-| Rust research | `rust/ccel-core/` | Experimental bounded synthesis and causal-compression research |
 | Benchmarks | `benchmarks/` | Reproducible, scoped experiments; results are not generalized beyond their measured workloads |
 
 ### <span style="color:#5b8cff;">Trust flow</span>
