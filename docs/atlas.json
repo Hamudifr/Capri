@@ -549,6 +549,12 @@
    "tokens_est": 2853
   },
   {
+   "bytes": 7965,
+   "path": "capri_runtime/agent_comparison.py",
+   "subsystem": "runtime",
+   "tokens_est": 1991
+  },
+  {
    "bytes": 44603,
    "gate": "claims coordinate, never authorize",
    "path": "capri_runtime/agent_forum.py",
@@ -2396,6 +2402,14 @@
    "tokens_est": 2453
   },
   {
+   "bytes": 3983,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_agent_comparison.py",
+   "subsystem": "tests",
+   "tests_for": "agent_comparison",
+   "tokens_est": 996
+  },
+  {
    "bytes": 14899,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_agent_forum.py",
@@ -4154,9 +4168,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 80,
+   "files": 81,
    "gates": [],
-   "tokens_est": 305869
+   "tokens_est": 307860
   },
   "rust": {
    "files": 4,
@@ -4192,11 +4206,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 187,
+   "files": 188,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 453718
+   "tokens_est": 454714
   },
   "token-economy": {
    "files": 3,
@@ -4217,6 +4231,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 551,
- "total_tokens_est": 1498398
+ "total_files": 553,
+ "total_tokens_est": 1501385
 }
