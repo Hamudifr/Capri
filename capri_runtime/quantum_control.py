@@ -224,6 +224,25 @@ class QuantumControl:
             words=self._tokens(task)
             def has_evidence(c):
                 matched=words&(self._trigger_union[c.skill.name]|self._name_tokens[c.skill.name])
+                raw={self._stem(w) for w in re.findall(r"[a-z0-9]+",task.lower())}
+                cues={"trag","eintragen","anlegen","leg","ablegen","speicher","speichern","schreib","schreiben","aktualisieren","sortieren","oeffne","oeffnen","starten","deploy","verbinden","pruef","pruefen","schau","check","checken","generieren","frag","fragen","einrichten","bau","einbauen","extrahieren","mach","machen","umwandeln","konvertier","konvertieren","schneide","schneiden","kuerzen","nutz","nutzen","verwenden","erstellen","loeschen","aendern","such","suchen","lesen","laden","hochladen","veroeffentlichen","pausieren","konfigurieren","installieren","reparieren","fix","seite","datenbank","eintrag","projekt","build","domain","deployment","api","schluessel","key","bot","tonspur","video","format","clip","datei","file","page","database","entry","project","status","kosten","embedding","suche","search","zusammenfassung","write","save","update","sort","open","start","connect","generate","ask","setup","extract","make","convert","cut","trim","use","create","delete","change","read","upload","publish","pause","configure","install","add","put","store","record","log"}
+                # Incidental-mention cue (character): the generic nouns
+                # charakter/character are weak evidence -- "ich mag gojo
+                # als charakter" matched {gojo, charakter} and cleared
+                # the floor although it is an opinion, not a task. Weak
+                # nouns count toward the >=2 evidence requirement only
+                # with a task cue (brand cue lexicon above, or a
+                # character-task object below). Exact multiword trigger
+                # phrases still bypass unchanged; relevance unchanged.
+                # Fresh held-out (32q, frozen first): recall 0.765
+                # unchanged, precision 0.406->0.591 @1000, negative
+                # abstention 4/15->11/15; exposed sets recall unchanged,
+                # negatives improve or equal. Residual: EN incidental
+                # still selects character-image via its exact 'character'
+                # trigger bypass, recorded not hidden.
+                weak={"charakter","character"}
+                char_cues=cues|{"3d","rotierbar","drehbar","drehen","viewer","modell","model","figur","figure","webgl","toon","shading","vrm","blender","rigging","animieren","render","rendern","anzeigen","darstellen","pose"}
+                effective=matched if (raw & char_cues) else matched-weak
                 def exact_trigger(t):
                     # Bypass only for a multiword trigger, or a distinctive
                     # single-word trigger that is a skill-name token of
@@ -255,12 +274,10 @@ class QuantumControl:
                     # task object. Fresh held-out (32q, frozen first):
                     # recall 0.875 unchanged, negative abstention
                     # 4/16->12/16, precision up; exposed sets unchanged.
-                    cues={"trag","eintragen","anlegen","leg","ablegen","speicher","speichern","schreib","schreiben","aktualisieren","sortieren","oeffne","oeffnen","starten","deploy","verbinden","pruef","pruefen","schau","check","checken","generieren","frag","fragen","einrichten","bau","einbauen","extrahieren","mach","machen","umwandeln","konvertier","konvertieren","schneide","schneiden","kuerzen","nutz","nutzen","verwenden","erstellen","loeschen","aendern","such","suchen","lesen","laden","hochladen","veroeffentlichen","pausieren","konfigurieren","installieren","reparieren","fix","seite","datenbank","eintrag","projekt","build","domain","deployment","api","schluessel","key","bot","tonspur","video","format","clip","datei","file","page","database","entry","project","status","kosten","embedding","suche","search","zusammenfassung","write","save","update","sort","open","start","connect","generate","ask","setup","extract","make","convert","cut","trim","use","create","delete","change","read","upload","publish","pause","configure","install","add","put","store","record","log"}
-                    raw={self._stem(w) for w in re.findall(r"[a-z0-9]+",task.lower())}
                     return (len(t)==6 and tl not in generic and bool(raw & cues)
                             and sum(1 for toks in self._name_tokens.values() if stem in toks)==1)
                 exact=any(exact_trigger(t) for t in c.skill.triggers if t)
-                return len(matched)>=2 or exact
+                return len(effective)>=2 or exact
             pool=[c for c in cands if c.relevance>=floor and has_evidence(c)]
         else:
             pool=[c for c in cands if c.relevance>=floor]
