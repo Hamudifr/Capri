@@ -991,6 +991,12 @@
    "tokens_est": 2508
   },
   {
+   "bytes": 10989,
+   "path": "capri_runtime/positioning_analysis.py",
+   "subsystem": "runtime",
+   "tokens_est": 2746
+  },
+  {
    "bytes": 8517,
    "path": "capri_runtime/principal_binding.py",
    "subsystem": "runtime",
@@ -3256,6 +3262,14 @@
    "tokens_est": 727
   },
   {
+   "bytes": 7217,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_positioning_analysis.py",
+   "subsystem": "tests",
+   "tests_for": "positioning_analysis",
+   "tokens_est": 1805
+  },
+  {
    "bytes": 4605,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_principal_binding.py",
@@ -4126,9 +4140,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 78,
+   "files": 79,
    "gates": [],
-   "tokens_est": 300933
+   "tokens_est": 303679
   },
   "rust": {
    "files": 4,
@@ -4164,11 +4178,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 185,
+   "files": 186,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 450707
+   "tokens_est": 452512
   },
   "token-economy": {
    "files": 3,
@@ -4189,6 +4203,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 547,
- "total_tokens_est": 1490451
+ "total_files": 549,
+ "total_tokens_est": 1495002
 }
