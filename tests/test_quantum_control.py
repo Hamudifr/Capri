@@ -270,6 +270,19 @@ class EvidenceGateTests(unittest.TestCase):
             self.assertNotIn("capri-notion-architecture",qc.measure(q,budget_tokens=600)["selected"])
         self.assertIn("capri-notion-architecture",
                       qc.measure("leg das in notion ab",budget_tokens=600)["selected"])
+    def test_character_incidental_mention_no_evidence(self):
+        qc=QuantumControl([Skill("capri-3d-character",
+            ("charakter rotierbar","anime charaktermodell drehbar figur gojo"),"design",350)])
+        for q in ("ich mag gojo als charakter","gojo ist ein starker charakter"):
+            self.assertNotIn("capri-3d-character",qc.measure(q,budget_tokens=600)["selected"])
+        self.assertIn("capri-3d-character",
+                      qc.measure("gojo charakter rotierbar",budget_tokens=600)["selected"])
+        qc_en=QuantumControl([Skill("capri-3d-character",
+            ("character model","gojo character"),"design",350)])
+        self.assertNotIn("capri-3d-character",
+                         qc_en.measure("i love gojo as a character",budget_tokens=600)["selected"])
+        self.assertIn("capri-3d-character",
+                      qc_en.measure("gojo character model",budget_tokens=600)["selected"])
     def test_evidence_gate_opt_out(self):
         r=self._qc().measure("check my task list",budget_tokens=600,evidence_gate=False)
         self.assertIn("capri-windows-task-manager",r["selected"])
