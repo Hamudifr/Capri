@@ -29,3 +29,5 @@ the D2 digest export make tampering detectable.
 
 D5 branch deletion is intentionally not implemented here; it needs
 explicit authorization naming the branches.
+
+Use `FileLease` for the host lease and writer fence: it is reentrant for the holding thread. Two raw `flock` descriptors on the same path deadlock (observed in the first real drill).

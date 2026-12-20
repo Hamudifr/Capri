@@ -23,6 +23,7 @@ from capri_runtime.host_gate import (
     HostGateVerdict,
 )
 from capri_runtime.host_gate_wiring import (
+    FileLease,
     HostGateWiringError,
     ManualCheckpointHost,
     ReadOnlyMemorySync,
@@ -125,6 +126,15 @@ class WiringTests(unittest.TestCase):
                           ("CAPRI_KEY", {"CAPRI_KEY": "short"})):
             with self.assertRaises(HostGateWiringError):
                 hmac_pair_from_env(name, "key-1", environ=env)
+
+    def test_file_lease_nested_same_path_no_deadlock(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "host.lock"
+            with FileLease(path):
+                with FileLease(path):  # host lease + writer fence nesting
+                    pass
+            with FileLease(path):  # released: reacquirable
+                pass
 
     def test_read_only_sync_refuses_writes(self):
         class Adapter:
