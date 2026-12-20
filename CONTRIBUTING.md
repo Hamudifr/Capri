@@ -52,9 +52,18 @@ The optional live Notion REST smoke test is disabled by default. Do not add cred
 2. Keep each pull request focused on one coherent change. Avoid duplicate or unnecessarily stacked pull requests.
 3. Use draft status while work is incomplete. Mark ready only when the diff, tests, and documentation are reviewable.
 4. Use descriptive Conventional Commit subjects, for example `feat:`, `fix:`, `security:`, `test:`, `docs:`, `ci:`, or `refactor:`. Prefer imperative wording and explain the user-visible or technical outcome.
-5. Never force-push or rewrite shared history on `main`. Preserve historical branches when their commits provide useful provenance.
-6. Before merging, verify the exact pull-request head has green CI, review the changed-file list, and confirm no unrelated changes are included.
-7. Prefer squash merges for focused integration pull requests so `main` has a readable, outcome-oriented history.
+5. Never force-push or rewrite shared history on `main`.
+6. Branch names: `<type>/<short-kebab-topic>` where type is one of
+   `feat`, `fix`, `docs`, `test`, `refactor`, `chore` (e.g.
+   `fix/atlas-routing`). No dates, agent names, or stack suffixes in names.
+7. Branch budget: every branch has a named purpose and a deletion trigger
+   (merge, close, or supersede deletes it). More than 20 remote heads
+   triggers a classify-and-delete audit; archive a name+SHA manifest into
+   `main` before any bulk deletion. Keep only `main` plus open-PR heads.
+   Preservation is a compressed manifest in `main` (see `docs/arena/`),
+   not hundreds of live heads.
+8. Before merging, verify the exact pull-request head has green CI, review the changed-file list, and confirm no unrelated changes are included.
+9. Prefer squash merges for focused integration pull requests so `main` has a readable, outcome-oriented history.
 
 ## Licensing
 

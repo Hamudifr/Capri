@@ -64,13 +64,12 @@ conformal_calibration, verification_loop, skill_comply, strategic_compact,
 delivery_gate, memory_retrieval, error_handling, fact_extraction,
 forecasting, event_transmission, positioning_analysis,
 cost_aware_llm_pipeline, agent_comparison, ai_regression_testing,
-weighted_scorecard, deep_research_synthesis, …). Tracker #332/#342 stay
-honest: never merge as-is; close only with this disposition cited.
+weighted_scorecard, deep_research_synthesis, …). Trackers #332/#342 were closed 2026-12-20 citing this disposition,
+never merged as-is.
 
-## End plan (optimized)
-1. This archive lands on main (PR). 2. Delete the 454 non-keep branches
-   from the manifest (browser/API bulk; no connector delete tool).
-3. Verify `git ls-remote` = 4 heads. 4. Close #332/#342 citing this file,
-   then delete their heads too → `main` + #428 head only.
-5. Score honesty: ending arena removes sprawl; it does not fake 90/100.
-   Remaining gates: visual verdict, real Hamudi tasks, longitudinal proof.
+## End plan — done 2026-12-20
+Archive landed on main (PR #481); 455 branches deleted, then the two
+tracker heads after #332/#342 closed citing this file. Verified:
+`git ls-remote` = 2 heads (`main` + the open #428 head). Branch budget
+rule now lives in `CONTRIBUTING.md`. Score honesty: ending arena removes
+sprawl; it does not fake 90/100.

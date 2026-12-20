@@ -116,10 +116,10 @@
    "tokens_est": 5408
   },
   {
-   "bytes": 4036,
+   "bytes": 4558,
    "path": "CONTRIBUTING.md",
    "subsystem": "root",
-   "tokens_est": 1009
+   "tokens_est": 1140
   },
   {
    "bytes": 1550,
@@ -128,10 +128,10 @@
    "tokens_est": 388
   },
   {
-   "bytes": 1619,
+   "bytes": 1522,
    "path": "README.md",
    "subsystem": "root",
-   "tokens_est": 403
+   "tokens_est": 379
   },
   {
    "bytes": 1571,
@@ -1066,10 +1066,10 @@
    "tokens_est": 6184
   },
   {
-   "bytes": 25281,
+   "bytes": 29577,
    "path": "capri_runtime/quantum_control.py",
    "subsystem": "runtime",
-   "tokens_est": 6319
+   "tokens_est": 7393
   },
   {
    "bytes": 6275,
@@ -1714,11 +1714,11 @@
    "tokens_est": 707
   },
   {
-   "bytes": 720,
+   "bytes": 819,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/README.md",
    "subsystem": "docs",
-   "tokens_est": 179
+   "tokens_est": 203
   },
   {
    "bytes": 31796,
@@ -1873,6 +1873,76 @@
    "path": "docs/WORKER_SUPERVISOR_RECOVERY.md",
    "subsystem": "docs",
    "tokens_est": 3287
+  },
+  {
+   "bytes": 4295,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/arena/README.md",
+   "subsystem": "docs",
+   "tokens_est": 1070
+  },
+  {
+   "bytes": 2231,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/arena/topics/capri.md",
+   "subsystem": "docs",
+   "tokens_est": 558
+  },
+  {
+   "bytes": 2962,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/arena/topics/distill.md",
+   "subsystem": "docs",
+   "tokens_est": 740
+  },
+  {
+   "bytes": 4551,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/arena/topics/docs.md",
+   "subsystem": "docs",
+   "tokens_est": 1138
+  },
+  {
+   "bytes": 8127,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/arena/topics/feat.md",
+   "subsystem": "docs",
+   "tokens_est": 2032
+  },
+  {
+   "bytes": 3035,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/arena/topics/feature.md",
+   "subsystem": "docs",
+   "tokens_est": 759
+  },
+  {
+   "bytes": 12187,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/arena/topics/fix.md",
+   "subsystem": "docs",
+   "tokens_est": 3047
+  },
+  {
+   "bytes": 4749,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/arena/topics/misc.md",
+   "subsystem": "docs",
+   "tokens_est": 1187
+  },
+  {
+   "bytes": 3681,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/arena/topics/research.md",
+   "subsystem": "docs",
+   "tokens_est": 920
+  },
+  {
+   "bytes": 1400,
+   "gate": "subordinate to AGENTS.md + Protocol v1",
+   "path": "docs/arena/topics/root.md",
+   "subsystem": "docs",
+   "tokens_est": 350
   },
   {
    "bytes": 624,
@@ -3451,12 +3521,12 @@
    "tokens_est": 442
   },
   {
-   "bytes": 16839,
+   "bytes": 19657,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_quantum_control.py",
    "subsystem": "tests",
    "tests_for": "quantum_control",
-   "tokens_est": 4210
+   "tokens_est": 4915
   },
   {
    "bytes": 1883,
@@ -4197,7 +4267,7 @@
     "adaptive",
     "dependency"
    ],
-   "tokens_est": 11236
+   "tokens_est": 13015
   },
   "skills": {
    "files": [
@@ -4279,11 +4349,11 @@
    "tokens_est": 83517
   },
   "docs": {
-   "files": 96,
+   "files": 106,
    "gates": [
     "subordinate to AGENTS.md + Protocol v1"
    ],
-   "tokens_est": 191676
+   "tokens_est": 203501
   },
   "eval": {
    "files": 7,
@@ -4319,12 +4389,12 @@
   "root": {
    "files": 61,
    "gates": [],
-   "tokens_est": 100721
+   "tokens_est": 100828
   },
   "runtime": {
    "files": 87,
    "gates": [],
-   "tokens_est": 320758
+   "tokens_est": 321832
   },
   "rust": {
    "files": 4,
@@ -4364,7 +4434,7 @@
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 465378
+   "tokens_est": 466083
   },
   "token-economy": {
    "files": 4,
@@ -4385,6 +4455,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 570,
- "total_tokens_est": 1529566
+ "total_files": 580,
+ "total_tokens_est": 1543277
 }

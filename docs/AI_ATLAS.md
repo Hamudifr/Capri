@@ -3,7 +3,7 @@
 Generated deterministically by `capri_runtime/repo_atlas.py`.
 Machine-readable twin: `docs/atlas.json`. Token costs are chars/4 estimates.
 
-Repo: **570 files, ~1,529,566 tokens** naive full read.
+Repo: **580 files, ~1,543,277 tokens** naive full read.
 
 ## 60-second AI start
 
@@ -29,19 +29,19 @@ Repo: **570 files, ~1,529,566 tokens** naive full read.
 | ci | 13 | 9,330 | workflows permission: App cannot edit; record fix, never weaken CI |
 | coordination | 9 | 46,346 | claims coordinate, never authorize; bounded orchestration; leases/idempotency |
 | core-cli | 19 | 83,517 | entry: capri = capri_core.__main__:main |
-| docs | 96 | 191,676 | subordinate to AGENTS.md + Protocol v1 |
+| docs | 106 | 203,501 | subordinate to AGENTS.md + Protocol v1 |
 | eval | 7 | 17,768 | unavailable actuals stay unavailable |
 | host | 5 | 29,021 | host owns identity/secrets/budgets |
 | memory | 14 | 48,000 | provenance required; preservation-first; invalidate, never delete; additive dated updates only |
 | research | 12 | 25,678 | primary sources; evidence vs inference; curated; subordinate to AGENTS.md |
-| root | 61 | 100,721 |  |
-| runtime | 87 | 320,758 |  |
+| root | 61 | 100,828 |  |
+| runtime | 87 | 321,832 |  |
 | rust | 4 | 8,803 |  |
 | self-improvement | 4 | 18,280 | adoption security gates |
 | skills | 12 | 11,062 | per-skill provenance; never bulk import |
 | solvers | 7 | 35,252 | brute-force verified |
 | swarm | 2 | 24,041 | network off by default; NullLLM default |
-| tests | 196 | 465,378 | tests only for landed subsystems |
+| tests | 196 | 466,083 | tests only for landed subsystems |
 | token-economy | 4 | 14,124 | fail-closed when set; actuals from provider telemetry; estimator, not tokenizer |
 | trust | 3 | 27,127 | fail-closed pattern layer; host composition explicit; guard+verifier before handler; issue #324 gate; PyNaCl optional, fail-closed |
 
@@ -56,7 +56,7 @@ Repo: **570 files, ~1,529,566 tokens** naive full read.
 | distill-arena | `docs/DISTILL_RESEARCH_INDEX.md`, `AGENTS.md` | 6,476 |
 | skills | `skill_registry.py`, `skill_adoption.py`, `skill_evolution.py`, `skill_update_apply.py` | 18,280 |
 | swarm-solvers | `swarm_harness.py`, `swarm_self_improve.py`, `solve_engine.py` | 34,100 |
-| quantum-control | `capri_runtime/quantum_control.py`, `docs/QUANTUM_CONTROL.md`, `tests/test_quantum_control.py` | 11,236 |
+| quantum-control | `capri_runtime/quantum_control.py`, `docs/QUANTUM_CONTROL.md`, `tests/test_quantum_control.py` | 13,015 |
 | coordination-lease | `capri_runtime/worker_registry.py`, `capri_runtime/sqlite_worker_registry.py`, `tests/test_worker_registry.py` | 32,467 |
 | ci-pr | `AGENTS.md`, `.github/workflows/quality.yml` | 6,107 |
 
