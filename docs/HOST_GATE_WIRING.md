@@ -1,4 +1,5 @@
 # Host-gate wiring — D1-D4 (#19 + #246)
+Code pointer: implementation in https://github.com/Hamudifr/capri-runtime (pinned 83bb8455); this doc is the compiled contract.
 
 Implemented recommended defaults, fail-closed. `HOST_GATE_READY` still
 never authorizes a write/restore; the host/Hamudi decision does.

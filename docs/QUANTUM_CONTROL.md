@@ -1,4 +1,5 @@
 # Hybrid Quantum-Adaptive Capri — control plane design
+Code pointer: implementation in https://github.com/Hamudifr/capri-runtime (pinned 83bb8455); this doc is the compiled contract.
 Quantum-inspired, classical, honest: no quantum hardware, no speedup, not smarter — more control.
 Superposition = candidate amplitudes; interference = overlap/conflict penalty + dependency reward; entanglement = dependency closure co-selection; decoherence = staleness decay; measurement = budget/permission/conflict-constrained collapse with trace; adaptation = bounded feedback from real eval outcomes only.
 Layers: registry (provenance/license gate) -> router (state-vector scoring) -> policy (budget, permissions, max skills) -> observability (trace/rejections) -> feedback (eval outcomes).

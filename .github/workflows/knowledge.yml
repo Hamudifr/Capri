@@ -1,0 +1,75 @@
+name: Knowledge checks
+
+# Capri is knowledge (.md only, 0 .py). Proof runs the pinned
+# capri-runtime validator against this repo; code lives there.
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: knowledge-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  knowledge-contract:
+    name: Knowledge contract (0 .py, skills validate)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out knowledge
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out pinned capri-runtime
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Hamudifr/capri-runtime
+          ref: 83bb8455b943f3cd73ce8fb2ae6539a93a8a97ac
+          path: .runtime
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      - name: Assert zero Python files in knowledge repo
+        run: |
+          count="$(find . -path ./.runtime -prune -o -name '*.py' -print | wc -l)"
+          echo "py files: $count"
+          test "$count" -eq 0
+      - name: Validate skill packages with pinned runtime
+        run: PYTHONPATH=.runtime python -m capri_core skills validate --root . --json
+      - name: Skill-validation proof against knowledge root
+        run: |
+          cd .runtime
+          CAPRI_KNOWLEDGE_ROOT="$GITHUB_WORKSPACE" python -m unittest tests.test_skill_validation tests.test_discord_relay -v
+
+  notion-live-smoke:
+    name: Optional live Notion REST smoke test
+    if: ${{ vars.CAPRI_NOTION_LIVE_TESTS == 'true' && github.ref == 'refs/heads/main' }}
+    needs: knowledge-contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out pinned capri-runtime
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Hamudifr/capri-runtime
+          ref: 83bb8455b943f3cd73ce8fb2ae6539a93a8a97ac
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      - name: Run opt-in Notion smoke test
+        env:
+          CAPRI_NOTION_LIVE_TESTS: ${{ vars.CAPRI_NOTION_LIVE_TESTS }}
+          NOTION_API_TOKEN: ${{ secrets.NOTION_API_TOKEN }}
+          CAPRI_MEMORY_DATA_SOURCE_ID: ${{ vars.CAPRI_MEMORY_DATA_SOURCE_ID }}
+        run: python -m capri_runtime.notion_smoke

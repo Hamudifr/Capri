@@ -1,4 +1,5 @@
 # Eval harness
+Code pointer: implementation in https://github.com/Hamudifr/capri-runtime (pinned 83bb8455); this doc is the compiled contract.
 
 `capri_runtime/eval_harness.py` measures Capri evolution honestly.
 Stdlib-only; no network; deterministic.

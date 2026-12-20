@@ -23,18 +23,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Fetch helper from this immutable workflow revision
+      - name: Fetch helper from pinned capri-runtime revision
         env:
-          GITHUB_SHA: ${{ github.sha }}
+          RUNTIME_SHA: 83bb8455b943f3cd73ce8fb2ae6539a93a8a97ac
         run: |
-          if [[ ! "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::Invalid workflow revision."
+          if [[ ! "$RUNTIME_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid runtime revision."
             exit 1
           fi
           status="$(curl --silent --noproxy '*' \
             --connect-timeout 5 --max-time 20 --max-filesize 65536 \
             --output "$RUNNER_TEMP/discord_relay.py" --write-out '%{http_code}' \
-            "https://raw.githubusercontent.com/Hamudifr/Capri/${GITHUB_SHA}/capri_runtime/discord_relay.py")"
+            "https://raw.githubusercontent.com/Hamudifr/capri-runtime/${RUNTIME_SHA}/capri_runtime/discord_relay.py")"
           if [[ "$status" != "200" ]] || [[ ! -s "$RUNNER_TEMP/discord_relay.py" ]]; then
             echo "::error::Unable to load the pinned relay helper."
             exit 1

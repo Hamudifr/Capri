@@ -1,7 +1,7 @@
 name: CodeQL
 
-# Free for public repositories. Analyzes the Python runtime and the
-# TypeScript edge functions (supabase/functions) with no manual build
+# Free for public repositories. Analyzes the TypeScript edge
+# functions (supabase/functions) with no manual build
 # steps (build-mode none). C/Rust systems experiments were removed in
 # the 2026-12-20 revamp; they belong in a separate repo if revived.
 
@@ -38,8 +38,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - language: python
-            build-mode: none
           - language: javascript-typescript
             build-mode: none
     steps:

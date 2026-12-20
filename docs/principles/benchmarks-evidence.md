@@ -18,4 +18,4 @@ Persistence + runtime baselines: compiled from the deleted persistence/runtime b
 Market intelligence design: lag-aware, normalized, held-out compared (see market-signals.md); no live trading claim.
 Labs design: authorized-scope security experiments only, receipts required (see security-labs.md).
 Tools design: one-off mesh/visual tools are not runtime; delete harness code nobody re-runs, keep the principle.
-Kept CI benchmarks: benchmarks/memory_retrieval + benchmarks/knowledge_graph (Repository contract runs them); benchmarks/__init__.py kept.
+CI benchmarks memory_retrieval + knowledge_graph moved to https://github.com/Hamudifr/capri-runtime benchmarks/ (pinned 83bb8455); runtime quality workflow runs them, datasets travel with code.

@@ -34,3 +34,7 @@ Each stage: exact-head CodeQL + Repository contract green, squash, verify main. 
 - C-rust stage (#498): c/, rust/ccel-core/, rust-toolchain.toml, c-migration/rust workflows, parity test deleted; CodeQL python+javascript-typescript only. Separate-repo candidate: systems c/rust. Required-checks strand risk: unverified server-side (connector does not expose branch protection).
 
 - Docs stage (#493) + final index: unique facts compiled into docs/RUNTIME.md, HOST_GATE_WIRING, EVAL_HARNESS, principles, CONTRIBUTING; docs sprawl deleted; README/docs index/OVERVIEW slimmed; atlas.json generation stripped, AI_ATLAS regenerated. Revamp complete; holds remain as recorded. Projects = separate repos; no long-lived project branches.
+
+
+## Split complete 2026-12-20
+Code moved to https://github.com/Hamudifr/capri-runtime (pinned 83bb8455); Capri 0 .py, all code groups compiled into .md sections (docs/RUNTIME.md + principles). Source tree tagged pre-runtime-split. Supabase/docs-db live-held here; secret workflows stay here fetching pinned helpers.
