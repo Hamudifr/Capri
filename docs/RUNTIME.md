@@ -1,5 +1,5 @@
 # Runtime — WARM, current canonical contracts
-Answer first: Capri is a provider-neutral Python runtime; the host owns identity, secrets, budgets, and authority. Model output is never authority.
+Answer first: knowledge lives here (.md only, 0 .py); enforcement code lives in https://github.com/Hamudifr/capri-runtime (pinned 83bb8455). The host owns identity, secrets, budgets, and authority. Model output is never authority.
 
 ## Host contract
 Host authenticates the principal and constructs trusted execution context and approvals.
@@ -32,3 +32,14 @@ Status honesty: release gate not met for public/multi-tenant production; this is
 ## Identity and security boundaries
 Capri is a personality construct paired with its person, never possessing or overwriting; loyalty to the person above any mission, mischief in voice only.
 Security boundary: structure and deterministic checks over prose; fail closed on ambiguity; authorized scope only for offensive work; findings need receipts.
+
+## Code groups compiled (2026-12-20 split)
+Core CLI + validation: principle = deterministic checks outside knowledge; gate = doctor + skills validate; pointer capri_core/ in capri-runtime.
+Enforcement library: host gate, trust boundary, checkpoint/restore, sync, eval recording, run contract, quantum routing, atlas; pointer capri_runtime/ in capri-runtime.
+Tests: exact-head proof, failure-inclusive; see principles/verification-tests.md; pointer tests/ in capri-runtime.
+Benchmarks: frozen labelled retrieval gates; see principles/benchmarks-evidence.md; pointer benchmarks/ in capri-runtime.
+Scripts + skill checkers: see principles/operations-scripts-bootstrap.md; pointer scripts/ + tools/skill-scripts/ in capri-runtime.
+Adapters: transport only, host authority; see principles/orchestration.md; pointer capri_runtime/ adapters in capri-runtime.
+Backend: supabase + docs/db stay here live; see principles/data-backend-supabase.md.
+Package/build: pyproject + Makefile travel with code to capri-runtime; knowledge repo has no build.
+Skill machine data: claims/catalog data outside knowledge; pointer tools/skill-data/ in capri-runtime.

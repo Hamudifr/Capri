@@ -86,7 +86,7 @@ Design notes:
   function answers `502 {ok:false, under_limit:false}` instead of
   coercing absent data into a healthy verdict (`Number(null) is 0`
   was exactly the false-green this replaced).
-- Probe responses are validated by `scripts/check_probe.py` (strict
+- Probe responses are validated by `capri-runtime scripts/check_probe.py (pinned 83bb8455, fetched by keep-alive workflow)` (strict
   JSON + boolean-identity checks, unit-tested in
   `tests/test_check_probe.py` via the quality gate) rather than inline
   shell greps, so contract regressions fail CI before they fail a
@@ -102,7 +102,7 @@ Design notes:
 
 ## Backup sizing (the main growth driver)
 
-`scripts/backup_offsite.py` uploads to `capri_backup_registry` /
+`scripts/capri-runtime scripts/backup_offsite.py` uploads to `capri_backup_registry` /
 `capri_backup_payloads` with a hard 10 MB per-payload cap
 (`MAX_PAYLOAD_BYTES`) and `--prune-keep N` deletes all but the newest N
 backups per store. Run uploads with `--prune-keep 10` (or lower): worst

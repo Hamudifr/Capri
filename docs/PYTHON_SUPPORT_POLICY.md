@@ -1,4 +1,5 @@
 # Python support policy
+Code pointer: implementation in https://github.com/Hamudifr/capri-runtime (pinned 83bb8455); this doc is the compiled contract.
 
 Capri currently supports **CPython 3.15.x only**.
 

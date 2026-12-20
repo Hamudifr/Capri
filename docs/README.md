@@ -4,7 +4,7 @@ Fetch: this index -> one canonical doc/section -> stop. Search before fetch.
 ## Start
 - [../AGENTS.md](../AGENTS.md) — agent start, rules, holds
 - [OVERVIEW.md](OVERVIEW.md) — what Capri is, status snapshot
-- [AI_ATLAS.md](AI_ATLAS.md) — generated subsystem map (never hand-edit counts)
+- [AI_ATLAS.md](AI_ATLAS.md) — knowledge section map + runtime pointer
 
 ## Canonical
 - [RUNTIME.md](RUNTIME.md) — host/tool/task/memory/ledger/eval contracts
@@ -22,4 +22,4 @@ Fetch: this index -> one canonical doc/section -> stop. Search before fetch.
 
 ## Live-held
 - [db/](db/) + supabase/ — live backend, do not delete without verifying the live project
-- FREE_PLAN_OPTIMIZATION.md, PYTHON_SUPPORT_POLICY.md, QUANTUM_CONTROL.md, RUN_CONTRACT.md — routed specifics
+- FREE_PLAN_OPTIMIZATION.md, PYTHON_SUPPORT_POLICY.md, QUANTUM_CONTROL.md, RUN_CONTRACT.md — routed specifics, code in capri-runtime

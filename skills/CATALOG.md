@@ -1,6 +1,6 @@
 # Capri Skills Catalog — WARM index, generated
 
-107 skills, general plain .md. Fetch: CATALOG -> one SKILL.md -> stop. Regenerate: skills/capri-skill-creator/scripts/build_catalog.py.
+107 skills, general plain .md. Fetch: CATALOG -> one SKILL.md -> stop. Regenerate: skills/capri-skill-creator/scripts/capri-runtime tools/skill-scripts/capri-skill-creator/scripts/build_catalog.py.
 
 - [block-bypass-methodology](block-bypass-methodology/SKILL.md) — Use whenever a task hits a block, constraint, refusal, or can't-do-this — capability, network/permission, tool-shape, state-integrity, resource, or format/parse gaps. A 6-step bypass loop (name the class, verify it's real, separate immutable from routable, decompose, route verification externally, build a durable workaround) with class-specific plays. Built from real blocks hit in practice. Core rule: bypass honestly via a real route, never fabricate past a block.
 - [capri-3d-character](capri-3d-character/SKILL.md) — 3D character viewers/models, anime toon WebGL, rotatable environments, hair/face construction. Not 2D image generation.

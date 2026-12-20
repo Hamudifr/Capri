@@ -1,1 +1,0 @@
-"""Capri repository test package."""

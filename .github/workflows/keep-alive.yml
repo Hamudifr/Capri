@@ -38,11 +38,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      # scripts/check_probe.py validates probe JSON with unit-tested
-      # logic (tests/test_check_probe.py) instead of inline greps.
-      - name: Check out source
+      # check_probe.py validates probe JSON with unit-tested logic;
+      # code lives in capri-runtime, fetched pinned here.
+      - name: Check out pinned capri-runtime probe
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          repository: Hamudifr/capri-runtime
+          ref: 83bb8455b943f3cd73ce8fb2ae6539a93a8a97ac
+          path: .runtime
           persist-credentials: false
 
       - name: Supabase keep-alive (edge function with database query)
@@ -52,7 +55,7 @@ jobs:
           resp=""
           for attempt in 1 2 3 4 5; do
             resp="$(curl -sS --max-time 30 "$url" || true)"
-            if printf '%s' "$resp" | python3 scripts/check_probe.py --true ok,under_limit; then
+            if printf '%s' "$resp" | python3 .runtime/scripts/check_probe.py --true ok,under_limit; then
               break
             fi
             echo "attempt $attempt: unexpected response: $resp"
@@ -62,7 +65,7 @@ jobs:
           # Budget watchdog: fails the run (and emails actors) once the
           # database or storage crosses 80% of the Supabase free cap
           # (and whenever the metrics are missing - fail closed).
-          printf '%s' "$resp" | python3 scripts/check_probe.py --true ok,under_limit
+          printf '%s' "$resp" | python3 .runtime/scripts/check_probe.py --true ok,under_limit
           # Backticks below are literal markdown (inline code in the step
           # summary); nothing should expand inside the single quotes.
           # shellcheck disable=SC2016
@@ -75,14 +78,14 @@ jobs:
           resp=""
           for attempt in 1 2 3 4 5; do
             resp="$(curl -sS --max-time 30 "$url" || true)"
-            if printf '%s' "$resp" | python3 scripts/check_probe.py --true ok; then
+            if printf '%s' "$resp" | python3 .runtime/scripts/check_probe.py --true ok; then
               break
             fi
             echo "attempt $attempt: unexpected response: $resp"
             sleep 10
           done
           echo "$resp"
-          printf '%s' "$resp" | python3 scripts/check_probe.py --true ok
+          printf '%s' "$resp" | python3 .runtime/scripts/check_probe.py --true ok
 
       - name: Vercel production status page
         run: |
@@ -105,7 +108,7 @@ jobs:
           resp=""
           for attempt in 1 2 3 4 5; do
             resp="$(curl -sS --max-time 30 "$url" || true)"
-            if printf '%s' "$resp" | python3 scripts/check_probe.py \
+            if printf '%s' "$resp" | python3 .runtime/scripts/check_probe.py \
                 --true ok,under_limit,cron_active --false cron_stale; then
               break
             fi
@@ -116,7 +119,7 @@ jobs:
           # Job armed: fails if the pg_cron job was unscheduled or deleted.
           # Scheduler fresh: fails when a fire is more than 26h late
           # (grace: cron_stale stays false until a first fire exists).
-          printf '%s' "$resp" | python3 scripts/check_probe.py \
+          printf '%s' "$resp" | python3 .runtime/scripts/check_probe.py \
             --true ok,under_limit,cron_active --false cron_stale
           # Literal markdown backticks; see the note in step 1.
           # shellcheck disable=SC2016

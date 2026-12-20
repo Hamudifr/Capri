@@ -1,4 +1,5 @@
 # Persistent run contract
+Code pointer: implementation in https://github.com/Hamudifr/capri-runtime (pinned 83bb8455); this doc is the compiled contract.
 
 Behavior copy of "persistent mode" (Astra-class agents), honest scope:
 Capri is a harness/memory/skills layer, not model weights. The copyable

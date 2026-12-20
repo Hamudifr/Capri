@@ -11,8 +11,8 @@ Provider-neutral Python runtime for reliable, evidence-driven AI workflows. An a
 - Compiled principles in docs/principles/: general rules, one home per fact.
 
 ## Architecture
-- capri_core/ — CLI entry (`capri`, doctor, skills validate).
-- capri_runtime/ — enforcement library: host gate, trust boundary, checkpoint/restore, sync, eval, run contract, quantum routing, atlas.
+- capri-runtime capri_core/ — CLI entry (`capri`, doctor, skills validate).
+- capri-runtime capri_runtime/ — enforcement library: host gate, trust boundary, checkpoint/restore, sync, eval, run contract, quantum routing, atlas.
 - skills/ — general knowledge section. docs/ — canonical contracts + principles section.
 - benchmarks/memory_retrieval + knowledge_graph — CI regression gates, held.
 - supabase/ + docs/db/ — live backend section, held; separate-repo candidate if ever split.

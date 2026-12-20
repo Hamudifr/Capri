@@ -40,7 +40,7 @@ Agents copy whatever pattern already exists, good or bad: stale examples, workar
 Calibration: this is a transferable hypothesis supported by one team's reported results, not a universal law; apply where checks are possible, keep prose for taste/judgment, and measure whether repeat mistakes actually fall.
 
 ## Proof
-Checker: skills/capri-skill-creator/scripts/validate_skills.py (frontmatter + catalog sync only) and capri_core skill validation. Catalog generated, never hand-edited. Every rule checkable: failure mode + eval fixture + stop rule; unproven depth labeled unproven until real use.
+Checker: skills/capri-skill-creator/scripts/capri-runtime tools/skill-scripts/capri-skill-creator/scripts/validate_skills.py (frontmatter + catalog sync only) and capri_core skill validation. Catalog generated, never hand-edited. Every rule checkable: failure mode + eval fixture + stop rule; unproven depth labeled unproven until real use.
 
 ## Fast-fetch text standard (all surfaces)
 Every text an AI may fetch follows one form, so the first lines already answer:
