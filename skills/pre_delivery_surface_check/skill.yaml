@@ -1,8 +1,0 @@
-name: "pre_delivery_surface_check"
-title: "Pre-Delivery Surface Check"
-description: "Resolve terse directives to object, medium, and surface before expensive work; audit on the user's device; keep long work visibly alive."
-category: "Work and knowledge"
-include_in_prompt: true
-skill_improvement:
-  managed: true
-  status: active

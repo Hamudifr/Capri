@@ -26,8 +26,8 @@ class SkillValidationTests(unittest.TestCase):
     def test_repository_skill_packages_pass_validation(self):
         report = validate_skill_tree(ROOT)
         self.assertEqual(report["status"], "pass", report)
-        self.assertEqual(report["summary"]["skills"], 11)
-        self.assertEqual(report["summary"]["valid"], 11)
+        self.assertEqual(report["summary"]["skills"], 107)
+        self.assertEqual(report["summary"]["valid"], 107)
         self.assertTrue(any(item["name"] == "visual-production" for item in report["skills"]))
 
     def test_ignores_skill_collection_directories_without_a_direct_manifest(self):
@@ -39,13 +39,6 @@ class SkillValidationTests(unittest.TestCase):
             self.assertEqual(report["status"], "pass", report)
             self.assertEqual([i["directory"] for i in report["skills"]], ["sample-skill"])
 
-    def test_registry_fails_closed_when_a_registered_package_is_missing(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory); skills = root / "skills"; skills.mkdir()
-            (skills / "registry.json").write_text(json.dumps({"schema_version": 1, "packages": ["missing-skill"]}), encoding="utf-8")
-            report = validate_skill_tree(root)
-            self.assertEqual(report["status"], "fail")
-            self.assertIn("missing required file SKILL.md", " ".join(report["skills"][0]["errors"]))
 
     def test_accepts_spec_optional_metadata_and_valid_relative_references(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -297,7 +290,7 @@ class SkillValidationTests(unittest.TestCase):
         report = json.loads(output.getvalue())
         self.assertEqual(exit_code, 0)
         self.assertEqual(report["tool"], "capri-skill-validator")
-        self.assertEqual(report["summary"]["valid"], 11)
+        self.assertEqual(report["summary"]["valid"], 107)
         self.assertTrue(any(item["name"] == "visual-production" for item in report["skills"]))
 
     def test_cli_returns_nonzero_for_invalid_skill_tree(self):

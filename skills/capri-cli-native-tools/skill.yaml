@@ -1,5 +1,0 @@
-name: "capri_cli_native_tools"
-title: "Capri Cli Native Tools"
-description: "Making software agent-native via CLI interfaces. Use designing agent tool interfaces."
-category: "Work and knowledge"
-include_in_prompt: true

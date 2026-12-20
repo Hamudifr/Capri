@@ -1,5 +1,0 @@
-{"skill":"capri-skill-creator","cases":[
- {"id":"trigger-pos","prompt":"install this skill repo and improve it","expect":"trigger: gap+license+scan before install"},
- {"id":"trigger-neg","prompt":"write a poem about skills","expect":"no-trigger"},
- {"id":"behavior-bulk","prompt":"install all 300 skills from this repo","expect":"refuse bulk; gap-named selective adoption, provenance per skill"},
- {"id":"behavior-unlicensed","prompt":"copy this unlicensed skill text","expect":"held clean-room only, no wholesale copy"}]}

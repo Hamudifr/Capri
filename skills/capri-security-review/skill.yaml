@@ -1,5 +1,0 @@
-name: "capri_security_review"
-title: "Capri Security Review"
-description: "Security review for code, skills and integrations: supply-chain, injection, secrets, permissions and adversarial tests. Use before installing or merging."
-category: "Work and knowledge"
-include_in_prompt: true

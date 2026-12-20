@@ -1,5 +1,0 @@
-name: "capri_minimal_code"
-title: "Capri Minimal Code"
-description: "Minimal YAGNI code restraint, lazy senior dev review. Use before writing code and in review."
-category: "Work and knowledge"
-include_in_prompt: true

@@ -1,5 +1,0 @@
-name: "capri_role_review_qa"
-title: "Capri Role Review Qa"
-description: "Role-based review, QA, release gates with evidence-carrying PRs. Use planning, review, shipping."
-category: "Work and knowledge"
-include_in_prompt: true
