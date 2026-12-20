@@ -189,6 +189,7 @@ def context_packet(atlas: dict[str, Any], query: str, budget: int = 8000) -> dic
     words = [w for w in re.split(r"[^a-z0-9]+", query.lower())
              if len(w) > 2 or w in route_words]
     scored: dict[str, dict[str, Any]] = {}
+    route_credited: dict[str, set[str]] = {}
     for name, route in atlas["routes"].items():
         # Exact or stem-prefix match only: bare substring made short
         # keywords ("pr", "ci") hit unrelated routes ("provenance").
@@ -199,7 +200,13 @@ def context_packet(atlas: dict[str, Any], query: str, budget: int = 8000) -> dic
         if hits:
             for p in route["files"]:
                 e = scored.setdefault(p, {"path": p, "score": 0, "why": []})
-                e["score"] += 10 * len(hits)
+                # Overlapping routes share keywords (memory-notion /
+                # notion-ledger): credit each keyword once per file, or
+                # duplicated routes double-count and hide exact filename
+                # matches (worker_registry) under the relevance cutoff.
+                fresh = [h for h in hits if h not in route_credited.setdefault(p, set())]
+                route_credited[p].update(fresh)
+                e["score"] += 10 * len(fresh)
                 e["why"].append(f"route {name} ({','.join(hits)})")
     for f in atlas["files"]:
         hits = [w for w in words if w in f["path"].lower() or w in f["subsystem"]]
