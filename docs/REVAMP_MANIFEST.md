@@ -28,3 +28,5 @@ Each stage: exact-head CodeQL + Repository contract green, squash, verify main. 
 - Convert-runtime stage (#495): knowledge modules compiled into docs/principles/, code deleted. HELD capability adapters: capri_runtime/notion_memory.py, notion_rest.py, openai_responses.py (kept notion_smoke/atlas/test dependents) — delete only when dependents migrate.
 
 - Skill-mirror stage (#492): skill.yaml/registry/bundles/evals JSON deleted; validator + catalog read SKILL.md frontmatter only; pre-delivery-surface-check renamed kebab-case. Local tools/skill-checks mirror still YAML-based — owed outside repo, not edited here.
+
+- Benchmarks stage (#496): non-CI benchmarks/evals/research/labs/tools + their tests/workflows deleted; evidence compiled into docs/principles/benchmarks-evidence.md. Kept: benchmarks/__init__.py, memory_retrieval, knowledge_graph.
