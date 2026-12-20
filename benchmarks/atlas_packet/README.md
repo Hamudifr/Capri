@@ -1,7 +1,7 @@
 # Atlas packet benchmark
 
 Labelled regression gate for the Repo Atlas context packet
-(`capri_runtime/repo_atlas.py`): 20 labelled task queries plus one
+(`capri_runtime/repo_atlas.py`): 33 labelled task queries plus one
 no-match query, scored for recall, precision, MRR, and budget compliance
 at the dataset budget. Token costs are chars/4 estimates, never provider
 actuals.
