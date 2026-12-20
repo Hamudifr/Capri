@@ -283,6 +283,12 @@ class EvidenceGateTests(unittest.TestCase):
                          qc_en.measure("i love gojo as a character",budget_tokens=600)["selected"])
         self.assertIn("capri-3d-character",
                       qc_en.measure("gojo character model",budget_tokens=600)["selected"])
+    def test_character_exact_trigger_incidental_no_bypass(self):
+        qc=QuantumControl([Skill("capri-character-image",("character",),"design",350)])
+        for q in ("i love this character so much","gojo is my favorite character"):
+            self.assertNotIn("capri-character-image",qc.measure(q,budget_tokens=600)["selected"])
+        self.assertIn("capri-character-image",
+                      qc.measure("make a character portrait",budget_tokens=600)["selected"])
     def test_evidence_gate_opt_out(self):
         r=self._qc().measure("check my task list",budget_tokens=600,evidence_gate=False)
         self.assertIn("capri-windows-task-manager",r["selected"])

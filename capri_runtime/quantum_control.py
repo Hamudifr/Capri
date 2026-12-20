@@ -237,9 +237,10 @@ class QuantumControl:
                 # Fresh held-out (32q, frozen first): recall 0.765
                 # unchanged, precision 0.406->0.591 @1000, negative
                 # abstention 4/15->11/15; exposed sets recall unchanged,
-                # negatives improve or equal. Residual: EN incidental
-                # still selects character-image via its exact 'character'
-                # trigger bypass, recorded not hidden.
+                # negatives improve or equal. Weak nouns as exact
+                # single-word triggers likewise bypass only with a task
+                # cue (own-prompt7): EN incidental mentions selected
+                # character-image via the exact 'character' bypass.
                 weak={"charakter","character"}
                 char_cues=cues|{"3d","rotierbar","drehbar","drehen","viewer","modell","model","figur","figure","webgl","toon","shading","vrm","blender","rigging","animieren","render","rendern","anzeigen","darstellen","pose"}
                 effective=matched if (raw & char_cues) else matched-weak
@@ -254,6 +255,7 @@ class QuantumControl:
                     tl=t.lower()
                     if not re.search(r"\b"+re.escape(tl)+r"\b",task.lower()): return False
                     if len(t.split())>=2: return True
+                    if tl in weak and not (raw & char_cues): return False
                     stem=self._stem(tl)
                     if stem not in self._name_tokens[c.skill.name]: return False
                     if len(t)>=7: return True
