@@ -4,7 +4,7 @@ Verdict: compile knowledge to short general .md, keep only code that runs/enforc
 ## Keep
 - skills/ .md only (knowledge itself; SKILL.md frontmatter is the label).
 - capri_core/ (CLI entry `capri`) + capri_runtime/ enforcement slice: host gate, trust boundary, checkpoint/restore, sync/replication, eval recording, run contract, quantum routing, atlas, budgets, dispatch/worker registry. capri_core and capri_runtime are not duplicates: CLI vs library.
-- tests/ only for kept code. .github/ workflows untouched.
+- tests/ only for kept code. .github/ workflows: only deleted-tree workflows removed / CodeQL matrix trimmed via deploy-key push.
 - Workflow-coupled, held: supabase/ + docs/db migrations + scripts/check_probe.py + scripts/backup_offsite.py (live free-plan project, daily keep-alive probes it — verified in .github/workflows/keep-alive.yml; deleting risks the live backend), capri_runtime/discord_relay.py (fetched raw by discord-relay workflow), benchmarks/memory_retrieval + benchmarks/knowledge_graph (run by Repository contract CI).
 
 ## Convert to .md, then delete code
@@ -30,3 +30,5 @@ Each stage: exact-head CodeQL + Repository contract green, squash, verify main. 
 - Skill-mirror stage (#492): skill.yaml/registry/bundles/evals JSON deleted; validator + catalog read SKILL.md frontmatter only; pre-delivery-surface-check renamed kebab-case. Local tools/skill-checks mirror still YAML-based — owed outside repo, not edited here.
 
 - Benchmarks stage (#496): non-CI benchmarks/evals/research/labs/tools + their tests/workflows deleted; evidence compiled into docs/principles/benchmarks-evidence.md. Kept: benchmarks/__init__.py, memory_retrieval, knowledge_graph.
+
+- C-rust stage (#498): c/, rust/ccel-core/, rust-toolchain.toml, c-migration/rust workflows, parity test deleted; CodeQL python+javascript-typescript only. Separate-repo candidate: systems c/rust. Required-checks strand risk: unverified server-side (connector does not expose branch protection).
