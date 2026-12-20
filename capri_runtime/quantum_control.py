@@ -199,6 +199,11 @@ class QuantumControl:
         task. Soft-dependency admission is unchanged. Fresh held-out
         (36q, frozen first): recall 0.569->0.708, precision 0.597->0.736
         @600; exposed sets recall unchanged, precision up.
+        Exact-trigger bypass is restricted: multiword triggers, or a
+        distinctive single-word skill-name token (length>=7), word-boundary
+        matched; generic short single words never bypass alone and
+        substring traps do not fire. Fresh held-out2 (24q, frozen first):
+        recall 0.750->0.875, precision 0.729->0.854 @600.
         evidence_gate=False restores exact pre-gate pool admission."""
         lam={"quality":0.0,"balanced":0.15,"token":0.45}.get(mode)
         if lam is None: raise ValueError(f"unknown mode {mode}")
@@ -219,7 +224,17 @@ class QuantumControl:
             words=self._tokens(task)
             def has_evidence(c):
                 matched=words&(self._trigger_union[c.skill.name]|self._name_tokens[c.skill.name])
-                exact=any(t.lower() in task.lower() for t in c.skill.triggers if t)
+                def exact_trigger(t):
+                    # Bypass only for a multiword trigger, or a distinctive
+                    # single-word trigger that is a skill-name token of
+                    # length>=7 (character/discord/blender/windows).
+                    # Generic short words (train/task/when/local/prompt)
+                    # count as one evidence token, never a bypass alone;
+                    # word boundaries close substring traps (training,
+                    # multitasking, discordant, windowsill).
+                    if not re.search(r"\b"+re.escape(t.lower())+r"\b",task.lower()): return False
+                    return len(t.split())>=2 or (len(t)>=7 and self._stem(t.lower()) in self._name_tokens[c.skill.name])
+                exact=any(exact_trigger(t) for t in c.skill.triggers if t)
                 return len(matched)>=2 or exact
             pool=[c for c in cands if c.relevance>=floor and has_evidence(c)]
         else:

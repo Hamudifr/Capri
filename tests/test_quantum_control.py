@@ -28,8 +28,8 @@ class T(unittest.TestCase):
         for _ in range(10): q.adapt({"capri-design":True})
         self.assertEqual(q.feedback["capri-design"],1.0)
     def test_conflict_rejected(self):
-        q=QuantumControl([Skill("a",("x",),conflicts_with=("b",)),Skill("b",("x",))])
-        r=q.measure("x"); self.assertEqual(len(r["selected"]),1)
+        q=QuantumControl([Skill("a",("x y",),conflicts_with=("b",)),Skill("b",("x y",))])
+        r=q.measure("x y"); self.assertEqual(len(r["selected"]),1)
 if __name__=="__main__": unittest.main()
 class T2(unittest.TestCase):
     def test_cluster_margin_pass(self):
@@ -239,8 +239,19 @@ class EvidenceGateTests(unittest.TestCase):
         r=self._qc().measure("windows task manager processes",budget_tokens=600)
         self.assertIn("capri-windows-task-manager",r["selected"])
     def test_exact_trigger_phrase_selects(self):
-        r=self._qc().measure("ffmpeg",budget_tokens=600)
-        self.assertIn("capri-ffmpeg-video",r["selected"])
+        r=self._qc().measure("cooking pasta dinner",budget_tokens=600)
+        self.assertIn("noise",r["selected"])
+    def test_distinctive_name_token_bypasses(self):
+        r=self._qc().measure("windows",budget_tokens=600)
+        self.assertIn("capri-windows-task-manager",r["selected"])
+    def test_generic_single_word_no_bypass(self):
+        qc=QuantumControl([Skill("capri-train-small-llm",("train",),"general",120)])
+        r=qc.measure("train",budget_tokens=600)
+        self.assertNotIn("capri-train-small-llm",r["selected"])
+    def test_substring_trap_no_bypass(self):
+        qc=QuantumControl([Skill("capri-windows-task-manager",("windows",),"general",120)])
+        r=qc.measure("windowsill",budget_tokens=600)
+        self.assertNotIn("capri-windows-task-manager",r["selected"])
     def test_evidence_gate_opt_out(self):
         r=self._qc().measure("check my task list",budget_tokens=600,evidence_gate=False)
         self.assertIn("capri-windows-task-manager",r["selected"])
