@@ -91,7 +91,7 @@ class T2(unittest.TestCase):
         q=QuantumControl(skills)
         r=q.measure("voice",budget_tokens=1000)  # single weak token match
         self.assertLess(r["top_relevance"],0.18); self.assertEqual(r["selected"],[]); self.assertTrue(r["abstained"])
-        old=q.measure("voice",budget_tokens=1000,abstention_floor=False)
+        old=q.measure("voice",budget_tokens=1000,abstention_floor=False,evidence_gate=False)
         self.assertEqual(old["selected"],["capri-persona"])
         pair=[Skill("cheap",("design dashboard",),"design",120),
               Skill("median",("design dashboard",),"general",316),
@@ -225,3 +225,22 @@ class SoftDependencyTests(unittest.TestCase):
             QuantumControl.from_json('[{"name":"a","soft_depends_on":"b"}]')
         q=QuantumControl.from_json('[{"name":"a","soft_depends_on":["b"]},{"name":"b"}]')
         self.assertEqual(q.skills["a"].soft_depends_on,("b",))
+
+class EvidenceGateTests(unittest.TestCase):
+    def _qc(self):
+        return QuantumControl([
+          Skill("capri-windows-task-manager",("windows","taskmanager","processes"),"general",120),
+          Skill("capri-ffmpeg-video",("ffmpeg",),"design",294),
+          Skill("noise",("cooking pasta dinner",),"food",300)])
+    def test_single_generic_token_abstains(self):
+        r=self._qc().measure("check my task list",budget_tokens=600)
+        self.assertNotIn("capri-windows-task-manager",r["selected"])
+    def test_two_evidence_tokens_select(self):
+        r=self._qc().measure("windows task manager processes",budget_tokens=600)
+        self.assertIn("capri-windows-task-manager",r["selected"])
+    def test_exact_trigger_phrase_selects(self):
+        r=self._qc().measure("ffmpeg",budget_tokens=600)
+        self.assertIn("capri-ffmpeg-video",r["selected"])
+    def test_evidence_gate_opt_out(self):
+        r=self._qc().measure("check my task list",budget_tokens=600,evidence_gate=False)
+        self.assertIn("capri-windows-task-manager",r["selected"])
