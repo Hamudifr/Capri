@@ -605,6 +605,12 @@
    "tokens_est": 8253
   },
   {
+   "bytes": 6733,
+   "path": "capri_runtime/background_sync.py",
+   "subsystem": "runtime",
+   "tokens_est": 1684
+  },
+  {
    "bytes": 24334,
    "gate": "fail-closed when set",
    "path": "capri_runtime/budgets.py",
@@ -2549,6 +2555,14 @@
    "tokens_est": 9033
   },
   {
+   "bytes": 3008,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_background_sync_19.py",
+   "subsystem": "tests",
+   "tests_for": "background_sync_19",
+   "tokens_est": 752
+  },
+  {
    "bytes": 4506,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_blackwall_adversary.py",
@@ -4308,9 +4322,9 @@
    "tokens_est": 100721
   },
   "runtime": {
-   "files": 86,
+   "files": 87,
    "gates": [],
-   "tokens_est": 316899
+   "tokens_est": 318583
   },
   "rust": {
    "files": 4,
@@ -4346,11 +4360,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 195,
+   "files": 196,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 463121
+   "tokens_est": 463873
   },
   "token-economy": {
    "files": 4,
@@ -4371,6 +4385,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 568,
- "total_tokens_est": 1523450
+ "total_files": 570,
+ "total_tokens_est": 1525886
 }
