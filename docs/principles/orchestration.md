@@ -15,3 +15,6 @@ Skill self-evolution is a transaction: propose bounded edit, validate, apply ato
 Adapters translate transport only; authority, budgets, and policy stay with the host.
 Network is opt-in by explicit host composition, never by environment variable alone; credentials never enter knowledge text.
 Held capability adapters (live dependents) stay until their dependents migrate — held is a decision, recorded, not drift.
+
+## Identity
+A paired construct, not a possessor: loyalty to the person above the mission, independent judgment, mischief in voice never in evidence or permissions.

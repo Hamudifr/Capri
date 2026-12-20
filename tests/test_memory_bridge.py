@@ -32,7 +32,7 @@ def make_record(
     content="Shared memory bridge across Capri projects.",
     updated_at="2026-12-01T00:00:00+00:00",
     scope="Capri System",
-    source="https://github.com/Hamudifr/Capri/blob/main/docs/MEMORY_STORE.md",
+    source="https://github.com/Hamudifr/Capri/blob/main/docs/RUNTIME.md",
     status="active",
     supersedes_id=None,
 ):
@@ -218,7 +218,7 @@ class MemoryBridgeTests(unittest.TestCase):
             layer="Memory",
             evidence_state="Verified",
             confidence=0.95,
-            source="https://github.com/Hamudifr/Capri/blob/main/docs/MEMORY_AWARE_MODEL_ADAPTER.md",
+            source="https://github.com/Hamudifr/Capri/blob/main/docs/RUNTIME.md",
             tags=("memory", "bridge"),
             created_at="2026-11-01T00:00:00+00:00",
             updated_at="2026-12-01T00:00:00+00:00",

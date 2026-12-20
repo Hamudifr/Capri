@@ -1,4 +1,4 @@
-# Repo revamp manifest — WARM, current, staged execution
+# Repo revamp manifest — COLD, complete 2026-12-20, search only
 Verdict: compile knowledge to short general .md, keep only code that runs/enforces/proves, delete trash. Approved by Hamudi 2026-12-20 ("do what you think is the best").
 
 ## Keep
@@ -32,3 +32,5 @@ Each stage: exact-head CodeQL + Repository contract green, squash, verify main. 
 - Benchmarks stage (#496): non-CI benchmarks/evals/research/labs/tools + their tests/workflows deleted; evidence compiled into docs/principles/benchmarks-evidence.md. Kept: benchmarks/__init__.py, memory_retrieval, knowledge_graph.
 
 - C-rust stage (#498): c/, rust/ccel-core/, rust-toolchain.toml, c-migration/rust workflows, parity test deleted; CodeQL python+javascript-typescript only. Separate-repo candidate: systems c/rust. Required-checks strand risk: unverified server-side (connector does not expose branch protection).
+
+- Docs stage (#493) + final index: unique facts compiled into docs/RUNTIME.md, HOST_GATE_WIRING, EVAL_HARNESS, principles, CONTRIBUTING; docs sprawl deleted; README/docs index/OVERVIEW slimmed; atlas.json generation stripped, AI_ATLAS regenerated. Revamp complete; holds remain as recorded. Projects = separate repos; no long-lived project branches.

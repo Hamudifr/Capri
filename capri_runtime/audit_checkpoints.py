@@ -2,7 +2,7 @@
 
 Implements the typed signer/verifier/checkpoint-store contracts, the immutable
 domain-separated composite envelope, and the verifier-first checks described in
-``docs/NEXUS_PROTECTED_AUDIT_CHECKPOINTS.md``. The envelope binds the durable
+``docs/HOST_GATE_WIRING.md``. The envelope binds the durable
 worker-registry event chain and the host lifecycle audit chain under one scope
 so neither stream can be substituted for the other.
 

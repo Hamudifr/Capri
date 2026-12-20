@@ -71,8 +71,6 @@ ROUTES: dict[str, dict[str, Any]] = {
                                    "heartbeat", "snapshot", "notion"],
                       "files": ["capri_runtime/notion_memory.py", "capri_runtime/memory.py",
                                 "AGENTS.md"]},
-    "distill-arena": {"keywords": ["distill", "arena", "332", "341", "342", "slice"],
-                      "files": ["docs/DISTILL_RESEARCH_INDEX.md", "AGENTS.md"]},
     "skills": {"keywords": ["skill", "adoption", "evolution", "swarm", "solver", "sat", "knapsack", "tsp", "coloring"],
                "files": ["docs/principles/search-optimization.md", "docs/principles/orchestration.md",
                          "capri_core/skill_validation.py"]},
@@ -168,7 +166,7 @@ LESSONS: list[dict[str, str]] = [
     {"id": "L6-optional-dep", "lesson": "Heavy deps optional: guarded import, fail closed, optional extra (PyNaCl pattern).",
      "eval": "tests/test_provenance_lifecycle.py skip-honest"},
     {"id": "L7-distill-closure", "lesson": "One subsystem per main-based PR; closure + blob SHAs; decouple unlanded imports host-injected.",
-     "eval": "atlas routes distill-arena; tracker inventory"},
+     "eval": "tracker inventory; one subsystem per PR"},
     {"id": "L8-evidence-record", "lesson": "Evidence images in PR comment/ledger, not unsolicited in chat.",
      "eval": "eval_harness evidence-link gate"},
     {"id": "L9-atlas-first", "lesson": "Read atlas + context packet before tree; smallest high-signal context; search before fetch.",
@@ -368,7 +366,7 @@ def context_packet(atlas: dict[str, Any], query: str, budget: int = 8000) -> dic
 def render_markdown(atlas: dict[str, Any]) -> str:
     lines = ["# AI Atlas — read this before the tree", "",
              "Generated deterministically by `capri_runtime/repo_atlas.py`.",
-             "Machine-readable twin: `docs/atlas.json`. Token costs are chars/4 estimates.", "",
+             "Token costs are chars/4 estimates.", "",
              f"Repo: **{atlas['total_files']} files, ~{atlas['total_tokens_est']:,} tokens** naive full read.", "",
              "## 60-second AI start", "",
              "1. `AGENTS.md` Golden Rules + mandatory cross-AI gate (claim before work).",
@@ -390,29 +388,15 @@ def render_markdown(atlas: dict[str, Any]) -> str:
     for l in atlas["lessons"]:
         lines.append(f"- **{l['id']}**: {l['lesson']} Eval: {l['eval']}")
     lines += ["", "## Branch hygiene", "",
-              "425 remote branches observed 2026-12-19: fix 128, feat/feature 121, docs 46,",
-              "research 40, distill 18 (merged slices, deletable candidates), capri-termux-claim 22",
-              "(likely stale), arena 2 (trackers #332 stack, keep). Delete nothing without Hamudi",
-              "explicit approval; inventory in PR/issue comment.", ""]
+              "Projects are separate repos; main holds sections/groups; branches are",
+              "short-lived PR branches deleted after merge. Keep main + open-PR heads only.", ""]
     return "\n".join(lines)
 
 
-def verify_atlas(root: Path, json_path: Path, md_path: Path) -> list[str]:
-    """Return drift errors; empty means atlas.json + AI_ATLAS.md are current.
-
-    Fails closed on: missing route files (a route naming a file that no
-    longer exists), atlas.json drift, and AI_ATLAS.md drift. Missing or
-    unreadable generated files are errors, never silently regenerated.
-    """
+def verify_atlas(root: Path, md_path: Path) -> list[str]:
+    """Return drift errors; empty means AI_ATLAS.md is current."""
     atlas = build_atlas(root)
     errors = [f"missing route file: {m}" for m in atlas["missing_route_files"]]
-    try:
-        current_json = json_path.read_text(encoding="utf-8")
-    except OSError as exc:
-        errors.append(f"atlas json unreadable: {exc}")
-    else:
-        if current_json != json.dumps(atlas, indent=1, sort_keys=True) + "\n":
-            errors.append("atlas.json stale: regenerate")
     try:
         current_md = md_path.read_text(encoding="utf-8")
     except OSError as exc:
@@ -427,9 +411,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="repo_atlas")
     sub = ap.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("generate"); g.add_argument("--root", default=".")
-    g.add_argument("--out-md", default="docs/AI_ATLAS.md"); g.add_argument("--out-json", default="docs/atlas.json")
+    g.add_argument("--out-md", default="docs/AI_ATLAS.md")
     v = sub.add_parser("verify"); v.add_argument("--root", default=".")
-    v.add_argument("--json", default="docs/atlas.json")
     v.add_argument("--md", default="docs/AI_ATLAS.md")
     p = sub.add_parser("packet"); p.add_argument("query"); p.add_argument("--root", default=".")
     p.add_argument("--budget", type=int, default=8000)
@@ -438,10 +421,9 @@ def main(argv: list[str] | None = None) -> int:
     atlas = build_atlas(root)
     if args.cmd == "generate":
         Path(args.out_md).write_text(render_markdown(atlas), encoding="utf-8")
-        Path(args.out_json).write_text(json.dumps(atlas, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         print(f"atlas: {atlas['total_files']} files ~{atlas['total_tokens_est']} tokens")
     elif args.cmd == "verify":
-        errors = verify_atlas(root, Path(args.json), Path(args.md))
+        errors = verify_atlas(root, Path(args.md))
         if errors:
             for error in errors:
                 print(error, file=sys.stderr)

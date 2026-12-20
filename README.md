@@ -26,8 +26,7 @@ python -m unittest discover -s tests
 
 ## Status
 
-Experimental personal project. The runtime is a CLI (`capri`); it is not a
-hosted service.
+Experimental personal project, revamp-compiled 2026-12-20: sections/groups in main, projects in separate repos, branches short-lived PR only. The runtime is a CLI (`capri`); it is not a hosted service. Release gate not met for public production.
 
 ## Documentation
 
@@ -35,5 +34,7 @@ hosted service.
 - [Docs index](docs/README.md) — every document, grouped
 - [Golden rules](docs/GOLDEN_RULES.md) — quality before implementation
 - [AI Atlas](docs/AI_ATLAS.md) — subsystem map for agents
-- [Roadmap](docs/CAPABILITY_ROADMAP.md)
+- [Skills catalog](skills/CATALOG.md) — fetch one skill, stop
+- [Principles](docs/principles/) — compiled general rules
+- [Runtime contracts](docs/RUNTIME.md)
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)

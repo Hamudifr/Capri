@@ -82,11 +82,10 @@ class RepoAtlasTests(unittest.TestCase):
         md = render_markdown(self.atlas)
         self.assertIn("60-second AI start", md)
         self.assertIn("Lessons -> eval loop", md)
-        out_md, out_json = self.root / "AI_ATLAS.md", self.root / "atlas.json"
+        out_md = self.root / "AI_ATLAS.md"
         self.assertEqual(main(["generate", "--root", str(self.root),
-                               "--out-md", str(out_md), "--out-json", str(out_json)]), 0)
-        verify_args = ["verify", "--root", str(self.root), "--json", str(out_json),
-                       "--md", str(out_md)]
+                               "--out-md", str(out_md)]), 0)
+        verify_args = ["verify", "--root", str(self.root), "--md", str(out_md)]
         self.assertEqual(main(verify_args), 0)
         (self.root / "capri_runtime" / "tools.py").write_text("changed\n" * 200)
         self.assertEqual(main(verify_args), 1)
@@ -168,15 +167,15 @@ class RepoAtlasTests(unittest.TestCase):
         self.assertIsNone(packet["savings_ratio"])
 
     def test_verify_fails_on_missing_route_file_and_md_drift(self):
-        out_md, out_json = self.root / "AI_ATLAS.md", self.root / "atlas.json"
+        out_md = self.root / "AI_ATLAS.md"
         self.assertEqual(main(["generate", "--root", str(self.root),
-                               "--out-md", str(out_md), "--out-json", str(out_json)]), 0)
-        self.assertEqual(verify_atlas(self.root, out_json, out_md), [])
+                               "--out-md", str(out_md)]), 0)
+        self.assertEqual(verify_atlas(self.root, out_md), [])
         out_md.write_text(out_md.read_text() + "\ndrift\n")
         self.assertTrue(any("AI_ATLAS.md" in e
-                            for e in verify_atlas(self.root, out_json, out_md)))
+                            for e in verify_atlas(self.root, out_md)))
         (self.root / "capri_runtime" / "trust_boundary.py").unlink()
-        errors = verify_atlas(self.root, out_json, out_md)
+        errors = verify_atlas(self.root, out_md)
         self.assertTrue(any("missing route file" in e for e in errors), errors)
 
 
