@@ -40,7 +40,7 @@ class Candidate:
     def probability(self): return self.amplitude**2
 
 class QuantumControl:
-    def __init__(self, skills, *, half_life_days=30.0, feedback=None, desaturated_relevance=True, denominator_cap=12.0):
+    def __init__(self, skills, *, half_life_days=30.0, feedback=None, desaturated_relevance=True, denominator_cap=8.0):
         skills=tuple(skills)
         if isinstance(half_life_days,bool) or not isinstance(half_life_days,(int,float)) or not math.isfinite(half_life_days) or half_life_days<=0:
             raise ValueError("half_life_days must be a positive finite number")
@@ -138,8 +138,12 @@ class QuantumControl:
         # vs ~7 median English-only) sits under the abstention floor even
         # when ranked first. Soft-cap only the excess above the reference
         # breadth: eff = cap + (cap/3)*tanh((total-cap)/(cap/3)), asymptote
-        # cap*4/3. Totals at/below cap are unchanged, so narrow registries
-        # keep exact prior scoring. denominator_cap=None disables.
+        # cap*4/3. Default cap 8 = English-only registry median total
+        # (7.46) rounded up: the reference breadth itself, so a broad
+        # German+stemmed registry is scored against English breadth, not
+        # 1.6x it (cap 12 left EN recall diluted 0.928->0.902; cap 8
+        # restored 0.931 exposed / fresh-held-out EN >= old, DE 1.000).
+        # Totals at/below cap are unchanged. denominator_cap=None disables.
         eff_total=total
         if self.denominator_cap is not None and total>self.denominator_cap:
             span=self.denominator_cap/3.0
