@@ -112,6 +112,10 @@ class RepoAtlasTests(unittest.TestCase):
                 ("recall retrieval claim heartbeat", "capri_runtime/memory.py"),
                 ("execution chronology ledger registry",
                  "capri_runtime/notion_memory.py"),
+                ("superposition interference decoherence",
+                 "capri_runtime/quantum_control.py"),
+                ("abstention amplitude entanglement dependency",
+                 "capri_runtime/quantum_control.py"),
                 ("actions checks codeql squash pull", "AGENTS.md"),
                 ("ci pr", "AGENTS.md")]:
             packet = context_packet(self.atlas, query, budget=4000)
