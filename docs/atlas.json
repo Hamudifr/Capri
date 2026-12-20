@@ -587,6 +587,12 @@
    "tokens_est": 6576
   },
   {
+   "bytes": 6272,
+   "path": "capri_runtime/ai_regression_testing.py",
+   "subsystem": "runtime",
+   "tokens_est": 1568
+  },
+  {
    "bytes": 2464,
    "path": "capri_runtime/atomic_publish.py",
    "subsystem": "runtime",
@@ -2458,6 +2464,14 @@
    "tokens_est": 4127
   },
   {
+   "bytes": 4883,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_ai_regression_testing.py",
+   "subsystem": "tests",
+   "tests_for": "ai_regression_testing",
+   "tokens_est": 1221
+  },
+  {
    "bytes": 1048,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_atlas_packet_benchmark.py",
@@ -4168,9 +4182,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 81,
+   "files": 82,
    "gates": [],
-   "tokens_est": 307860
+   "tokens_est": 309428
   },
   "rust": {
    "files": 4,
@@ -4206,11 +4220,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 188,
+   "files": 189,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 454714
+   "tokens_est": 455935
   },
   "token-economy": {
    "files": 3,
@@ -4231,6 +4245,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 553,
- "total_tokens_est": 1501385
+ "total_files": 555,
+ "total_tokens_est": 1504174
 }
