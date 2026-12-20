@@ -1145,6 +1145,12 @@
    "tokens_est": 2421
   },
   {
+   "bytes": 3643,
+   "path": "capri_runtime/signed_approval.py",
+   "subsystem": "runtime",
+   "tokens_est": 911
+  },
+  {
    "bytes": 8455,
    "path": "capri_runtime/skill_comply.py",
    "subsystem": "runtime",
@@ -3592,6 +3598,14 @@
    "tokens_est": 1851
   },
   {
+   "bytes": 2192,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_signed_approval_19.py",
+   "subsystem": "tests",
+   "tests_for": "signed_approval_19",
+   "tokens_est": 548
+  },
+  {
    "bytes": 5879,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_skill_adoption_security.py",
@@ -4246,9 +4260,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 85,
+   "files": 86,
    "gates": [],
-   "tokens_est": 315329
+   "tokens_est": 316240
   },
   "rust": {
    "files": 4,
@@ -4284,11 +4298,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 193,
+   "files": 194,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 461282
+   "tokens_est": 461830
   },
   "token-economy": {
    "files": 3,
@@ -4309,6 +4323,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 564,
- "total_tokens_est": 1517964
+ "total_files": 566,
+ "total_tokens_est": 1519423
 }
