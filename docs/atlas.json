@@ -1096,10 +1096,10 @@
    "tokens_est": 2073
   },
   {
-   "bytes": 21947,
+   "bytes": 25815,
    "path": "capri_runtime/repo_atlas.py",
    "subsystem": "runtime",
-   "tokens_est": 5487
+   "tokens_est": 6454
   },
   {
    "bytes": 5680,
@@ -3499,12 +3499,12 @@
    "tokens_est": 1352
   },
   {
-   "bytes": 8138,
+   "bytes": 9331,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_repo_atlas.py",
    "subsystem": "tests",
    "tests_for": "repo_atlas",
-   "tokens_est": 2035
+   "tokens_est": 2333
   },
   {
    "bytes": 2519,
@@ -4324,7 +4324,7 @@
   "runtime": {
    "files": 87,
    "gates": [],
-   "tokens_est": 319791
+   "tokens_est": 320758
   },
   "rust": {
    "files": 4,
@@ -4364,7 +4364,7 @@
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 465080
+   "tokens_est": 465378
   },
   "token-economy": {
    "files": 4,
@@ -4386,5 +4386,5 @@
   }
  },
  "total_files": 570,
- "total_tokens_est": 1528301
+ "total_tokens_est": 1529566
 }
