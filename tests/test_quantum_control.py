@@ -195,3 +195,33 @@ class DepthTierTests(unittest.TestCase):
         amps={c.skill.name:c.amplitude for c in qc.superposition("alpha")}
         self.assertLess(amps["s-router"],amps["s-workflow"])
         self.assertLess(amps["s-workflow"],amps["s-full"])
+
+class SoftDependencyTests(unittest.TestCase):
+    def _qc(self,owner_cost=300,owner_perms=()):
+        return QuantumControl([
+          Skill("specialist",("thumbnail pops tiny",),"media",300,soft_depends_on=("owner",)),
+          Skill("owner",("thumbnail image creation picture artwork generation media visual",),"media",owner_cost,permissions=owner_perms),
+          Skill("noise",("cooking pasta dinner",),"food",300)])
+    def test_soft_owner_admitted_below_floor(self):
+        # owner relevance for the specialist task is below the abstention
+        # floor, yet soft admission + boost selects it after specialist.
+        r=self._qc().measure("thumbnail pops tiny",budget_tokens=1000)
+        self.assertEqual(r["selected"][0],"specialist"); self.assertIn("owner",r["selected"])
+        self.assertTrue(any("soft-admitted-by:specialist" in x for t in r["trace"] for x in t["reasons"]))
+    def test_soft_never_forced_budget(self):
+        # owner cannot fit: specialist still selected, no rejection of it.
+        r=self._qc(owner_cost=900).measure("thumbnail pops tiny",budget_tokens=600)
+        self.assertIn("specialist",r["selected"]); self.assertNotIn("owner",r["selected"])
+    def test_soft_owner_permission_still_gated(self):
+        r=self._qc(owner_perms=("gate",)).measure("thumbnail pops tiny",budget_tokens=1000)
+        self.assertIn("specialist",r["selected"]); self.assertNotIn("owner",r["selected"])
+        self.assertIn(("owner","permission"),r["rejected"])
+    def test_soft_validation(self):
+        with self.assertRaises(ValueError):
+            QuantumControl([Skill("a",soft_depends_on=("missing",))])
+        with self.assertRaises(ValueError):
+            QuantumControl([Skill("a",soft_depends_on=("a",))])
+        with self.assertRaises(ValueError):
+            QuantumControl.from_json('[{"name":"a","soft_depends_on":"b"}]')
+        q=QuantumControl.from_json('[{"name":"a","soft_depends_on":["b"]},{"name":"b"}]')
+        self.assertEqual(q.skills["a"].soft_depends_on,("b",))
