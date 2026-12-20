@@ -1,4 +1,5 @@
 # Persistent run contract
+WARM, current T2 contract. Skill form: skills/capri-run-contract; code in capri-runtime.
 Code pointer: implementation in https://github.com/Hamudifr/capri-runtime (pinned 83bb8455); this doc is the compiled contract.
 
 Behavior copy of "persistent mode" (Astra-class agents), honest scope:

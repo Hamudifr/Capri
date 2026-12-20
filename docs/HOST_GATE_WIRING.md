@@ -1,4 +1,5 @@
 # Host-gate wiring — D1-D4 (#19 + #246)
+WARM, current T2 contract. Issues #19/#246 stay open host-gated; operated evidence, not closure.
 Code pointer: implementation in https://github.com/Hamudifr/capri-runtime (pinned 83bb8455); this doc is the compiled contract.
 
 Implemented recommended defaults, fail-closed. `HOST_GATE_READY` still

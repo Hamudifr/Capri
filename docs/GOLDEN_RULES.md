@@ -1,4 +1,5 @@
 # GOLDEN RULES — QUALITY BEFORE IMPLEMENTATION
+WARM, current. Precedence: AGENTS.md operational rules > this quality bar > contracts > principles detail.
 
 **This rule has priority over speed, convenience, and the urge to start coding immediately.**
 
