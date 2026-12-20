@@ -239,7 +239,7 @@ class QuantumControl:
                     if stem not in self._name_tokens[c.skill.name]: return False
                     if len(t)>=7: return True
                     # Brand-context: a 6-char name token bypasses only with
-                    # task context (>=2 tokens), when it is unique across
+                    # a task-context cue (below), when it is unique across
                     # registry name tokens and not a generic word
                     # (notion/vercel/gemini/ffmpeg yes; design/memory/
                     # visual/system/router/plugin/motion no). Brand alone
@@ -248,7 +248,16 @@ class QuantumControl:
                     # 0.350->0.440 @1000; one incidental-mention negative
                     # regressed (negatives abstain 8/12->7/12), recorded.
                     generic={"design","visual","memory","engine","skills","review","native","global","images","motion","plugin","recent","photos","driven","method","router","system","webapp","stitch"}
-                    return (len(t)==6 and tl not in generic and len(words)>=2
+                    # Task-context cue required, not merely >=2 tokens:
+                    # incidental mentions ("ich mag notion als app") must
+                    # not select. Cue = DE/EN action verb (imperative/
+                    # infinitive forms; third-person "nutzt" excluded) or
+                    # task object. Fresh held-out (32q, frozen first):
+                    # recall 0.875 unchanged, negative abstention
+                    # 4/16->12/16, precision up; exposed sets unchanged.
+                    cues={"trag","eintragen","anlegen","leg","ablegen","speicher","speichern","schreib","schreiben","aktualisieren","sortieren","oeffne","oeffnen","starten","deploy","verbinden","pruef","pruefen","schau","check","checken","generieren","frag","fragen","einrichten","bau","einbauen","extrahieren","mach","machen","umwandeln","konvertier","konvertieren","schneide","schneiden","kuerzen","nutz","nutzen","verwenden","erstellen","loeschen","aendern","such","suchen","lesen","laden","hochladen","veroeffentlichen","pausieren","konfigurieren","installieren","reparieren","fix","seite","datenbank","eintrag","projekt","build","domain","deployment","api","schluessel","key","bot","tonspur","video","format","clip","datei","file","page","database","entry","project","status","kosten","embedding","suche","search","zusammenfassung","write","save","update","sort","open","start","connect","generate","ask","setup","extract","make","convert","cut","trim","use","create","delete","change","read","upload","publish","pause","configure","install","add","put","store","record","log"}
+                    raw={self._stem(w) for w in re.findall(r"[a-z0-9]+",task.lower())}
+                    return (len(t)==6 and tl not in generic and bool(raw & cues)
                             and sum(1 for toks in self._name_tokens.values() if stem in toks)==1)
                 exact=any(exact_trigger(t) for t in c.skill.triggers if t)
                 return len(matched)>=2 or exact
