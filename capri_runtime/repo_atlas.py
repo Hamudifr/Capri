@@ -238,14 +238,13 @@ def context_packet(atlas: dict[str, Any], query: str, budget: int = 8000) -> dic
     if pool:
         pool = [e for e in pool if e["score"] >= 0.6 * pool[0]["score"]]
     cap = -(-budget // min(4, len(pool))) if pool and budget else 0
-    chosen, spent, any_truncated = [], 0, False
+    chosen, spent = [], 0
 
     def take(e: dict[str, Any], limit: int) -> None:
-        nonlocal spent, any_truncated
+        nonlocal spent
         cost = by_path[e["path"]]["tokens_est"]
         charged = min(cost, limit, budget - spent)
         truncated = charged < cost
-        any_truncated = any_truncated or truncated
         chosen.append({**e, "tokens_est": charged, "full_tokens_est": cost,
                        "truncated": truncated,
                        "subsystem": by_path[e["path"]]["subsystem"],

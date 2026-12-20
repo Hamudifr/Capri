@@ -1090,10 +1090,10 @@
    "tokens_est": 2073
   },
   {
-   "bytes": 20564,
+   "bytes": 20476,
    "path": "capri_runtime/repo_atlas.py",
    "subsystem": "runtime",
-   "tokens_est": 5141
+   "tokens_est": 5119
   },
   {
    "bytes": 5680,
@@ -1349,6 +1349,12 @@
    "path": "digest.py",
    "subsystem": "root",
    "tokens_est": 2514
+  },
+  {
+   "bytes": 941,
+   "path": "digest_results.jsonl",
+   "subsystem": "root",
+   "tokens_est": 236
   },
   {
    "bytes": 8528,
@@ -4269,14 +4275,14 @@
    "tokens_est": 25678
   },
   "root": {
-   "files": 61,
+   "files": 62,
    "gates": [],
-   "tokens_est": 100677
+   "tokens_est": 100913
   },
   "runtime": {
    "files": 86,
    "gates": [],
-   "tokens_est": 316553
+   "tokens_est": 316531
   },
   "rust": {
    "files": 4,
@@ -4337,6 +4343,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 568,
- "total_tokens_est": 1522586
+ "total_files": 569,
+ "total_tokens_est": 1522800
 }
