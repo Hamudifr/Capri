@@ -116,6 +116,10 @@ class RepoAtlasTests(unittest.TestCase):
                  "capri_runtime/quantum_control.py"),
                 ("abstention amplitude entanglement dependency",
                  "capri_runtime/quantum_control.py"),
+                ("worker lease claim heartbeat expiry",
+                 "capri_runtime/worker_registry.py"),
+                ("idempotent task lease fencing token",
+                 "capri_runtime/worker_registry.py"),
                 ("actions checks codeql squash pull", "AGENTS.md"),
                 ("ci pr", "AGENTS.md")]:
             packet = context_packet(self.atlas, query, budget=4000)
