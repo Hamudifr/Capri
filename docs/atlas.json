@@ -624,6 +624,12 @@
    "tokens_est": 3468
   },
   {
+   "bytes": 8845,
+   "path": "capri_runtime/checkpoint_file_store.py",
+   "subsystem": "runtime",
+   "tokens_est": 2212
+  },
+  {
    "bytes": 1749,
    "path": "capri_runtime/checkpoint_host_policy.py",
    "subsystem": "runtime",
@@ -1472,11 +1478,11 @@
    "tokens_est": 901
   },
   {
-   "bytes": 1391,
+   "bytes": 1772,
    "gate": "subordinate to AGENTS.md + Protocol v1",
    "path": "docs/HOST_GATE_WIRING.md",
    "subsystem": "docs",
-   "tokens_est": 347
+   "tokens_est": 442
   },
   {
    "bytes": 18643,
@@ -2600,6 +2606,14 @@
    "subsystem": "tests",
    "tests_for": "check_probe",
    "tokens_est": 951
+  },
+  {
+   "bytes": 5108,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_checkpoint_file_store_246.py",
+   "subsystem": "tests",
+   "tests_for": "checkpoint_file_store_246",
+   "tokens_est": 1277
   },
   {
    "bytes": 951,
@@ -4193,7 +4207,7 @@
    "gates": [
     "subordinate to AGENTS.md + Protocol v1"
    ],
-   "tokens_est": 191535
+   "tokens_est": 191630
   },
   "eval": {
    "files": 7,
@@ -4232,9 +4246,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 84,
+   "files": 85,
    "gates": [],
-   "tokens_est": 313117
+   "tokens_est": 315329
   },
   "rust": {
    "files": 4,
@@ -4270,11 +4284,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 192,
+   "files": 193,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 459909
+   "tokens_est": 461186
   },
   "token-economy": {
    "files": 3,
@@ -4295,6 +4309,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 562,
- "total_tokens_est": 1513776
+ "total_files": 564,
+ "total_tokens_est": 1517360
 }

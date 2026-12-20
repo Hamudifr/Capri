@@ -20,5 +20,12 @@ never authorizes a write/restore; the host/Hamudi decision does.
   --outcome-only` records success/pass^k with tokens null and refuses
   usage/estimate args. Never backfill tokens from weekly percentages.
 
+`FileCheckpointStore` (`checkpoint_file_store.py`) is the durable
+host-local store: one private JSON history per scope, generation CAS
+under a file lock, atomic fsynced writes, corrupt/gapped/symlinked/
+world-readable state fails closed. It is durability, not an
+independently administered trust root -- signature verification plus
+the D2 digest export make tampering detectable.
+
 D5 branch deletion is intentionally not implemented here; it needs
 explicit authorization naming the branches.
