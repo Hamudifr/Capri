@@ -2,58 +2,32 @@
 name: capri-simulation-engine
 description: "Physics/universe simulations, N-body, galaxy/solar, orbital mechanics, WebGPU/WASM engines."
 ---
-# capri-simulation-engine — physics universe n-body gravity galaxy orbital simulation wasm webgpu engine
-**When:** building/improving physics & universe simulations for the user — N-body gravity, galaxy/solar-system sims, particle/SPH, orbital mechanics, simulation games/engines, WebGPU/WASM compute, realistic universe engine work. Load BEFORE coding a sim; route visuals through capri-image-creation/design, gameplay through capri-gamedev.
-**Born:** , the user directive: "note everything you learn notion and make skill of, look in GitHub and copying their codes that would help you a lot and improve after and much better them." Copy rule below is the license-gated form of that directive.
+# capri-simulation-engine — physics/universe simulation craft
+Use when: building/improving physics & universe simulations — N-body gravity, galaxy/solar sims, particle/SPH, orbital mechanics, simulation games/engines, WebGPU/WASM compute. Load BEFORE coding a sim; visuals via capri-image-creation/capri-design, gameplay via capri-gamedev.
+Not for: pretty renders with wrong physics, copying GPL/unlicensed code, framework-first builds.
+Core rules: units first, exaggerations stated · integrator by regime, drift measured · initial conditions are the realism · approximation with error budget + exact mode · validation suite + bench before improvement claims · licence-gated copy-improve only.
 
-## Copy / adapt / hold rule (non-negotiable)
-- **Copy code only from permissive licenses** (MIT/BSD/Apache-2.0) with attribution + license notice preserved in the file/repo, per-file provenance (repo, commit/path, license). Then improve: our tests, our interface, measured delta vs source.
-- **GPL/AGPL (e.g. REBOUND GPLv3): never copy code** into the user's projects. Concepts/algorithms from papers/docs may be reimplemented clean-room; cite the paper, not the GPL source.
-- **No license = all rights reserved: held.** Read for understanding of what exists; do not copy code or text. Pattern-level inspiration only, stated as held.
-- Paid-API-dependent sims/renderers: held (free/local first).
-- Every adoption records: source, license verified from LICENSE file (not search metadata — GitHub search returned license=None for all candidates ; verify by reading LICENSE), what was taken, what was improved, evidence.
+## Copy / adapt / hold (non-negotiable)
+Copy code only from permissive licences (MIT/BSD/Apache-2.0), attribution+notice preserved, per-file provenance (repo/path/licence); then improve with own tests/interface and measured delta vs source. GPL/AGPL: never copy code; concepts/algorithms from papers/docs reimplemented clean-room, cite paper not source. No licence = all rights reserved: held, pattern inspiration only, stated as held. Paid-API-dependent: held (free/local first). Verify licence from the licence file itself, not search metadata. Every adoption records source, licence, what taken, what improved, evidence. Full radar: `references/GITHUB-RADAR.md`.
+Adopted patterns (MIT, own implementation): galaxy collision + expanding-universe presets and settings/camera pattern; real-ephemeris initial conditions while keeping N-body live (perturbations stay physical, not Kepler playback); three.js scene patterns only when postprocessing/shaders justify weight over raw WebGL. Held directions noted as patterns only: best-in-class GPL integrators (reimplement Wisdom–Holman/adaptive from papers), unlicensed WebGPU-compute/SPH repos, unconfirmed-licence astronomy libs (never assume licence from memory).
 
-## GitHub radar (verified licenses)
-Adapted (MIT, concepts/patterns, own implementation):
-- **angeluriot/Galaxy_simulation** (211★, C++/OpenCL, MIT ©2024 Angel Uriot) — galaxy collision + expanding-universe presets, settings-menu + camera pattern. Adapt: collision preset (two disks, parabolic encounter) + Hubble-expansion mode into our WASM engine; improve: mobile touch + Barnes-Hut CPU (no OpenCL dependency), single-file offline.
-- **hyqzz/Solar-Wanderer** (799★, JS, MIT) — 1:1 real-time solar explorer, NASA-data ephemeris pattern. Adapt: real ephemeris initial conditions option; improve: keep N-body live (not just Kepler playback) so perturbations/collisions stay physical.
-- **mrdoob/three.js** (MIT) — WebGL scene/camera/controls patterns if rendering outgrows raw WebGL; currently raw WebGL is smaller (70KB single file) — adopt only when postprocessing/shaders justify it.
-Held:
-- **hannorein/rebound** (1176★, C, **GPLv3**) — best-in-class integrators (WHFast, IAS15, MERCURIUS). Code held; reimplement Wisdom–Holman / adaptive IAS15-style from published papers when planetary accuracy demands it.
-- **timokoesters/nbodysim** (512★ Rust), **nuzzles/nbody-wasm-sim** (252★ Rust/WebGPU), **pavelsevecek/OpenSPH** (257★ C++), **pentilm/StellarSolver** (362★ CUDA), **jshor/tycho** (114★ TS) — no LICENSE found at repo root → held for copying; WebGPU-compute and SPH directions noted as patterns only.
-- **jobovy/galpy** — license file not confirmed in this pass → held until verified (do not assume BSD from memory).
+## Engine shape (proven pattern)
+Freestanding core compiled native (tests) + WASM from same source; no JS physics mirror (browser runs real engine); single-file offline mobile HTML. 2D quadtree / 3D octree Barnes-Hut (θ slider, 0=exact), leapfrog KDK accel-cached / RK4 / Euler, softening ε, momentum-conserving merging, relativity toggle direct-only, external halo+bulge potential, tidal disruption, stellar temperature→blackbody colour, adaptive quality (pixel ratio/steps/trails from frame time), touch orbit/pinch/pan + spawn. Presets state units and exaggerations (radii) in UI/README. Honest limits stated: threading, body cap, smooth-potential vs live particles, scaled units, missing save/inspector — never claim realism beyond them.
 
-## Our engine state (the thing to improve)
-`~/workspace/universe-engine/` — C17 freestanding core, same file native tests + wasm32, no JS physics mirror (browser runs real engine), single-file offline mobile HTML.
-- 2D `src/engine.c` quadtree; 3D `src/engine3d.c` **octree Barnes-Hut** (θ slider, 0=exact), leapfrog KDK accel-cached / RK4 / Euler, softening ε, momentum-conserving merging, 1PN relativity toggle (direct only), Plummer dark-halo+bulge external potential, tidal disruption→debris+accretion glow, stellar T∝M^0.505 blackbody colors, adaptive quality (pixel ratio/steps/trails from frame time), touch orbit/pinch/pan + slingshot spawn.
-- Presets: Solar (real AU/M☉, G=4π², inclinations, belt, barycentre Sun; radii exaggerated—stated), Binary, Galaxy (exp disk+bulge+halo+SMBH, flat rotation v ratio 1.04 measured), Cluster, Figure-8 exact, Disk, Black hole tidal, Empty.
-- Evidence bar already met: 12 native tests (energy drift 2.6e-12 inclined, BH θ=0.7 force err 1.2%, momentum 4.6e-13, Earth 1.002AU@1yr, 1PN precession vs Newtonian ~0, figure-8 return), bench galaxy 1881 bodies 6.95ms native / ~6.3ms WASM. Evidence renders from real WASM positions in `evidence/`, not chat.
-- Honest limits: CPU single-thread, max 8192, 1PN test-particle direct-only, smooth halo potential (not live DM), scaled galaxy units, tidal only extended bodies, no save/load/inspector.
-
-## Simulation craft (general, transferable)
-1. **Units first.** Pick unit system where G is clean (AU/M☉/yr → G=4π²; galaxy scaled units stated). Never mix SI into the integrator; convert at edges. State every exaggeration (radii) in UI/README.
-2. **Integrator by regime:** leapfrog/symplectic default (bounded energy error); RK4 for short high-accuracy; Wisdom–Holman for Kepler-dominated planetary; adaptive (IAS15-style) for close encounters; Euler only as teaching contrast. Measure energy drift per integrator — numbers, not vibes (ours: Euler 3.7e-4 / leapfrog 3.3e-7 / RK4 8.9e-10, 2D).
-3. **Force approximation with error budget:** Barnes-Hut θ trades force error vs speed; verify θ error vs direct on the actual preset (ours 1.2% @θ=0.7 BH) and expose θ=0 exact mode. Softening ε prevents singular slingshots; tune vs timestep, document.
-4. **Initial conditions are the realism.** Real masses/distances/inclinations/ephemeris, barycentre correction, enclosed-mass circular speeds for disks, flat-rotation halo mass solved not guessed. A pretty render with wrong ICs is slop.
-5. **Collisions:** momentum-conserving merge, volume radius; stellar systems default collisions OFF (stars rarely collide) — physical honesty over chaos, toggle for fun.
-6. **External potentials** (halo/bulge) for unresolved mass; label smooth-potential vs live particles honestly.
-7. **Determinism:** seeded RNG presets, fixed dt option, reproducible tests (figure-8 period return, orbit closure) as regression gates.
-8. **Performance:** SoA arrays, no allocation in step loop, accel caching in leapfrog, octree rebuild cost measured; bench ms/step at preset scale native + WASM; adaptive quality from frame time on mobile; single-file offline beats framework weight.
-9. **Validation suite minimum:** energy/momentum drift, known-orbit closure, force-approx error, merging conservation, cap/boundary, finite positions after N steps, rotation-curve or domain observable. Screenshot evidence from real positions.
-10. **Mobile UX:** touch orbit/pinch/pan, spawn in camera plane, options panel collapsible, HUD bodies/fps/time, works offline, no install.
+## Craft
+1. Units first: system where G is clean (AU/solar-mass/year → G=4π²; galaxy scaled units stated); convert at edges, never mix SI into integrator.
+2. Integrator by regime: leapfrog/symplectic default (bounded energy error); RK4 short high-accuracy; Wisdom–Holman Kepler-dominated planetary; adaptive close encounters; Euler teaching contrast only. Measure energy drift per integrator — numbers, not vibes.
+3. Force approximation: Barnes-Hut θ trades error vs speed; verify θ error vs direct on actual preset, expose θ=0 exact. Softening ε prevents singular slingshots; tune vs timestep, document.
+4. Initial conditions: real masses/distances/inclinations/ephemeris, barycentre correction, enclosed-mass circular speeds for disks, halo mass solved for flat rotation not guessed. Pretty render + wrong ICs = slop.
+5. Collisions: momentum-conserving merge, volume radius; stellar systems collisions OFF by default (stars rarely collide), toggle for fun.
+6. External potentials for unresolved mass, labelled smooth vs live honestly.
+7. Determinism: seeded RNG presets, fixed-dt option, reproducible closure tests (figure-8 return, orbit closure) as regression gates.
+8. Performance: SoA arrays, no allocation in step loop, accel caching, tree rebuild cost measured; bench ms/step at preset scale native+WASM; adaptive quality on mobile; single-file offline beats framework weight.
+9. Validation minimum: energy/momentum drift, known-orbit closure, force-approx error, merging conservation, cap/boundary, finite positions after N steps, domain observable (rotation curve etc.). Evidence renders from real engine positions, in records not chat.
+10. Mobile UX: touch orbit/pinch/pan, spawn in camera plane, collapsible options, HUD bodies/fps/time, offline, no install.
 
 ## Improvement queue (ranked, better-than-source)
-1. Galaxy-collision + expanding-universe presets (adapted MIT Galaxy_simulation concept, our octree/mobile) — visible wow, cheap.
-2. Save/load state + body inspector (tap body: mass/velocity/orbit elements) — most-requested sim UX, enables experiments.
-3. Wisdom–Holman symplectic Kepler integrator clean-room from papers (REBOUND-class accuracy without GPL code) + close-encounter switch.
-4. WebGPU compute force pass with CPU fallback (pattern noted from held repos; own implementation) — 10–50× bodies if device supports, adaptive.
-5. Live dark-matter particles option vs smooth halo; SPH-lite gas disk (pressure + cooling toy) — realism jump, own code.
-6. Real ephemeris ICs (MIT Solar-Wanderer pattern) + asteroid/comet catalog subset.
-7. Block/adaptive timesteps; FMM only if Barnes-Hut error/speed actually blocks.
-8. Trails as GPU line strips, accretion disk shader, lensing postprocess — visual, after physics queue.
-Each: claim, tests first, bench before/after, Notion ledger + memory, the user taste gate on visuals.
+Galaxy-collision + expanding-universe presets · save/load + body inspector (mass/velocity/orbit elements) · Wisdom–Holman clean-room + close-encounter switch · WebGPU compute force pass with CPU fallback (own implementation) · live dark-matter particles vs smooth halo, SPH-lite gas disk · real ephemeris ICs + catalog subset · block/adaptive timesteps (FMM only if Barnes-Hut actually blocks) · GPU trails/accretion/lensing visuals after physics. Each: claim, tests first, bench before/after, ledger+memory record, user taste gate on visuals.
+Anti-patterns: GPL/unlicensed copy; JS mirror drifting from core; framework before need; unstated exaggeration; Euler default; stellar chaos sold as realistic; improvement without bench/test delta.
 
-## Anti-patterns
-Copying GPL/unlicensed code; JS physics mirror drifting from native core; framework-first (three.js before need); pretty render wrong physics; claiming realism with exaggerated radii/units unstated; Euler default; collisions-on stellar chaos as "realistic"; improvement claims without bench/test delta; evidence images unsolicited in chat.
-
-Provenance: own engine + learnings ; GitHub patterns above license-verified from LICENSE files that date; no copied code in this skill. Full audit: references/GITHUB-RADAR.md.
+Provenance: own engine + learnings; GitHub patterns licence-verified from licence files, no copied code in this skill; detail cold in `references/GITHUB-RADAR.md`.

@@ -2,38 +2,28 @@
 name: capri-character-image
 description: "Realistic character images, anime-to-real, portraits, DNA consistency. Load capri-image-creation first."
 ---
-# capri-character-image
-Use when: realistic/photorealistic character images, anime-to-real translations, character portraits, consistent character generation, fan-art portraits, image prompt briefs for a named character. Load capri-image-creation FIRST (general brief/references/composition/inspection/defect/feedback/eval system), then this specialist DNA layer BEFORE generating any character image for the user. the user : not just the character — general image creation learning/evolving/adapting.
-Provenance: created . the user Notion: "Photorealistic Image Prompting — Iteration & Adherence Notes" (437ac690-5d26-819e-b096-d2b72cf18297) + "Capri — Visual Production & 3D Asset Pipeline" (435ac690-5d26-81bf-9c7a-c65d50a8c819) + capri-thumbnail-media anti-slop doctrine. GitHub adopted adapted own words, MIT, per-skill no bulk: 0xzgbot/hermes-media-skill-pack character_consistency (Character DNA identity lock; LoRA/IP-Adapter/face-embedding stack NOT adopted — no local training, no face templates), hechucaixuanzhi/character-anchor-skill (golden reference gallery roles, face-first priority, allowed-variations). Held: Wayfinity/spicygen-skills (MIT text but paid adult API/credits), rondoflow cinematic (video-script scope, pattern only), any unverified-license prompt packs.
+# capri-character-image — character DNA specialist
+Use when: realistic/photorealistic character images, anime-to-real translation, portraits, consistent character generation, fan-art portraits, prompt briefs for a named character. Load capri-image-creation FIRST (brief/references/composition/inspection/defect/eval system), then this DNA layer BEFORE generating.
+Not for: generic image work without a character, filter evasion, face templates/LoRA training.
+Core rules: human/official reference first · identity anchors beat universal pretty · critique render not prompt, score adherence separately from realism · DNA written once, reused verbatim · adults as adults, no unbriefed sexualisation drift · copyrighted character = fan-work, no affiliation claim, no ripped assets.
 
-## Golden rules
-1. Human/official reference first. Generic AI beauty = slop. Specific character identity beats universal pretty.
-2. Critique the rendered artifact, not the prompt. Generation success ≠ brief adherence; score separately (Notion lesson: realism succeeded, wardrobe/scene drifted).
-3. Optimize for intended image, never filter evasion. Remove accidental ambiguity; do not disguise content.
-4. Copyrighted character = fan-work reference within platform rules; no ownership/affiliation claim, no ripped assets.
-5. Adult characters presented as adults. No sexualization drift beyond canonical design; wardrobe anchored positively, coherent scene cues.
+## Character DNA (write before generating, reuse verbatim)
+Identity anchors 5-8 non-negotiable: hair colour/length/style, eye colour, distinctive marks, signature outfit+colours, accessories, nails/makeup, build/age presentation. Face: shape/brow/nose/lips/default expression/age cues; realistic translation keeps proportions plausible, drops anime exaggeration (huge eyes, tiny nose) gradually — identity lives in anchors+silhouette, not eye size. Wardrobe lock: exact garments/fabric/opacity/structure/neckline/sleeves/silhouette/colours, stated positively and coherently; exclusions only protect, never carry brief. Allowed variations: pose/setting/lighting/crop. Confirm-first: outfit/hairstyle/age change, mark removal. Golden references 2-4 approved (front/three-quarter/close-up/full outfit) when available; missing views unknown, never fabricate turnaround. Optimize for intended image, never filter evasion; remove accidental ambiguity, don't disguise content.
 
-## Character DNA (write before generating, reuse verbatim every iteration)
-- Identity anchors (non-negotiable, 5-8): hair colour/length/style, eye colour, distinctive marks, signature outfit pieces+colours, accessories, nails/makeup, build/age presentation.
-- Face: shape, brow, nose, lips, expression default, age cues. Realistic translation: keep proportions plausible, preserve anchors, drop anime exaggeration (huge eyes, tiny nose) gradually — identity lives in anchors+silhouette, not eye size.
-- Wardrobe lock: exact garments, fabric, opacity, structure, neckline, sleeves, silhouette, colours. State positively and coherently; exclusions only protect, never carry the brief.
-- Allowed variations: pose, setting, lighting, crop. Requires-confirmation: outfit change, hairstyle change, age change, mark removal.
-- Golden references: when available 2-4 approved images (front, three-quarter, close-up, full outfit) passed as reference; mark missing views unknown, never fabricate turnaround.
-
-## Prompt structure (Notion order)
-Subject+DNA anchors → medium (photorealistic photograph, not anime/illustration/CGI) → wardrobe lock → setting (coherent, no contradictory cues) → pose/framing/camera → photography (lens, depth of field, light direction/softness) → realism details (skin texture, individual hair strands, fabric weave, realistic eyes, plausible hands) → hard constraints (short).
+## Prompt order
+Subject+DNA anchors → medium (photorealistic photograph, not anime/illustration/CGI — or named style finish) → wardrobe lock → setting (coherent, no contradictory cues) → pose/framing/camera → photography (lens, depth of field, light direction/softness) → realism details (skin texture, hair strands, fabric weave, realistic eyes, plausible hands) → short hard constraints.
 
 ## Procedure
 1. Brief: character, medium, one emotion/story, framing, use.
-2. References: official design/production sheet first; extract anchors; note steal/avoid.
-3. DNA sheet written; prompt built from it, anchors repeated.
-4. Generate draft(s): 3 meaningfully different concepts only when options wanted (different pose/setting/story, not recolors); else one strong.
-5. Inspect actual render: identity anchors present? face plausible? wardrobe exact? hands/anatomy? skin/hair/fabric realism? scene coherence? unrequested sexualization/drift? Score pass/fail/uncertain per criterion, don't average away critical fail.
-6. Iterate smallest high-impact defect; preserve what worked; compare same criteria; keep accepted retrievable; the user taste judges.
-7. Record DNA + feedback + winning prompt in Notion/memory so next generation starts consistent. No improvement claim without ≥2 inspected iterations.
+2. References: official design/production sheet first; extract anchors, steal/avoid. Named character: staged reference eye-verified, text-only recreation banned (capri-image-creation gates).
+3. DNA sheet written; prompt built from it, anchors repeated verbatim every iteration; image carries identity, text carries scene — vary ONE element per iteration.
+4. Generate: 3 different concepts only when options wanted (pose/setting/story, not recolours); else one strong draft. Complex secondary figure alone first.
+5. Inspect actual render: anchors present? face plausible? wardrobe exact? hands/anatomy? skin/hair/fabric realism? scene coherence? unrequested drift? Pass/fail/uncertain per criterion, critical fail not averaged away; side-by-side vs reference, region crops.
+6. Iterate smallest high-impact defect, preserve what worked, compare same criteria, keep accepted retrievable; max 2 re-rolls without new reference/route; user taste judges, self-pass unreliable.
+7. Record DNA + feedback + winning prompt in memory/records for consistency. No improvement claim without ≥2 inspected iterations.
+Anti-slop scan (fail = redesign): generic influencer face with character hair colour only; missing signature mark/outfit; anime eyes on realistic skin; plastic/airbrushed skin; unbriefed bedroom/boudoir drift; extra characters; text/watermark; prompt-length as art direction; uninspected generation shipped.
 
-## Anti-slop scan (fail = redesign)
-Generic influencer face with character hair colour only; missing signature mark/outfit; anime eyes on realistic skin; plastic skin/airbrush; bedroom/boudoir drift when not briefed; extra characters; text/watermark; prompt-length as art direction; uninspected generation shipped finished.
+## Worked DNA example (format fixture, adapt per character)
+Adult woman, youthful maintained appearance, fair skin, brown eyes, waist-length straight light-blonde hair, shoulder-length face-framing bangs, two loose low ponytails; small precise violet diamond forehead seal mandatory; red nails, soft pink lipstick; grass-green haori (back emblem only if back visible), grey sleeveless wrap top, dark obi sash, dark cropped trousers, heeled sandals; curvy athletic build, commanding mature expression, not cute/generic; coherent daylight editorial setting matching her world, no bedroom cues.
 
-## the character DNA
-Adult woman, youthful maintained appearance (in-story fifties, transformation), fair skin, brown eyes, waist-length straight light-blonde hair parted above forehead, shoulder-length face-framing bangs, two loose low ponytails. Violet diamond Yin Seal centre forehead — mandatory, small, precise. Red nail polish, soft pink lipstick. Signature outfit: grass-green haori coat (red circle + gamble kanji on back — only if back visible), grey sleeveless kimono-style wrap top, dark obi sash, dark cropped trousers, heeled sandals. Curvy athletic build, commanding Hokage presence, mature confident expression — not cute, not generic. Setting coherence: Hokage office / Hidden Leaf village / medical-nin context; daylight editorial, no bedroom cues.
+Provenance: own Notion photorealistic/visual-production doctrine (cold). MIT patterns adapted own words, per-skill: character-consistency DNA identity lock (LoRA/IP-Adapter/face-embedding stack rejected — no training, no face templates), golden-reference gallery roles + face-first priority + allowed variations. Held: paid-API/adult-credit skills, unverified-licence prompt packs.

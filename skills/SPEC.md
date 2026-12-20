@@ -36,3 +36,14 @@ Acquisition is not behavioral improvement. Knowledge must be retrieved, understo
 
 ## Proof
 Checker: ~/workspace/tools/skill-checks/capri-skill-creator/validate_skills.py (frontmatter, description sync, provenance, size, cross-refs, catalog sync). Catalog generated, never hand-edited. Every rule checkable: failure mode + eval fixture + stop rule; unproven depth labeled unproven until real use.
+
+## Fast-fetch text standard (all surfaces)
+Every text an AI may fetch follows one form, so the first lines already answer:
+- Line 1: what this is + tier (HOT always-loaded / WARM routed / COLD evidence search-only) + current or superseded.
+- Answer first: conclusion/rules before history; chronology only in cold evidence.
+- Headings by question or topic; keywords in headings for search; one idea per line; short lines over paragraphs.
+- General rule in canonical text; incident, person, character, project, date specifics stay cold and are pointed to, not copied.
+- One canonical home per fact; other surfaces link/point, never restate (restatement = duplicate = stale risk).
+- Replace in place when understanding changes; mark superseded, keep historical evidence cold.
+- Fetch order: short canonical -> one index/category -> one routed page/section -> stop. Budgets: start ~1.5k tok, topic ~4k, deep ~8k.
+- Plain Markdown natural language; no code/YAML/JSON as knowledge. Tables only for routing/comparison.
