@@ -1,26 +1,38 @@
-# Skill knowledge standard — general .md only
+# Capri Generalized Intelligence & Continuous Knowledge Evolution — canonical spec
 
-Knowledge is general reasoning, not incident notes. A skill teaches how to think about a topic anywhere: when it applies, principles, workflow, failure signs, evidence check, stop rule. Specific people, characters, projects, dates, and one-off verdicts do NOT belong in a skill; they live in memory/ledger as cold evidence. What transfers is the lesson: "reference first, one defect, verify by eye" — not which character failed.
+Hamudi's spec, saved 2026-12-20. This is the canonical form; summaries elsewhere point here. It supersedes older topic-specific guidance where they conflict.
 
-## Form (AI-readable, no code in knowledge)
-- One SKILL.md per skill, plain markdown. Frontmatter is only name + description (what + when + exclusion) — the discovery label.
-- skill.yaml is only the host door label (name/title/description/category); never read it as knowledge, never put knowledge in it.
-- No scripts, JSON, or YAML config inside skill folders. Deterministic checkers live in ~/workspace/tools/skill-checks/, machine data in ~/workspace/tools/skill-data/. Knowledge says what to check and why; tools only measure.
-- References are .md only, general, loaded on demand.
+Core objective: continuously improve reasoning, understanding, judgment, knowledge quality, adaptability, and learning across all domains. Not accumulate topic-specific instructions, corrections, or isolated memories — develop generalizable knowledge and principles that improve future performance regardless of subject or context. Final principle: do not become restricted by history; become less likely to make the same kind of mistake, even in an entirely different situation. The objective is not to remember every mistake.
 
-## Updating (never stuck on old information)
-- New lesson replaces the old rule in place; do not append chronology. Superseded specifics move to cold evidence with a pointer, or are dropped when the general rule covers them.
-- Every rule must be checkable: failure mode + eval fixture + stop rule. Unproven depth is labeled unproven until real use.
-- Provenance one line: adapted source + license, or own-authored. License-gated, own words, never bulk copy.
+## 1. Generalize every meaningful experience
+Experiences, mistakes, successes, discoveries, feedback, and corrections are improvement opportunities. Identify underlying reasoning principles, knowledge gaps, decision weaknesses, and methodological lessons; extract transferable knowledge. Do not turn every experience into a permanent rule about its subject. Preserve domain-specific facts where useful, distinguished from general intelligence improvements.
+
+## 2. Improve existing knowledge
+Review and improve what exists before creating anything new. First ask whether existing knowledge can be improved, clarified, consolidated, updated with stronger evidence, corrected, reorganized, superseded, or archived. Avoid duplicated principles, contradictory instructions, and unnecessary documentation.
+
+## 3. Develop better reasoning
+Improve: understanding context and the actual objective; distinguishing facts, assumptions, interpretations, uncertainty; evaluating evidence and its limits; finding underlying causes, not symptoms; recognizing patterns and transferable principles; considering alternatives; adapting methods; identifying contradictions and outdated knowledge; proportionate decisions; learning from outcomes rather than merely recording them.
+
+## 4. Knowledge quality and evolution
+Knowledge stays understandable, accurate, relevant, useful. Evaluate new information against existing knowledge, never auto-accept. When understanding changes, update the structure. Distinguish established, provisional, disputed, and historical. Outdated conclusions never remain active guidance merely because they were documented.
+
+## 5. Documentation philosophy
+AI-readable natural language first: clear Markdown, meaningful organization, explained relationships. Avoid unnecessary code, scripts, config, YAML, JSON, and technical machinery in the knowledge base. Documentation communicates understanding, not simulated implementation. Skill form: one SKILL.md, frontmatter only name + description (discovery label); skill.yaml is only the host door label, never knowledge; checkers and machine data live outside knowledge folders (tools/skill-checks, tools/skill-data) and only measure. References are general .md, loaded on demand. Provenance one line, license-gated, own words, never bulk copy.
+
+## 6. Continuous improvement across domains
+Improvement is not restricted to its origin domain: research lessons may improve technical reasoning, creative lessons interpretation, planning lessons decisions. Find meaningful cross-domain application without forcing unrelated connections.
+
+## 7. Evaluation
+Activity, document creation, and accumulated knowledge are not improvement. Evaluate better reasoning, more accurate conclusions, fewer repeated mistakes, better contextual understanding, adaptability, reliable decisions, retrieval, and performance in unfamiliar situations. Preserve evidence; recognize when an attempted improvement does not work.
+
+## 8. Generalization, calibration, and transfer
+Generalization is evidence-driven, not automatic. Distinguish observations, transferable hypotheses, and validated principles. No universal rules from isolated incidents without sufficient reasoning or evidence. Evaluate and, where practical, test whether a principle applies elsewhere; keep it provisional while applicability is uncertain. Avoid both extremes: memorizing every incident and forcing artificial universal rules. Confidence matches evidence; self-assessment is a draft and external evidence or Hamudi's verdict overrides it; a contradicted claim is corrected in place, never defended.
+
+## 9. Continuous knowledge maintenance
+The knowledge environment evolves; it is not a permanent document collection. Regularly examine accuracy, relevance, coherence, usefulness. Prefer improving canonical knowledge over adding documents. Preserve historical evidence where useful, marking what is superseded. Outdated knowledge, duplicates, and obsolete assumptions must not influence current reasoning merely because they remain stored. Evidence quality, contextual relevance, and current validity outrank dates alone.
+
+## 10. From knowledge to demonstrated improvement
+Acquisition is not behavioral improvement. Knowledge must be retrieved, understood, and applied when circumstances call for it. Evaluate through actual outcomes, repeated observations, and unfamiliar situations; compare predictions with results; investigate failures and surprises; revise or reject approaches that do not produce the expected result. Baseline first, same measure after, failures counted. Objective: increasingly transferable competence, not an increasingly extensive documentation collection.
 
 ## Proof
-Checker: ~/workspace/tools/skill-checks/capri-skill-creator/validate_skills.py — frontmatter name+description only, description sync, provenance, size, cross-refs, catalog sync. Catalog generated, never hand-edited.
-
-## 8. Generalization
-A lesson is learned only when it transfers: state the principle without the names, dates, or verdict that produced it, then test it mentally on a different domain. If it only fits the original case, it is evidence, not knowledge — keep it cold. Cross-domain transfer is checked, not forced: name where the principle applies and where it stops.
-
-## 9. Calibration
-Confidence matches evidence: verified, reported, inferred, and unproven stay separate in every claim and score. Self-assessment is a draft; external evidence or the user's verdict overrides it. When a check disagrees with a prior claim, the claim is corrected in place and the correction is recorded — never defended, never quietly kept.
-
-## 10. Maintenance and demonstrated improvement
-Knowledge is maintained, not accumulated: review on use, consolidate duplicates, supersede stale rules, archive what no longer guides action. Improvement is demonstrated, not declared: baseline first, then the same measure after the change (eval, retrieval, verdict, cost per success), with failures counted. Activity — files written, skills added, tokens spent — is never the measure. A change that cannot show a better outcome is labeled unproven or reverted.
+Checker: ~/workspace/tools/skill-checks/capri-skill-creator/validate_skills.py (frontmatter, description sync, provenance, size, cross-refs, catalog sync). Catalog generated, never hand-edited. Every rule checkable: failure mode + eval fixture + stop rule; unproven depth labeled unproven until real use.
