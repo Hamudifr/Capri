@@ -75,6 +75,7 @@ class T2(unittest.TestCase):
         broad=Skill("capri-broad",tuple(f"wort{i} begriff{i}" for i in range(30))+("zielwort",),"general",300)
         narrow=Skill("capri-narrow",("zielwort alpha beta",),"general",300)
         q=QuantumControl([broad,narrow])
+        self.assertEqual(q.denominator_cap,8.0)  # reference breadth default
         rel_broad=q._relevance("zielwort",broad)
         uncapped=QuantumControl([broad,narrow],denominator_cap=None)
         self.assertGreater(rel_broad,uncapped._relevance("zielwort",broad))
