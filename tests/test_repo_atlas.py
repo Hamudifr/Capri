@@ -58,6 +58,22 @@ class RepoAtlasTests(unittest.TestCase):
         self.assertGreater(packet["savings_ratio"], 0.8)
         self.assertTrue(all(f["why"] for f in packet["files"]))
 
+    def test_build_artifacts_never_scanned(self):
+        # CI pip-installs before tests: build/lib copies must not duplicate
+        # source modules in the atlas or packet routing.
+        dup = self.root / "build" / "lib" / "capri_runtime"
+        dup.mkdir(parents=True)
+        (dup / "trust_boundary.py").write_text("x = 1\n" * 100)
+        egg = self.root / "capri.egg-info"
+        egg.mkdir()
+        (egg / "SOURCES.txt").write_text("capri_runtime/trust_boundary.py\n")
+        atlas = build_atlas(self.root)
+        paths = [f["path"] for f in atlas["files"]]
+        self.assertFalse(any(p.startswith("build/") or ".egg-info" in p for p in paths))
+        packet = context_packet(atlas, "trust boundary", budget=2000)
+        self.assertIn("capri_runtime/trust_boundary.py",
+                      [f["path"] for f in packet["files"]])
+
     def test_packet_includes_lessons(self):
         packet = context_packet(self.atlas, "waiver honesty eval", budget=4000)
         self.assertTrue(any("waiver" in l["id"] for l in packet["lessons"]))

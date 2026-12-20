@@ -19,7 +19,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
-SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv"}
+# Build artifacts are copies of source (CI runs pip install before tests);
+# scanning them duplicates every module and poisons packet routing.
+SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "build", "dist"}
 BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf",
               ".zip", ".gz", ".woff", ".woff2", ".mp3", ".mp4", ".blend",
               ".pyc", ".so", ".dll", ".dylib", ".bin", ".db", ".sqlite"}
@@ -127,7 +129,8 @@ def scan(root: Path) -> list[dict[str, Any]]:
         if not path.is_file():
             continue
         rel = path.relative_to(root).as_posix()
-        if any(part in SKIP_DIRS for part in path.relative_to(root).parts):
+        if any(part in SKIP_DIRS or part.endswith(".egg-info")
+               for part in path.relative_to(root).parts):
             continue
         if path.name in {"atlas.json", "AI_ATLAS.md"}:  # generated; self-reference
             continue
