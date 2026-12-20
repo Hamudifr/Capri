@@ -122,6 +122,17 @@ class RepoAtlasTests(unittest.TestCase):
                  if f["path"] == "capri_runtime/trust_boundary.py"]
         self.assertTrue(all(f["score"] < 10 for f in trust))
 
+    def test_overlapping_routes_credit_keyword_once_per_file(self):
+        # memory-notion and notion-ledger share registry/heartbeat/claim;
+        # double-counting inflated shared files to 60 and hid exact
+        # filename matches under the relevance cutoff (held-out audit
+        # 2026-12-20, worker-lease query).
+        packet = context_packet(self.atlas, "registry heartbeat claim", budget=8000)
+        memory = [f for f in packet["files"]
+                  if f["path"] == "capri_runtime/memory.py"]
+        self.assertTrue(memory)
+        self.assertEqual(memory[0]["score"], 30)
+
     def test_no_match_savings_is_null(self):
         packet = context_packet(self.atlas, "zzqqxxyy nonexistentwidget", budget=8000)
         self.assertEqual(packet["status"], "no_match")
