@@ -735,6 +735,12 @@
    "tokens_est": 2027
   },
   {
+   "bytes": 7065,
+   "path": "capri_runtime/error_handling.py",
+   "subsystem": "runtime",
+   "tokens_est": 1767
+  },
+  {
    "bytes": 19667,
    "gate": "unavailable actuals stay unavailable",
    "path": "capri_runtime/eval_harness.py",
@@ -2704,6 +2710,14 @@
    "tokens_est": 4538
   },
   {
+   "bytes": 4510,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_error_handling.py",
+   "subsystem": "tests",
+   "tests_for": "error_handling",
+   "tokens_est": 1128
+  },
+  {
    "bytes": 7922,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_eval_harness.py",
@@ -2840,12 +2854,12 @@
    "tokens_est": 1848
   },
   {
-   "bytes": 3915,
+   "bytes": 3953,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_host_gate_19_246.py",
    "subsystem": "tests",
    "tests_for": "host_gate_19_246",
-   "tokens_est": 979
+   "tokens_est": 989
   },
   {
    "bytes": 4257,
@@ -4070,9 +4084,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 74,
+   "files": 75,
    "gates": [],
-   "tokens_est": 290030
+   "tokens_est": 291797
   },
   "rust": {
    "files": 4,
@@ -4108,11 +4122,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 181,
+   "files": 182,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 444831
+   "tokens_est": 445969
   },
   "token-economy": {
    "files": 3,
@@ -4133,6 +4147,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 539,
- "total_tokens_est": 1473672
+ "total_files": 541,
+ "total_tokens_est": 1476577
 }
