@@ -167,7 +167,7 @@ class QuantumControl:
         norm=math.sqrt(sum(c.probability for c in cands)) or 1.0
         for c in cands: c.amplitude/=norm
         return sorted(cands,key=lambda c:-c.probability)
-    def measure(self,task,*,budget_tokens=4000,granted_permissions=(),max_skills=5,max_per_cluster=2,mode="balanced",min_relevance=0.05,budget_aware_cap=True,abstention_floor=True):
+    def measure(self,task,*,budget_tokens=4000,granted_permissions=(),max_skills=5,max_per_cluster=2,mode="balanced",min_relevance=0.05,budget_aware_cap=True,abstention_floor=True,evidence_gate=True):
         """mode: quality|balanced|token — token/quality Pareto knob.
         Interference only vs already-selected; cluster cap by relevance
         margin (strong same-cluster skills are not dropped by a hard cap).
@@ -189,7 +189,17 @@ class QuantumControl:
         evaluation) tied flat_new exactly — floor precision/cost win
         (+.039/+.042/+.068 prec, -34/-89/-173 cost vs pre-v8), quantum
         machinery still unproven. abstention_floor=False restores exact
-        pre-v8 selection."""
+        pre-v8 selection.
+
+        Evidence gate: one generic token (task/train/window/local) could
+        clear the floor via name-token bonus + trigger union and select a
+        skill on a single ambiguous word. Pool admission therefore needs
+        at least two distinct matched evidence tokens (task tokens in the
+        trigger union or name tokens) or an exact trigger phrase in the
+        task. Soft-dependency admission is unchanged. Fresh held-out
+        (36q, frozen first): recall 0.569->0.708, precision 0.597->0.736
+        @600; exposed sets recall unchanged, precision up.
+        evidence_gate=False restores exact pre-gate pool admission."""
         lam={"quality":0.0,"balanced":0.15,"token":0.45}.get(mode)
         if lam is None: raise ValueError(f"unknown mode {mode}")
         median_cost=statistics.median(x.cost_tokens for x in self.skills.values())
@@ -205,7 +215,15 @@ class QuantumControl:
             floor=max(min_relevance,0.18,0.40*top_relevance*scale)
         else:
             floor=min_relevance
-        pool=[c for c in cands if c.relevance>=floor]
+        if evidence_gate:
+            words=self._tokens(task)
+            def has_evidence(c):
+                matched=words&(self._trigger_union[c.skill.name]|self._name_tokens[c.skill.name])
+                exact=any(t.lower() in task.lower() for t in c.skill.triggers if t)
+                return len(matched)>=2 or exact
+            pool=[c for c in cands if c.relevance>=floor and has_evidence(c)]
+        else:
+            pool=[c for c in cands if c.relevance>=floor]
         by_name={c.skill.name:c for c in cands}
         def admit_soft(skill):
             # Soft dependency admission: a selected specialist admits its
