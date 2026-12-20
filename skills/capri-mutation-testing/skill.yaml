@@ -1,0 +1,5 @@
+name: "capri_mutation_testing"
+title: "Capri Mutation Testing"
+description: "Mutation testing: plant small bugs in a copy, check tests actually catch them, triage survivors, write killing tests. Use when green tests are unproven."
+category: "Work and knowledge"
+include_in_prompt: true
