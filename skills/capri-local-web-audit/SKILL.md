@@ -21,7 +21,7 @@ Provide a bounded, read-only first-pass review of browser-facing HTTP response h
 1. Inspect the repository's current security scope and read the module README.
 2. Validate the target is exactly `localhost`, `127.0.0.1`, or `[::1]`; reject user information, non-HTTP schemes, malformed ports, and fragments.
 3. Resolve the hostname and ensure every candidate address is loopback; connect to the validated numeric address and verify the peer address. Do not rely on hostname syntax alone.
-4. Use the repository module at `labs/cybersecurity/http_header_audit.py`. It must disable proxies, preserve TLS certificate validation, use HEAD, bound timeouts and redirects, and revalidate every redirect as loopback.
+4. Any header-audit tool used must disable proxies, preserve TLS certificate validation, use HEAD, bound timeouts and redirects, and revalidate every redirect as loopback.
 5. Ensure report serialization redacts URL user information, query values, and fragments from `Location`, `Content-Location`, `Refresh`, and `Link` headers. Preserve the original in-memory headers for analysis.
 6. Review the observed status, CSP and framing controls, content-type sniffing protection, referrer policy, permissions policy, HTTPS-only HSTS, cookie Secure/HttpOnly/SameSite attributes, and server-banner disclosure.
 7. Treat findings as contextual prompts. Do not prescribe a universal CSP or Permissions-Policy without understanding the app's required resources and features.
