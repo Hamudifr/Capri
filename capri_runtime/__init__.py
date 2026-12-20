@@ -110,10 +110,6 @@ from .knowledge_graph import (
     retrieve_knowledge,
     serialize_untrusted_knowledge_context,
 )
-from .notion_knowledge_graph import (
-    NotionKnowledgeGraphProvider,
-    create_notion_knowledge_graph_provider_from_environment,
-)
 from .learning_consent import HostLearningConsentAuthority, LearningConsentAuthorityError
 from .sqlite_sessions import SQLiteSessionStore
 from .security_store import SQLiteSecurityStore
@@ -133,10 +129,6 @@ from .execution_evidence import (
     StrategyBinding,
     TaskClassification,
     VerifiedExecutionResult,
-)
-from .research_acquisition import (
-    ResearchAcquisitionError, ResearchFetchRequest, ResearchFetchedSource,
-    ResearchSourceProvider, acquire_sources,
 )
 from .research_evidence import (
     ClaimRecord, EvidenceLink, ResearchCheckpoint, ResearchEvidenceError,
@@ -258,8 +250,6 @@ __all__ = [
     "UntrustedKnowledgeContext",
     "retrieve_knowledge",
     "serialize_untrusted_knowledge_context",
-    "NotionKnowledgeGraphProvider",
-    "create_notion_knowledge_graph_provider_from_environment",
     "ToolOrchestrator",
     "ApprovalMacProvider",
     "HmacApprovalKeyRing",
@@ -321,11 +311,6 @@ __all__ = [
     "StrategyBinding",
     "TaskClassification",
     "VerifiedExecutionResult",
-    "ResearchAcquisitionError",
-    "ResearchFetchRequest",
-    "ResearchFetchedSource",
-    "ResearchSourceProvider",
-    "acquire_sources",
     "ClaimRecord",
     "EvidenceLink",
     "ResearchCheckpoint",

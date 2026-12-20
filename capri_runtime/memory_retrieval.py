@@ -1,7 +1,7 @@
 """Fast memory retrieval over the knowledge foundation.
 
 This is the retrieval layer for the agent: given a query, it ranks the
-durable knowledge in the :mod:`.fact_extraction` / :mod:`.fact_consolidation`
+durable knowledge extraction/consolidation (principle: docs/principles/fact-extraction-provenance.md)
 foundation (facts and graph neurons) by lexical relevance, returning the
 most relevant items with a bounded score.
 

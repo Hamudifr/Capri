@@ -10,3 +10,8 @@ Self-improvement only via eval-gated bounded edits with rollback.
 Audit first, harden the current weakest class, re-measure; repeat until no flags, stall, or budget end — verdict is the measured final state.
 Routing memory: record which route/engine handled which class and its verified outcome; concentration on one route is a fragility flag.
 Skill self-evolution is a transaction: propose bounded edit, validate, apply atomically or roll back; adoption never bypasses security gates.
+
+## Adapter transport boundary
+Adapters translate transport only; authority, budgets, and policy stay with the host.
+Network is opt-in by explicit host composition, never by environment variable alone; credentials never enter knowledge text.
+Held capability adapters (live dependents) stay until their dependents migrate — held is a decision, recorded, not drift.

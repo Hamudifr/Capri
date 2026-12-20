@@ -24,3 +24,5 @@ Each stage: exact-head CodeQL + Repository contract green, squash, verify main. 
 
 ## Stage status
 - Root stage (#497): root solvers/swarm/meta, c-bot, smoke/verify scripts deleted; knowledge compiled into docs/principles/ and principle-only capri-* skills. scripts/bootstrap_toolchain.sh HELD (toolchain dependency risk; delete only with Makefile/toolchain edit proven). smoke_lora deletion = LoRA e2e smoke WAIVED, not verified. c-bot sole-copy history retrieval: git show 6fa4d82f9c5ffff3e73d312ba4149023c9784db2:c-bot-concord-msglimit-fix/README.md (pre-delete main 6fa4d82f9c5ffff3e73d312ba4149023c9784db2).
+
+- Convert-runtime stage (#495): knowledge modules compiled into docs/principles/, code deleted. HELD capability adapters: capri_runtime/notion_memory.py, notion_rest.py, openai_responses.py (kept notion_smoke/atlas/test dependents) — delete only when dependents migrate.
