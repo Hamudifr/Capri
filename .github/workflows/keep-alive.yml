@@ -5,8 +5,8 @@ name: Free-plan keep-alive
 # availability (see docs/FREE_PLAN_OPTIMIZATION.md):
 #   1. pg_cron job inside Postgres (03:43 UTC daily, runs a real query)
 #   2. this workflow (04:17 UTC daily): edge function with a DB query,
-#      the capri-ping liveness probe, the Vercel production page, and
-#      the pg_cron armed/fresh assertion (step 4)
+#      the capri-ping liveness probe, and the pg_cron armed/fresh
+#      assertion (step 3). Vercel site paused/removed 2026-12-19.
 #   3. failure alerting: any dead endpoint fails this workflow, which
 #      emails the repository actors
 # The public repo makes scheduled runs free; all endpoints are keyless.
@@ -86,20 +86,6 @@ jobs:
           done
           echo "$resp"
           printf '%s' "$resp" | python3 .runtime/scripts/check_probe.py --true ok
-
-      - name: Vercel production status page
-        run: |
-          set -euo pipefail
-          body=""
-          for attempt in 1 2 3; do
-            body="$(curl -sSL --max-time 30 https://capri-orcin.vercel.app/ || true)"
-            if printf '%s' "$body" | grep -q 'Deployed commit'; then
-              break
-            fi
-            echo "attempt $attempt: status page did not render"
-            sleep 10
-          done
-          printf '%s' "$body" | grep -q 'Deployed commit'
 
       - name: pg_cron layer-1 watchdog (job armed, scheduler fresh)
         run: |
