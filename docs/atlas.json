@@ -774,6 +774,12 @@
    "tokens_est": 10154
   },
   {
+   "bytes": 17516,
+   "path": "capri_runtime/fact_extraction.py",
+   "subsystem": "runtime",
+   "tokens_est": 4377
+  },
+  {
    "bytes": 9382,
    "path": "capri_runtime/fuzzy_match.py",
    "subsystem": "runtime",
@@ -2766,6 +2772,14 @@
    "tokens_est": 4559
   },
   {
+   "bytes": 8249,
+   "gate": "tests only for landed subsystems",
+   "path": "tests/test_fact_extraction.py",
+   "subsystem": "tests",
+   "tests_for": "fact_extraction",
+   "tokens_est": 2062
+  },
+  {
    "bytes": 5653,
    "gate": "tests only for landed subsystems",
    "path": "tests/test_fuzzy_match.py",
@@ -4084,9 +4098,9 @@
    "tokens_est": 100111
   },
   "runtime": {
-   "files": 75,
+   "files": 76,
    "gates": [],
-   "tokens_est": 291797
+   "tokens_est": 296174
   },
   "rust": {
    "files": 4,
@@ -4122,11 +4136,11 @@
    "tokens_est": 24041
   },
   "tests": {
-   "files": 182,
+   "files": 183,
    "gates": [
     "tests only for landed subsystems"
    ],
-   "tokens_est": 445969
+   "tokens_est": 448031
   },
   "token-economy": {
    "files": 3,
@@ -4147,6 +4161,6 @@
    "tokens_est": 27127
   }
  },
- "total_files": 541,
- "total_tokens_est": 1476577
+ "total_files": 543,
+ "total_tokens_est": 1483016
 }
