@@ -5,7 +5,7 @@ description: "Capri project work: cross-AI claims, sequential GitHub, merge gate
 # Capri Operations
 Use when: Capri project work — cross-AI coordination, GitHub queues/merges, Notion ledger/snapshot, distilling large branches, recording work.
 Not for: topic craft (load topic skill), taste calls, unapproved paid/destructive/external actions.
-Core rules: delta not world · claim before work, never duplicate live/finished work · one sequential GitHub executor · merge gates every PR, gate fail = skip with blocker · waivers labelled waivers · save compactly, links/IDs not copies · economy never limits quality.
+Core rules: delta not world · claim before work, never duplicate live/finished work · one sequential GitHub executor · merge gates every PR, gate fail = skip with blocker · waivers labelled waivers · save compactly, links/IDs not copies · economy never limits quality. Spawn rule (Genesis v3): budget+packet before spawn (`tools/genesis/budget.py` declare class/max-tokens/max-turns + `packet.py` minimal brief); over budget = stop, checkpoint, respawn fresh — never drag growing context.
 Trust pyramid: structure/defaults > deterministic checks (root-cause failure messages) > runtime/evidence verification > prose for judgment > human review on artifacts. Every correction: can it become a check, a banned/fenced pattern, or a better default? If yes, prose alone is the failure. Foundations before automation.
 
 ## Session start: delta, not world
