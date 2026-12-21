@@ -79,10 +79,10 @@ Tokens/cost are a guardrail against waste only. Cost MUST NOT limit reasoning de
 ## Conformance levels
 - **L0 Format** — valid Agent Skill: `SKILL.md`, name + description frontmatter,
   name matches directory, body under 500 lines, progressive disclosure.
-- **L1 Gap** — L0 + gap evidence recorded in the skill (Gap Card or equivalent).
-- **L2 Ablation** — L1 + Arena/ablation verdict recorded against a baseline.
+- **L1 Gap** — L0 + structured gap evidence: a Gap/Failure-evidence section with evidence/baseline/failure content, or a recorded failure cause in fitness data. Keyword discussion earns nothing.
+- **L2 Ablation** — L1 + structured Arena/Ablation verdict section recording promote/reject/refine/rollback against a baseline. Mentioning arenas earns nothing.
 - **L3 Fitness** — L2 + real-use fitness record with at least one verdict.
-- **L4 Reliability-proven** — L3 + >=5 recorded uses, >=80% success, >=2 verdicts with >=1 positive, reliability/pass^k or repeat-failure evidence recorded. Token cost MAY be recorded; it never gates L4.
+- **L4 Reliability-proven** — L3 + >=5 recorded uses, >=80% success, >=2 verdicts with >=1 positive, no unresolved root causes. Verdict-less legacy successes MUST be labelled and never count as reliability evidence. Token cost MAY be recorded; it never gates L4.
 
 A conformance claim MUST state its level and evidence; self-graded levels
 without records are L0. Reference checker: `tools/genesis/conformance.py`
