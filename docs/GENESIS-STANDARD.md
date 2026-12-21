@@ -80,8 +80,8 @@ Tokens/cost are a guardrail against waste only. Cost MUST NOT limit reasoning de
 - **L0 Format** — valid Agent Skill: `SKILL.md`, name + description frontmatter,
   name matches directory, body under 500 lines, progressive disclosure.
 - **L1 Gap** — L0 + structured gap evidence: a Gap/Failure-evidence section with evidence/baseline/failure content, or a recorded failure cause in fitness data. Keyword discussion earns nothing.
-- **L2 Ablation** — L1 + structured Arena/Ablation verdict section recording promote/reject/refine/rollback against a baseline. Mentioning arenas earns nothing.
-- **L3 Fitness** — L2 + real-use fitness record with at least one verdict.
+- **L2 Ablation** — L1 + structured Arena/Ablation verdict section recording promote/reject/refine/rollback against a baseline. Mentioning arenas earns nothing; a negated or future arena (never run, not promoted, TODO/eventually) earns nothing, and a rejected verdict is L2 terminal — it MUST NOT progress to L3/L4.
+- **L3 Fitness** — L2 with a promoted verdict + real-use fitness record with at least one verdict. Reliability candidates MUST have at least one positive verdict and no unresolved root cause.
 - **L4 Reliability-proven** — L3 + >=5 recorded uses, >=80% success, >=2 verdicts with >=1 positive, no unresolved root causes. Verdict-less legacy successes MUST be labelled and never count as reliability evidence. Token cost MAY be recorded; it never gates L4.
 
 A conformance claim MUST state its level and evidence; self-graded levels
