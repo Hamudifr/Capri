@@ -2,13 +2,21 @@
 
 Status: experimental, adoption unproven. A superset of [agentskills.io](https://agentskills.io):
 agentskills.io standardizes how a skill is formatted and loaded; Genesis standardizes
-how a capability is born, proven, priced, and killed. Every Genesis skill MUST be a
+how a capability is born, proven, and killed. Every Genesis skill MUST be a
 valid Agent Skill. Format is the floor; lifecycle is the proof.
 
 ## Lifecycle
 
 Gap → Experiment → Arena → Fitness → Sunset. One experiment at a time per gap,
 declared budget before building, no baseline = no experiment.
+
+## Primary metrics (quality-first)
+Genesis exists to make the AI better, not cheaper. Primary metrics, in order:
+1. **Success rate** on real tasks (failure-inclusive, denominator stated).
+2. **Repeat-mistake rate** — same failure class recurring after a recorded lesson; this falling is the core proof.
+3. **Verdict trend** — user verdicts over time, failures weighted equally.
+4. **pass^k reliability** — all k repeated runs succeed, not one lucky run.
+Tokens/cost are a guardrail against waste only. Cost MUST NOT limit reasoning depth on hard tasks; a cheaper worse answer is a regression, not a saving.
 
 ### 1. Gap Card
 - A skill MUST NOT be created without gap evidence: a repeated failure class, a
@@ -49,7 +57,7 @@ declared budget before building, no baseline = no experiment.
 - No use + no measured delta = archive cold, remove from routing, keep evidence
   searchable. Capability count MUST be able to go down.
 
-## Budget contract
+## Cost guardrail (not a goal)
 - Every spawn/task SHOULD declare max tokens and max tool turns up front;
   exceeding budget without verified progress = stop, checkpoint, respawn fresh
   with a minimal state packet.
@@ -66,7 +74,7 @@ declared budget before building, no baseline = no experiment.
 - **L1 Gap** — L0 + gap evidence recorded in the skill (Gap Card or equivalent).
 - **L2 Ablation** — L1 + Arena/ablation verdict recorded against a baseline.
 - **L3 Fitness** — L2 + real-use fitness record with at least one verdict.
-- **L4 Token-budgeted** — L3 + declared budget and measured token cost per use.
+- **L4 Reliability-proven** — L3 + >=5 recorded uses, >=80% success, >=2 verdicts with >=1 positive, reliability/pass^k or repeat-failure evidence recorded. Token cost MAY be recorded; it never gates L4.
 
 A conformance claim MUST state its level and evidence; self-graded levels
 without records are L0. Reference checker: `tools/genesis/conformance.py`
@@ -86,5 +94,5 @@ without records are L0. Reference checker: `tools/genesis/conformance.py`
 ## Honesty
 This standard is a transferable hypothesis with early verdicts — promotions and
 at least one rejection on record — not proven improvement and not adopted
-anywhere else yet. It is proven only when repeat failures and tokens per
-verified success fall over real tasks while the skill count can go down.
+anywhere else yet. It is proven only when success rate and verdicts rise and
+repeat failures fall over real tasks while the skill count can go down.
