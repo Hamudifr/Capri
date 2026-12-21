@@ -14,7 +14,7 @@ Genesis Skills (SPEC §12): skill format is the floor, lifecycle is proof — ga
 Trust pyramid (SPEC §11): environment/structure > deterministic checker with root-cause message > run/render/evidence verification > prose for judgment only > human review on artifacts. Correction repeatable+checkable = make it structure/checker, not another prose line; explanation rationalizes shortcuts. Agents copy existing patterns — delete bad examples, ban nuance-heavy options, tend the garden. Foundations before automation; automating slop multiplies it.
 
 ## Mistake taxonomy (full table `references/MISTAKE-TAXONOMY.md`)
-Slop/generic-template · novelty≠taste · scope/referent misread · context-budget burn · quota burn · breadth claimed as depth · unproven mechanism · persona/channel leakage · wrong canonical surface/stale state · assumed permission/capability · authorization staleness (fresh notice = fresh go-ahead) · fake-closure temptation · tool-output waste.
+Slop/generic-template · novelty≠taste · scope/referent misread · context-budget burn · quota burn · breadth claimed as depth · unproven mechanism · persona/channel leakage · wrong canonical surface/stale state · assumed permission/capability · authorization staleness (fresh notice = fresh go-ahead) · fake-closure temptation · tool-output waste · destructive-audit attachment miss (delete-safe without checking attached PRs/issues/workflows; unknown = held).
 Roots: acting before loading; counting activity as capability; terse-prompt overreach; no budget model for shared resources.
 
 ## Prevention gates (before first write/generation/batch)
