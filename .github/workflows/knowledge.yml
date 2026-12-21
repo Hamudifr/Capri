@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Hamudifr/capri-runtime
-          ref: e53a98d1a22cea59ae2bbe92c01c08441271eeb3
+          ref: d4ccfe35fcce2bcb93c14d95600f098d0705c328
           path: .runtime
           persist-credentials: false
       - name: Set up Python
@@ -61,7 +61,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Hamudifr/capri-runtime
-          ref: e53a98d1a22cea59ae2bbe92c01c08441271eeb3
+          ref: d4ccfe35fcce2bcb93c14d95600f098d0705c328
           persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
