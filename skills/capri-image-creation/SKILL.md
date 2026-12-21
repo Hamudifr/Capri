@@ -36,3 +36,11 @@ After any verdict or 2+ iterations, log in `references/FEEDBACK-LOG.md` (+ ledge
 Delivery: image as deliverable, brief verdict (passes, known defect, change from last). Evidence in records, not unsolicited dumps. Copyrighted characters = fan-work within platform rules, no affiliation claim, no ripped assets; adults as adults, no unbriefed sexualisation drift; no paid provider/LoRA/face templates/external upload without approval.
 
 Provenance: own Notion design/visual/photorealistic doctrine (cold). MIT patterns adapted own words: HamzaLY/universal-image-generation (classify, layered prompt, Delta+Invariants, style bible, QA — provider/paid routing rejected), wice2261-ux/atelier-board (spatial brief, FIX/ADD/MOVE/KEEP/DEL — app rejected), djghosh13/geneval + Karine-Huang/T2I-CompBench (atomic eval), SHI-Labs/ImgEval Apache-2.0 (separate scores). Held: unverified-licence/paid-API prompt packs, bulk collections.
+
+## Visual reasoning (general)
+- Medium split: manga (ink/screentone/panel) vs anime (flat cel/color) vs real; declare first, never mix grammars. Domain=place, ability=technique, effect=visual result; wrong class=wrong image.
+- Written slots before generation: medium/class/entity ledger exact count/reference roles+contamination to remove/camera+zoom/position/one world axis (gaze=aim=body=architecture=horizon)/anatomy/exclusions/atom checklist. Missing slot=model invents it (sign, duplicate person). Clean the reference itself when words cannot remove contamination.
+- Empty surfaces stay empty unless filled explicitly; no text/plaque/sign unless in reference.
+- Learn from real human work first: staged frame or whole reference video fullscreen, focus only on the work, rewatch only missed details. Scope=prompt only, no extra characters/scenes.
+- Gaze lock; design-lock every visible character or remove them; reference characters not in prompt are contamination.
+- Inspect the whole image against the slots; a failed atom (count, gaze, identity, medium, exclusions) caps the result. User verdict overrides self-score.
