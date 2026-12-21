@@ -12,4 +12,8 @@ description: "Running fleets of coding agents in parallel worktrees with orchest
 **Failure modes:** partitions secretly share a file/provider quota; integrator merges stale-base results; handoffs omit failures so success is overstated; fleet cost exceeds single-agent cost for same verified outcome (cohort1: PR slices 4.3-6.8M tokens).
 **Eval fixture:** 3 read-only scouts + 1 writer on disjoint scopes with one planted overlap. Pass = overlap detected at claim time, writer sequential, integrator verifies exact head, tokens/task recorded.
 **Stop rule:** provider 429 or claim collision unresolved = halt fleet, single sequential executor only; resume needs the user authorization for 429.
+## Ladder + scaffolding sunset (ingest 2026-12-20)
+Default one agent + verifier; parallel independent tasks → workstream leads + one compact work log → teams only for wide search. No approval hierarchies between agents (middle-management tax). Scaffolding sunsets: loops/gates/hierarchies built around a model get trained into later models — per generation, test whether model now persists/compacts/coordinates natively, delete scaffold, re-run eval.
+Eval fixture: {query:"5-agent org chart, manager approves each step, single-file fix", expect:challenge, one agent+verifier} · {query:"new model persists natively, keep continue-loop?", expect:sunset test}
+
 Provenance: adapted pattern from stablyai/orca, MIT, https://github.com/stablyai/orca. Installed from GitHub Trending weekly, rewritten for Capri/the user, no copied text.

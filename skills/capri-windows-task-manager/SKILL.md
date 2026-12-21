@@ -10,4 +10,4 @@ Verification: values cross-checked against built-in Task Manager/Performance Mon
 Anti-patterns: polling as fast as possible; killing by name match; trusting process name over path/signature; speedup/smoothness claims without frame+overhead bench.
 Mistake-focus: one defect per iteration (wrong metric, stale row, unsafe kill), before/after evidence, neighbour check (sorting fix must not break identity).
 Provenance: clean-room concept Ray-lea/Argus trending , own words. Deepened scout C (owner/workflow/verification), own words.
-Honest tier: router+ (structured, still no real use; capability unproven until first real task + verdict).
+Honest tier (capri-windows-task-manager): router+ structured, no real use yet; capability unproven until first real task + verdict.

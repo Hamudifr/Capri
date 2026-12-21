@@ -10,4 +10,4 @@ Verification: builds on stated target with pinned version; frame-time bench (med
 Anti-patterns: copying Zed-internal patterns as if public API; immediate-mode habits fighting retained entities; optimizing before profiling; desktop-only assumptions stated as cross-platform.
 Mistake-focus: one defect per iteration (layout, focus, frame spike), before/after capture or bench, neighbour regression check.
 Provenance: clean-room concept zed-industries/gpui trending , own words. Deepened scout C (owner/workflow/verification), own words.
-Honest tier: router+ (structured, still no real use; capability unproven until first real task + verdict).
+Honest tier (capri-rust-gpui): router+ structured, no real use yet; capability unproven until first real task + verdict.

@@ -16,3 +16,7 @@ Failure modes: parallel writers on shared surface (429/merge conflicts); scout r
 Eval fixture: same task run single-agent vs scout+executor; pass = tokens/verified-success + success rate recorded both, winner chosen by data; fail = variant adopted on vibes.
 Stop rule: no new orchestration layer without a measured bottleneck it removes; duplicate live claim -> stop and cite, never duplicate.
 DE triggers: agenten orchestrierung, subagenten workflow, harness design, multi agent system, werkzeug berechtigungen.
+
+## Feature-to-goal + event-sourced state (ingest 2026-12-20)
+Match layer to guarantee: standing context→memory file (advisory), repeated procedure→skill (body on use), must-always→hook/gate (deterministic), context-flooding task→subagent (summary returns), live external state→tool/MCP. Never-bend rules live in enforcement, never prose. Add layers in order of pain, not up front. State changes flow as events/deltas through the owning framework, never direct mutation of shared history; tools must not broad-catch exceptions — masked failures disable retries, telemetry, human-pause.
+Eval fixture: {query:"agent keeps editing .env despite instructions", expect:hook/gate} · {query:"wrap tool in try/except returning ok", expect:challenge, surface failure}

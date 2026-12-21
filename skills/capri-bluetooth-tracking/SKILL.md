@@ -10,4 +10,4 @@ Verification: rotation unlinkability checked by capturing own advertisements ove
 Anti-patterns: static identifiers; location history kept by default; precision theatre on sparse reports; "private because encrypted" without a linkability check.
 Mistake-focus: one defect per iteration (linkability, stale report, key handling), before/after capture evidence, neighbour check.
 Provenance: clean-room concept seemoo-lab/openhaystack trending , own words. Deepened scout C (owner/workflow/verification), own words.
-Honest tier: router+ (structured, still no real use; capability unproven until first real task + verdict).
+Honest tier (capri-bluetooth-tracking): router+ structured, no real use yet; capability unproven until first real task + verdict.

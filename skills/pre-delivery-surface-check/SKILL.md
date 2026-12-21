@@ -1,6 +1,6 @@
 ---
 name: pre-delivery-surface-check
-description: "Resolve terse directives to object, medium, and surface before expensive work; audit on the user's device; keep long work visibly alive."
+description: "Resolve terse directives to named goal/object/medium/surface before expensive work; audit delivery on user device, show before/after delta."
 ---
 # Pre-Delivery Surface Check
 
@@ -19,6 +19,22 @@ description: "Resolve terse directives to object, medium, and surface before exp
 - Treat media generation as a budget surface. Declare the count and estimated cost, get a yes, and produce one pilot before any batch.
 
 - Stop generating and stop iterating on that thread when the user says stop, take a break, or do not generate. Record the verdict and wait for them to reopen it.
+
+## Stay on the named goal and show the delta
+
+- Anchor terse follow-ups such as "continue" or "do what you want" to the goal the user named most recently. A side topic you suggested does not replace that goal.
+
+- Keep the next step on the named goal when you offer choices. Do not put a side quest beside it as an equal tappable option, because the choice itself steers the work away from the goal.
+
+- Park a worthwhile alternative in one plain line instead of offering it as a choice. Return to it only when the user picks it up in their own words or the named goal is done or blocked.
+
+- Record the baseline before a revamp, consolidation, or cleanup in the units the user cares about, such as file count, line count, branch count, size, or score. State the scale of change the request implies before you start.
+
+- Report the result as before to after in those same units, with the remaining inventory named. A claim of improvement without the numbers asks the user to take the change on trust.
+
+- Say plainly when the delta is small next to the scale asked for. Do not present a small move as the revamp done. Either continue to the scale requested or name the blocker that stops it.
+
+- Check the change where the user will look for it, not only in internal records. Work that landed somewhere the user cannot see reads as nothing changed.
 
 ## Keep long work visibly alive
 
@@ -58,12 +74,10 @@ description: "Resolve terse directives to object, medium, and surface before exp
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with Custom Connectors and MCPs, or build a custom connector.
+- If nothing here fits, look on the web for a maintained API or MCP server and set it up with the custom-connector-setup skill, or build a custom connector.
 
 ## Alternatives for better results
 
-- Pair this check with the design, media, or operations skill for the work itself. This skill covers referent, budget, surface, status, and recovery, not craft.
+- Pair this check with the design, media, or operations skill for the work itself. This skill covers referent, goal, budget, surface, status, and recovery, not craft.
 
-## Provenance
-
-Own-authored for the user from his /19 corrections (dashboard taste miss, bloated nameplate, referent misreads, silent long work). No third-party code or text copied; license: the user's own workspace skill.
+Provenance: learned skill from user corrections on terse-directive misreads and delivery-surface misses; own words, no external code copied.

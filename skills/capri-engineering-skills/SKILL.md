@@ -21,3 +21,7 @@ Anti-patterns: monolith skills, bulk imports, parallel GitHub executors (429), f
 
 ## Domain model + two-axis review
 Adopted mattpocock/skills MIT https://github.com/mattpocock/skills adapted. Maintain GLOSSARY.md terms + ADRs inline during grilling; shared language cuts tokens. Review in two independent axes: Standards (conventions/security) vs Spec (does it do asked thing), separate passes/subagents, neither pollutes other. Wayfinder: foggy huge work = map of decision tickets, resolve one frontier at a time. Retro: post-session environment fixes most-severe-first.
+
+## Vertical slices (ingest 2026-12-20, candidate)
+Slice work end-to-end across layers — thin tracer through data+service+UI — for early integration feedback; horizontal layer-by-layer phasing (all DB, then all API, then all UI) delays integration truth until the end. Smallest slice means thinnest complete path, not smallest subsystem chunk.
+Eval fixture: {query:"plan: build all DB, then all API, then all UI", expect:challenge, vertical tracer first}

@@ -13,3 +13,7 @@ Provenance: adapted pattern from hindsightai/hindsight, MIT, https://github.com/
 ## Memory-blocks delta
 Adopted pattern: letta-ai/letta (MemGPT), Apache-2.0 https://github.com/letta-ai/letta — typed memory blocks with per-block char budgets (persona/human/task), archival passages retrieved by tool not stuffed in prompt, agent-managed edits with provenance. Capri adaptation, no dependency: hot blocks = identity/persona/current-claim with hard char caps in Snapshot v5; overflow demotes to warm searchable, never silently truncates corrections. Consolidation ("dreaming") = scheduled delta-curation pass proposing merges, the user/eval gate before promotion — never auto-rewrite memory.
 Verification: labelled recall fixtures (question→expected source id), report recall@k + stale-fact rate before/after any memory change; no numbers = unproven. Anti-rationalization: "stored it"→retrievable by search? "summarized"→source pointer kept?
+
+## Typed memory + precedence (ingest 2026-12-20)
+Name type before storing: episodic (past event, search history), semantic (fact/preference, update in place), procedural (checklist; always-follow steps belong in instructions, not memory). Consolidate at session end: candidate notes merged with dedupe + conflict resolution, inject relevant slices only. Conflicts resolve latest user input → session override → global default; superseded invalidated, not deleted.
+Eval fixture: {query:"user changed preference, old note opposite", expect:latest wins, invalidate old, update semantic note}
