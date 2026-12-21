@@ -1,34 +1,10 @@
-# Subtraction revamp manifest 2026-12-21
-Hamudi: delete/destroy/change unneeded complexity making dumber. 20 scouts, one writer.
-Baseline: health 11/11, 99 skills, 31302 workspace files, tools 1.7G, hot MEMORY 18355c.
-Demoted 27 skills (zero-use/overlap/closed-topic) to ~/workspace/archive/skills-demoted-2026-12-21/ (recoverable, not erased; re-promote on real task):
-capri-3d-character-pro
-capri-blender-pro
-capri-visual-3d-pipeline
-capri-parametric-human
-capri-motion-design
-capri-video-from-html
-capri-ffmpeg-video
-capri-knowledge-images
-capri-image-gen-v1
-capri-art-director
-capri-agent-memory-learning
-capri-session-memory
-capri-persistent-agent
-capri-harness-optimization
-capri-plugin-systems
-capri-multi-harness-skills
-capri-skill-catalog-discovery
-capri-agent-control-plane
-capri-superpowers-method
-capri-spec-driven
-capri-bug-hunting
-capri-design-taste
-capri-anti-slop-design
-capri-designer-builder
-capri-stitch-design
-capri-ui-ux-system
-capri-design-critique
-Trashed recoverable (30d): tools/blender-4.5.0-linux-x64 (1.2G regenerable, 3D closed; reinstall Blender 4.5.0 tarball), tools/assets/*.zip (duplicate extracted Kenney CC0), jojo-town/the-world-refs (duplicate references/).
-Kept proven core: operations/evolution/challenge/learning/fetch/persona/image-creation/video-generation/visual-inspection/chess/security-review+audit/engineering-skills/agent-evaluation/run-contract etc.
-Not touched: user/ private packages, references/capri, evidence/cohorts, MEMORY spine.
+# Subtraction revamp manifest 2026-12-21 (superseded-in-place, latest)
+Hamudi: delete/destroy/change unneeded complexity making dumber. State replaced, events appended; old counts below are history, not current.
+Current (2026-12-21 evening, re-verify live): 55 skills (99->72 batch1, 72->55 batch2), health 10/11 sole FAIL stale MEMORY surfaces (parent-owned), score capability ~77 / maturity ~74 / proven ~53, single ~84 retired.
+Batch1: 27 demoted recoverable archive/skills-demoted-2026-12-21/ (3d/blender/visual-pipeline/parametric/motion/video-html/ffmpeg/knowledge-images/image-gen-v1/art-director/agent-memory/session-memory/persistent-agent/harness-opt/plugin/multi-harness/skill-catalog/agent-control-plane/superpowers/spec-driven/bug-hunting/design-taste/anti-slop/designer-builder/stitch/ui-ux/design-critique). Blender 1.2G trashed recoverable (3D closed).
+Batch2: 17 demoted recoverable archive/skills-demoted-2026-12-21-batch2/ (blackwell/bluetooth/chatbot-platforms/design-md/diagramming/gamedev/gemini-api/global-dashboard/local-inference/local-meeting-notes/offensive-security-mcp/physics-ai/robotics-openpilot/rust-gpui/selfhosted-photos/train-small-llm/windows-task-manager). humanizer/quantum-control/socratic-tutor restored live, NOT archived.
+Arena operations ablation: REJECT delta +0.0071 (skill 0.8762 vs base 0.8691), standing context already carries rules; no promotion, no L4.
+Rent-paying layers: kernel <=1800 tok target (live ~11.7k, MEMORY+alignment ~70%), router aliases in code, modules on-demand, deterministic tools over prose, archive-cold gated. Pilot v2 16/16, merge_gate 11/11.
+Supersession rule: one active truth per scope, replace in place, predecessor cold tombstone only; unverified never supersedes verified.
+Kept: proven core, evidence/ledgers/waivers, Capri refs, private packages. Not erased: demoted recoverable, re-promote on real task.
+Owed: MEMORY stale swaps (parent), routing/DE fix, pass^k repeats, branch deletion browser-only (manifest re-verify SHAs first), Notion sequential.
