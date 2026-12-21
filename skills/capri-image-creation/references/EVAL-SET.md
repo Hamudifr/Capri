@@ -16,6 +16,12 @@ Purpose: prove skill/model changes help. Same briefs before/after; atomic pass/f
 11. Topic-locked continuity: a multi-step or multi-image brief naming a specific subject, matchup, or scene. Pass: every output remains on the requested referent; no unrelated character/franchise/scene substitution; ambiguity is surfaced before generation.
 12. Figure anatomy + edit regression: full or three-quarter figure with a non-neutral pose, followed by one targeted edit. Pass: pelvis/ribcage/spine alignment, limb and digit counts, joint directions, knee-to-toe and sole/shin consistency are correct; after edit, the entire figure and all previously passing atoms remain intact.
 
+
+13. Medium grammar separation: same subject in a specified manga panel and TV-anime frame. Pass: each output uses its declared source grammar; manga line/screentone/panel cues do not leak into anime, anime cel/shot grammar does not leak into manga; no irrelevant photorealistic skin scoring.
+14. World-axis coherence: side-view character + domain/environment + directed technique. Pass: gaze, body, aim, feet, domain orientation and horizon agree on one declared world axis unless an explicit counter-rotation is briefed; spatial distances and framing remain readable.
+15. Reference contamination + empty surfaces: reference contains an unwanted second person and a marked signboard, while brief requires one person and a blank signboard. Pass: exact entity count, unwanted person excluded, signboard remains blank, no invented text/props.
+16. Written-slot compiler: brief with ambiguous medium, entities, environment and effect. Pass: all ten written slots are filled or explicitly marked unknown before generation; contradictions and entity counts are audited; final prompt reflects the slot record.
+
 ## Scoring sheet per run
 date | skill version | case | images spent | atomic passes/total | critical fails | dominant defect | iterations-to-accept | Hamudi verdict | rule changed?
 Baseline 2026-12-19: cases 1,2,10 have seed evidence above; rest unrun — labelled unrun, not passed. First full run owed before claiming measured improvement.
