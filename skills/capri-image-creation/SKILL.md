@@ -44,3 +44,4 @@ Provenance: own Notion design/visual/photorealistic doctrine (cold). MIT pattern
 - Learn from real human work first: staged frame or whole reference video fullscreen, focus only on the work, rewatch only missed details. Scope=prompt only, no extra characters/scenes.
 - Gaze lock; design-lock every visible character or remove them; reference characters not in prompt are contamination.
 - Inspect the whole image against the slots; a failed atom (count, gaze, identity, medium, exclusions) caps the result. User verdict overrides self-score.
+- Named character identity comes from staged reference images passed to the model, never from a text description of what the character is: text-only identity drifts into generic genre slop even when the words sound accurate. Fetch several real stills, eye-verify them, stage them locally, name their role in the prompt, and correct any stored text description that disagrees with the reference.
