@@ -49,6 +49,14 @@ Tokens/cost are a guardrail against waste only. Cost MUST NOT limit reasoning de
 - A skill with zero real use is unproven however deep it reads, and MUST be
   labelled so. Failures MUST be logged with the same weight as successes;
   every mistake becomes taxonomy + gate + eval, or it will recur.
+- Failures MUST carry a root-cause id. Re-observing an already-open defect
+  increments its observation count, not the distinct-failure count; resolved
+  causes (with the fixing evidence recorded) collapse out of the repeat count
+  while history is preserved. A repeat mistake is the same root cause
+  recurring after its fix — that recurrence reopens the cause and counts
+  double. Resolving a cause MUST NOT award a success or verdict; verdicts
+  come from the user, never self-awarded. Pre-schema failures stay visible
+  as unclassified, never silently zeroed.
 
 ### 5. Sunset
 - Every promoted skill SHOULD carry a review date. Drift (model, dependency, or
