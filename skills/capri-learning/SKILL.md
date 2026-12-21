@@ -42,4 +42,4 @@ description: "Fast learning/memory: capture-extract-verify-index-retrieve-review
 Adopted pattern: anthropics/skills skill-creator, Apache-2.0 per-skill https://github.com/anthropics/skills — test triggering with should/should-not prompts, A/B with-vs-without skill. Capri fixture row: {query in the user's words, expected skill/memory id, should_trigger bool, budget tokens}. Run before/after any description/memory change; report top-hit rate + false-trigger rate with denominators. A description edit that raises recall but doubles false triggers is a regression, not an improvement. Held: doc-coauthoring (no per-skill license file in anthropics/skills) — concepts only.
 
 Provenance: own-authored for the user /19 (hot/warm/cold tiers, capture-extract-verify-index-retrieve-review); patterns adapted own words — MemGPT/Letta tiers, Graphiti bi-temporal invalidate-not-delete, anthropics/skills skill-creator Apache-2.0 above; no copied code/text.
-
+ Decay+dedup (Genesis): run `tools/genesis/decay.py`/`dedup.py` before memory compression; demote verbatim to warm only with retrieval no-regression; never auto-delete.

@@ -46,3 +46,4 @@ SkillOpt MIT: skill doc = trainable state, bounded edits, held-out gate, promote
 Weights don't change; continuity = protocol+memory+skills. Tokens/successful-task, routed-fetch savings, output quality unproven until journal/eval/verdicts accumulate; report worse plainly. Quantum/routing registries: trust only regenerated honest tiers that beat flat baseline on held-out sets; breadth can measurably hurt routing — depth priors/triggers/cost caps recover, not win, until measured otherwise. Audit facts (counts, medians, sizes) are dated observations in cold records, never routing truth.
 
 Provenance: built from user corrections (verbatim cold in `references/MISTAKE-TAXONOMY.md`); MIT/Apache-2.0 patterns above adapted own words, licence-gated; held list above.
+ Decay+dedup: `tools/genesis/decay.py` type half-life hot/warm/cold proposals, `dedup.py` near-duplicate merge proposals; proposals only, retrieval test before any memory edit.
