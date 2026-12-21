@@ -19,6 +19,62 @@ Spatial brief: focal size/position, ≤1 secondary, fore/mid/background depth, h
 Prompt order: purpose/format → subject+DNA anchors → action/relation → setting → composition/camera → light → medium/style/material → palette → exact text quoted → short hard constraints. Precise nouns/verbs over adjective stacks; bind attributes per object ("red scarf on left figure"); simplify load before adding detail. Positive anchoring carries the brief; exclusions only protect. Coherent cues only. Text ≤4 words for discovery; deterministic overlay in code when spelling/brand precision matters. Edits: CHANGE ONLY [delta] / PRESERVE IDENTICALLY [identity, layout, light, palette, background]; name edge relighting on background change; one delta per iteration.
 Finish match: prompt the medium's real finish (TV anime = flat cel, two-tone shadow, limited palette; style tokens "TV anime screenshot, simple shapes, flat colors, minimal detail, no gradients, no painterly rendering, no realistic lighting"). Hyper-detail/gloss cues = poster slop. Anime reference = actual episode still, not poster/key visual. Complex secondary figure: generate/study alone and approve before compositing — two-figure generation melts the secondary.
 
+
+## Medium-specific visual reasoning (mandatory before prompt construction)
+Declare the medium first; never blend visual grammars by default. Choose exactly one primary mode and its source language:
+- **Manga**: page/panel grammar, ink line, screentone/hatching, panel crop, motion marks, black/white or explicitly specified manga-colour treatment. Manga is not automatically an anime screenshot.
+- **TV anime / anime film**: animation-frame grammar, model-sheet proportions, cel/limited shading, line economy, episode-specific palette and lighting. Do not import manga hatching, panel effects, or painterly poster finish unless the reference actually contains them.
+- **Photorealism / live-action**: camera, lens, exposure, skin/material response and physically plausible lighting. Plastic-skin checks belong here, not in anime/manga scoring.
+- Other media (game render, illustration, 3D) get their own explicit material, geometry, shading and framing grammar.
+Medium declaration must include source type (manga panel / episode still / film frame / game capture / photograph / illustration), era/series version where relevant, and colour treatment. If the requested source is ambiguous, ask or label the interpretation instead of silently switching media.
+
+## Spatial world model (one coherent axis)
+Do not prompt gaze, aim, torso, feet, domain/environment, shrine, horizon and camera as disconnected coordinates. Build one scene coordinate model:
+- Declare the primary world axis / facing direction and camera side.
+- Align subject gaze, head, shoulders, pelvis, feet, weapon/ability aim, domain or shrine orientation, and relevant horizon/perspective cues to that axis unless a deliberate counter-rotation is specified.
+- Define subject position, distance and scale relative to the domain/environment, not merely "center".
+- For side-view compositions, widen the framing by roughly 0.5x when needed to preserve the subject, domain and spatial relationship; state what must remain inside frame.
+- State the camera-relative left/right and near/far relations to prevent ambiguous directions.
+- Treat intentional exceptions (twist, recoil, looking back, crossed aim) as explicit deviations from the primary axis.
+
+## Semantic separation: place, technique, effect
+Keep scene ontology separate:
+- **Domain / environment** = a place or spatial field with boundaries, orientation, scale and relation to the subject.
+- **Ability / technique** = an action or process performed by a character.
+- **Effect / manifestation** = the visible result of that technique.
+Never turn an ability into a location, or a location into a projectile/prop. Describe the place first, then the technique, then its visible manifestation and trajectory. Bind each to its owner and spatial origin.
+
+## Reference contamination and entity accounting
+References are evidence, not a bag of objects to copy. For every supplied image, record:
+- What to take (identity, pose, anatomy, composition, medium, palette, location, technique).
+- What to ignore/remove (unwanted characters, props, text, logos, effects, background elements, panels, watermarks).
+- Which details are authoritative and which are incidental.
+Before generation, count the intended people and named entities explicitly. State exact count, identify each person and position, and explicitly exclude every unwanted person visible in the reference. Never allow a reference-only extra character to leak into the scene. For multi-character scenes, each figure needs its own identity and position anchors.
+
+## Empty-space and surface integrity
+An empty wall, panel, signboard, banner, screen, floor, sky or other surface is an intentional state, not an invitation to invent content. Explicitly label surfaces that must remain blank, clean, unmarked and free of text, symbols, props or decoration. Do not add a sign, logo, writing, pattern or object merely to fill negative space. If the user asks for an empty surface, preserve its emptiness as a must-pass atom.
+
+## Written-slot prompt compiler (before every generation)
+Do not jump from an internal mental summary to a short prompt. Fill and inspect the written slots first, then compile them into the final model prompt. Missing information must be marked unknown or resolved, never silently guessed:
+1. **Medium/source**: exact visual grammar and reference type.
+2. **Subject/entity ledger**: exact people/objects count, identity, ownership and positions.
+3. **Scene ontology**: places/domains, techniques, effects and their relations.
+4. **World axis**: facing direction, camera side, gaze, body, aim, feet, environment and horizon alignment.
+5. **Spatial layout**: center/offset, scale, distances, near/far, framing and crop safety.
+6. **Reference roles**: what to preserve and what to exclude from each reference.
+7. **Surface state**: what is blank and what may contain detail or text.
+8. **Visual finish**: medium-specific line, shading, palette, texture, lighting and effects.
+9. **Hard constraints**: short binary must-pass list, including exact count and forbidden additions.
+10. **Final prompt audit**: resolve contradictions, verify every named entity and relation, remove redundant adjectives, then submit.
+The final prompt may be concise, but the written slot specification must exist first. Keep it as the working record for later comparison.
+
+## Conditional evaluation
+Never apply one universal realism checklist to every medium:
+- Manga/anime: identity/model-sheet fidelity, line language, proportions, cel/screentone treatment, palette, panel/shot grammar, pose readability, world-axis coherence, entity count, spatial relations and effect design.
+- Photorealism/live action: anatomy, camera plausibility, skin/material response, lighting, depth, texture and photographic finish.
+- Game/3D: silhouette, geometry, material response, camera, scale, rig/pose and render-engine consistency.
+A defect category is relevant only when the chosen medium requires it. "Plastic skin" is not a valid anime/manga criticism unless the image is deliberately using realistic skin rendering.
+
 ## Generation
 Options/direction unclear: 3 meaningfully different concepts (story/formula/composition, not recolours), contact-sheet at use size. Direction clear: one strong draft, inspect, repair — don't farm variants to avoid deciding. Series: lock DNA+golden reference, vary one axis, check set side by side. Respect tool limits; state ungenerated count; never invent parameters/seeds/capabilities. Every generation ties to the stated topic/deliverable — no filler variations.
 
