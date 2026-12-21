@@ -16,6 +16,7 @@ AGENTS.md -> docs index or skills catalog -> one routed section -> stop. Search 
 Experimental personal project, split 2026-12-20: Capri = knowledge (.md), capri-runtime = code (pinned 83bb8455), supabase backend live-held here. Release gate not met for public production.
 
 ## Documentation
+- [Genesis Standard](docs/GENESIS-STANDARD.md) — capability lifecycle standard, superset of agentskills.io
 - [Agent start](AGENTS.md) — rules, routing, holds
 - [Docs index](docs/README.md) — every document, grouped
 - [Overview](docs/OVERVIEW.md) — capabilities, architecture, FAQ
