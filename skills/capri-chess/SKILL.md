@@ -68,5 +68,33 @@ Reading chess text does not install Stockfish strength in an LLM. Strength = exa
 - Keep browser questions compact: UCI list + FEN only, no prose history; answer one move, no recap.
 - Implemented 2026-12-20 late: `~/workspace/chess-engine/relay.py` holds game state in `games/relay-state.json`. Browser reports ONLY opponent's last UCI move (+ terminal result); main runs `relay.py opp <uci>` and answers one UCI move. It legality-checks the opponent move (browser misread = loud ILLEGAL, state unchanged), uses ponder cache/book/engine, and re-ponders. Verified: book e4, ponder-hit Nf3 after ...e5, illegal move rejected exit 1, status/finish archive work. Start: `relay.py new white|black <label>`, then `relay.py move` if White. Env CAPRI_MOVE_MS / CAPRI_PONDER_MS.
 
+## The Stockfish system (complete blueprint, rebuildable from this section)
+The engine binary itself does NOT live in this skill: it is a 99MB GPLv3 binary, skills are knowledge, and copying/linking Stockfish code into Capri would trigger GPL obligations. What lives here is the whole system around it, so any Capri can rebuild it exactly. Stockfish runs as a separate UCI subprocess (arm's length); its GPL text (`Copying.txt`) stays beside the binary.
+
+### Layout (`~/workspace/chess-engine/`)
+- `stockfish` — official Stockfish 19 universal Linux binary (official-stockfish GitHub `sf_19` release; tarball sha256 `9defc0d4e55d49c65a6d042f3e571a39fcea499ade6dbe741b53b8c65e03611f`, verify before use, delete tarball after extract).
+- `capri_chess.py` (265 lines, hand-rolled UCI, no python-chess dependency) — Engine class + `move`/`selftest`/`eval`/`staged`/`ab_experiment` commands. Legality via Stockfish `go perft 1`; FEN/checkers via `d`; adjudication: checkmate, stalemate, threefold, fifty-move, insufficient material, ply cap.
+- `choose_move.py` (8 lines) — book move if in book, else engine at `CAPRI_MOVE_MS` (default 1000). Output: `<uci> book|engine <score> depth <n>`.
+- `predict.py` + `ponder_cache.py` — MultiPV top-3 opponent prediction, precomputed replies (3s each) in `ponder_cache.json`. Parser rule: keep the LAST line per MultiPV index (final ranking), never first-seen shallow-depth mentions.
+- `relay.py` (105 lines) — lean game relay, state in `games/relay-state.json`: `new white|black <label>`, `move`, `opp <uci>`, `status`, `finish <result>`. Browser reports only opponent's last UCI move; legality-checked, illegal = loud reject, state unchanged. Env `CAPRI_MOVE_MS`/`CAPRI_PONDER_MS` (defaults 3000/3000, ponder 0 = off).
+- `book.json` (0.94MB) + `build_book.py` — opening book from lichess-org/chess-openings CC0 TSVs (`openings/a.tsv`..`e.tsv`, 3,865 lines -> 8,802 positions, 0 SAN->UCI errors, main-line weighted, book capped at 24 plies). SAN->UCI matching uses engine legal lists + FEN board map, no handwritten move generator.
+- `syzygy/` — complete 3-4-5-piece Syzygy (290 files, 939MB, Lichess mirror `tablebase.lichess.ovh/tables/standard/3-4-5-wdl/` + `3-4-5-dtz/`, verify every file size vs server, resume truncated files). 6-piece (~150GB) not worth it on small disk.
+- `games/*.pgn` — every bot game archived with honest engine-assisted label in the White header.
+- Eval artifacts: `ladder-*.json/.log`, `ab-*.json`, `eval-*.json` — keep, they are the evidence behind strength claims.
+
+### Engine configuration (measured, not spec-sheet)
+- UCI handshake: `uci`, then `setoption name Threads value 2`, `setoption name Hash value 192`, `setoption name SyzygyPath value <syzygy dir>` (auto-set only if `.rtbw` files present), `isready`. For capped opponents: `UCI_LimitStrength true` + `UCI_Elo <1320-3190>`.
+- Threads 2 / Hash 192 is the measured optimum on ~1.5 shared cores; Threads 4 / Hash 1024 was A/B tested and rejected (match 10/20, bench nodes lower). Re-tune by A/B on new hardware, never by intuition: predeclare adoption rule (bench faster/deeper AND match >=50%), same wall-clock per move, >=20 games.
+- Think time by context: eval fixed nodes (reproducible), bot games 3-5s/move when no clock, 1s/move rapid, blitz 0.2-0.8s. More time = diminishing returns; depth 24-28 middlegame at 5s on this hardware is already past every site bot.
+- Verify after install: selftest (20 legal moves startpos/after e4, mate-in-1s Qxf7# and Ra8# found, checkmated position returns no move, latency median), tablebase probe (KQvK mate 5, KPvK draw cp 0, `tbhits > 0`).
+
+### Move pipeline (every engine-allowed game)
+1. State in code (UCI move list), never LLM memory. 2. Ponder-cache hit? Play instantly. 3. Book hit (<=24 plies)? Play instantly. 4. Else Stockfish at configured movetime. 5. Legality-check opponent's reply before recording it. 6. Re-ponder top-3 replies during opponent think. 7. Report only turning points + final (eval swing >1.5, mate announced, tablebase reached) unless Hamudi chose live move-by-move before move 1. 8. Archive PGN + update this skill + memory with honest label.
+
+### Strength measurement (how claims are earned)
+- Ladder vs UCI_Elo caps (2600/3000/3190), alternating colors, varied openings, every move legality-validated, 0 illegal moves required. Caps are Stockfish internal calibration, not human Elo; report pool-relative with CI, never a bare Elo number.
+- Site bots are benchmarks, not ratings: Chess.com Maximum (3200 label, Komodo) and Lichess Level 8 (full skill, depth 22, ~1s/move) both beaten by out-depth + book + tablebase, not by a better net.
+- Improving Stockfish itself (net retraining, search changes) needs Fishtest-scale testing; not feasible locally and local tweaks would likely weaken it unmeasurably. Improve the wrapper: time, book depth, pondering, tablebases, relay cost.
+
 ## Provenance
 Own-authored for Hamudi 2026-12-20 from measured engine games and research notes in workspace; Stockfish is an external GPL binary used as a tool, no engine code copied into this skill.
