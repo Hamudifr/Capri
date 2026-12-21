@@ -13,6 +13,9 @@ Purpose: prove skill/model changes help. Same briefs before/after; atomic pass/f
 9. Style adaptation: same subject in two genre languages (e.g. blocky game tile vs editorial photo). Pass: proportions/palette/composition actually change per genre, neither generic neon/anime default.
 10. Anti-slop specificity: Capri/Hamudi-specific visual (dashboard/poster). Pass: only-this-project story visible, no card-grid/purple-gradient/template hero; Hamudi taste verdict recorded. Seed: dashboard v1 slop, engram-plate awful/bad taste -> restored accepted v2.
 
+11. Topic-locked continuity: a multi-step or multi-image brief naming a specific subject, matchup, or scene. Pass: every output remains on the requested referent; no unrelated character/franchise/scene substitution; ambiguity is surfaced before generation.
+12. Figure anatomy + edit regression: full or three-quarter figure with a non-neutral pose, followed by one targeted edit. Pass: pelvis/ribcage/spine alignment, limb and digit counts, joint directions, knee-to-toe and sole/shin consistency are correct; after edit, the entire figure and all previously passing atoms remain intact.
+
 ## Scoring sheet per run
 date | skill version | case | images spent | atomic passes/total | critical fails | dominant defect | iterations-to-accept | Hamudi verdict | rule changed?
 Baseline 2026-12-19: cases 1,2,10 have seed evidence above; rest unrun — labelled unrun, not passed. First full run owed before claiming measured improvement.
