@@ -25,3 +25,8 @@ Provenance: created capri-muse from the user directive; patterns capri-learning 
 - New fact: channel canonical page + one ledger envelope (agent, Berlin time, task, status, verified facts, IDs, next step) + Snapshot tiny pointer only if current state changed.
 - Claim before substantive work in Registry; release idle with last event. No secrets anywhere in Notion.
 - Verify appends by search/heading, not refetching huge pages. Search index may lag; write ok + later search = evidence levels stated honestly.
+
+## Genesis page discipline (2026-12-20)
+- One canonical page per system (Genesis `43cac690-5d26-816f-ab46-f597356dcc86`); experiments append dated verdict sections there, never duplicate pages per experiment. Local records mirror pointers, Notion is cross-AI truth.
+- Other-AI claims about Notion state are unverified until searched/fetched live; reconcile by appending refinement, preserving the original.
+- Cross-AI continuity: summary pointer to canonical page beats re-pasting threads; new chat/context-full = send compact state + page ID, not history.

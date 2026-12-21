@@ -24,3 +24,7 @@ Pass: compressed context answers id/number/decision questions identically, savin
 ## Stop rule
 Context already under budget -> no compression, avoid lossy risk.
 DE triggers: kontext komprimieren, token sparen, zusammenfassung verlustfrei.
+
+## Tool-layer cost + prefix mechanics (ingest 2026-12-20)
+Loaded tool definitions tax context before work: prefer CLI/local script over MCP at equal capability (~zero until called, output trimmed deterministically); MCP earns cost for live state unreachable otherwise — load on demand, paginate/truncate, keep raw intermediates out. Cache needs exact prefix: static first, variable last; tool set/order is prefix, don't change mid-session. Never edit earlier history to save tokens; append corrections. Truncating: cut deep so it doesn't recur every turn.
+Eval fixture: {query:"add MCP for local file search", expect:grep/CLI first} · {query:"trim old tool results each turn", expect:prefix-bust challenge}
