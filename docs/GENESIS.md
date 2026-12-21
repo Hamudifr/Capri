@@ -127,3 +127,9 @@ Input/context-resend is ~99.75% of cost; one mixed attempt cost 8,639,841 tokens
 - `predict.py` — cost predictor from cohort records by class (median/p90, n labelled, refuses claim n<5). First run: n=59, median 1,820,344, p90 6,792,528, all class-mixed (records carry no class) — estimate only.
 - `delta.py` — hash-manifest diff of memory/skill surfaces; read changed only.
 Target: <1,000,000 tokens/verified-success, same-class, cohort3 n>=20 proven. Until then v3 is mechanism, not improvement.
+
+## Genesis decay+dedup (2026-12-21, clean-room concepts)
+Stolen concepts only (autograph/agentcairn ideas; no code copied): typed memory decay + entity dedup over plain Markdown; Obsidian itself adds nothing.
+- `decay.py` — score bullets by type half-life (rule/preference 365d, fact 180d, commitment 30d, state 14d), age since last dated reinforcement, use/verdict boost -> hot/warm/cold proposals only, never auto-delete/demote. Real run 2026-12-21: MEMORY 53 bullets, 52 hot / 1 cold (closed-3D state, 223 chars, ~55 tok/session if demoted) — hot memory already lean after compression; decay is a guardrail, not a saving yet.
+- `dedup.py` — shingle near-duplicate detection across memory/people/skills -> merge proposals only. Real run: 124 lines, 6 pairs, mostly intentional index/template overlap; no merge executed.
+Proposals need retrieval test before/after any memory edit; verbatim warm copy on demotion (move != delete).
