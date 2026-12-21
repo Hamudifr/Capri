@@ -23,11 +23,11 @@ Anti-patterns: guessing medium/format from terse prompt · batch before verdict 
 
 Provenance: user correction (cold log); workflow patterns adapted own words from public AI-video production guides (storyboard/keyframe-first, character bible + locked style block, line-by-line dialogue, cheap-image-before-expensive-video, approve-before-spend, yield budgeting), concepts only, no copied text. Improvement unproven until next video passes pilot verdict at lower logged cost.
 
-## Genesis lessons 2026-12-21 (Hamudi verdicts)
+## Visual reasoning (general)
 - Medium split: manga (ink/screentone/panel) vs anime (flat cel/color) vs real; declare first, never mix grammars. Domain=place, ability=technique, effect=visual result; wrong class=wrong scene.
 - Written slots before generation: medium/class/entity ledger exact count/reference roles+contamination to remove/camera+zoom/position/one world axis (gaze=aim=body=architecture=horizon)/anatomy/exclusions/atom checklist. Missing slot=model invents it (sign, duplicate person).
 - Empty surfaces stay empty unless filled explicitly; no text/plaque/sign unless in reference.
 - Watch real anime first: whole reference video fullscreen, focus only video not platform layout, rewatch only missed details. Scope=prompt only, no extra characters/scenes.
 - Fast anime pace: hard cuts + smear frames, no morphing between poses, no duplicate/mixed subject in transition, identity locked across cuts.
-- Gaze lock per shot; design-lock every visible character or remove them; reference characters not in prompt are contamination (Jogo defect).
-- Evidence: Gojo domain image 'insanely good', Sukuna domain 'very good', Sukuna 7s video 'good' after watching; Gojo video defects above. Improvement candidate, not proven general; Hamudi verdict caps score.
+- Gaze lock per shot; design-lock every visible character or remove them; reference characters not in prompt are contamination.
+- Inspect every shot against the slots; a failed atom (count, gaze, identity, medium, exclusions) caps the result. User verdict overrides self-score.
