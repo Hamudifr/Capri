@@ -33,3 +33,6 @@ Eval fixture: {query:"failed same way twice, prompt tweaked", expect:fixture fro
 - When simulation cannot discriminate, measure prospectively on real events: freeze criteria first, capture taken+avoided, estimated != actual, unknowns null, decision rules declared before data.
 - Drift re-benchmark at sunset review creates a verdict only, never automatic promote/delete/rollback. Shadow/canary for live integrations never bypasses permissions.
 - Every Arena verdict logs fitness for skills used, with Hamudi verdicts recorded when given; self-graded success without verdict is weaker evidence and labelled so.
+
+## Scored predictions + blind verification
+Before a consequential change or arena, pre-register predicted outcome, top failure modes, and confidence; score calibration at verdict — unscored predictions are theatre. Author never verifies own artifact: verifier gets spec + artifact, not author's reasoning; deterministic checks outrank a second model opinion (same-model agents share blind spots; independence comes from method, not headcount). Irreversible/high-cost decisions need an adversarial pass producing a reproduced counterexample or explicit no-finding; commentary alone does not pass.
