@@ -48,3 +48,4 @@ Weights don't change; continuity = protocol+memory+skills. Tokens/successful-tas
 
 Provenance: built from user corrections (verbatim cold in `references/MISTAKE-TAXONOMY.md`); MIT/Apache-2.0 patterns above adapted own words, licence-gated; held list above.
  Decay+dedup: `tools/genesis/decay.py` type half-life hot/warm/cold proposals, `dedup.py` near-duplicate merge proposals; proposals only, retrieval test before any memory edit.
+- Scoring: never single anchored number. Report capability-now / maturity / proven with ranges, one evidence one dimension, publish full table on change, routine reports omit score, weight change restates prior.
