@@ -2,7 +2,7 @@
 WARM, current. Read this, then only the routed slice. Detail lives in skills/ and docs/principles/; chronology is cold evidence in git history.
 
 ## What this repo is
-Knowledge only: plain Markdown, 0 .py. Enforcement code lives in https://github.com/Hamudifr/capri-runtime (pinned 0275b03c).
+Knowledge only: plain Markdown, 0 .py. Enforcement code lives in https://github.com/Hamudifr/capri-runtime (pinned d4ccfe35).
 - skills/ — general knowledge, one SKILL.md per skill; standard skills/SPEC.md, index skills/CATALOG.md.
 - docs/principles/ — compiled general principles, one home per fact.
 - docs/RUNTIME.md — runtime contracts + compiled code-group sections with runtime pointers.
