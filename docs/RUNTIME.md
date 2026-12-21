@@ -1,5 +1,5 @@
 # Runtime — WARM, current canonical contracts
-Answer first: knowledge lives here (.md only, 0 .py); enforcement code lives in https://github.com/Hamudifr/capri-runtime (pinned 83bb8455). The host owns identity, secrets, budgets, and authority. Model output is never authority.
+Answer first: knowledge lives here (.md only, 0 .py); enforcement code lives in https://github.com/Hamudifr/capri-runtime (pinned 0275b03c). The host owns identity, secrets, budgets, and authority. Model output is never authority.
 
 ## Host contract
 Host authenticates the principal and constructs trusted execution context and approvals.
