@@ -1,0 +1,13 @@
+---
+name: capri-tool-capability-router
+description: "Choosing tool/skill/connector/environment, session routing, capability questions. Search before unavailable."
+---
+# capri-tool-capability-router
+Use when: choosing tool/integration/skill/environment for a task, session start routing, capability questions.
+Provenance: own-authored material, condensed.
+Rules: session start = the current snapshot + enabled Notion skills (25 at ) + local skills, load only materially relevant; inspect live availability/permissions before promising; smallest safe workflow; verify completion with evidence; distinguish installed vs available vs needs-connection; cost/privacy/authorization gates; failure = exact blocker + alternative, never pretend; overlap: one owner skill per domain, others route to it (e.g. thumbnail->capri-thumbnail-media, repo ops->capri-operations).
+Workflow: classify task->skill search->connector search->load specialist->verify connection->execute->record. Gates: never declare unavailable before search; least privilege. Anti: bulk loading, guessing APIs. Done: routed skill named+evidence.
+Provenance: deepened audit, own words.
+
+## Evolution gates
+Routing order: capri-evolution (meta) → challenge-improve (prompt) → topic specialist → operations (repo/Notion) → evaluation (claims). One owner per domain; collisions resolved by most specific trigger, recorded. Verification: skill search top-hit test for new/changed skill, connector status before promising, budget declared. Anti-rationalization: "no skill exists"→search first; "load everything"→progressive disclosure; "tool probably works"→one-item probe.

@@ -1,0 +1,16 @@
+---
+name: capri-trading-quant-research
+description: "Trading/quant research validation, walk-forward, costs, leakage. Demo/historical only, no profit claims."
+---
+# capri-trading-quant-research
+Use when: trading/quant research, strategy validation, market intelligence, XAUUSD research map.
+Provenance: own-authored material, condensed.
+Rules: demo/historical first, no live trading, no profitability claim without out-of-sample testing; strategy validation = costs/slippage/lookahead/survivorship checks, walk-forward, stated sample; separate prediction from evidence; source discipline for market news (primary, timestamped); cost/safety gates before any execution discussion; deliverable states data, method, limits. Not financial advice.
+Workflow: hypothesis->data provenance->leakage check->walk-forward->costs/slippage->risk limits->paper only. Gates: no live/profit claims without out-of-sample evidence; demo/historical first. Anti: overfit, lookahead, survivorship. Done: reproducible notebook/script+metrics+failure modes.
+Provenance: deepened audit, own words.
+
+## Evolution gates
+Verification: pre-register hypothesis+sample+costs before backtest; held-out/walk-forward only for claims; report Sharpe/drawdown/turnover with denominators, regime split, failure modes; benchmark vs buy-hold/flat. Anti-rationalization: "backtest profits"→lookahead/overfit audit; "signal works"→out-of-sample; "demo=live"→slippage/latency gap stated. No live trading/profitability claim, ever, without the user + evidence.
+
+## Trending additions
+Kronos MIT (financial foundation model pattern) + HKUDS/Vibe-Trading MIT: treat foundation-model forecasts as features, never signals; walk-forward + transaction costs + slippage before any claim; personal trading agent = research/backtest only, no live orders without the user explicit approval + risk limits. Provenance https://github.com/shiyu-coder/Kronos https://github.com/HKUDS/Vibe-Trading own words.
