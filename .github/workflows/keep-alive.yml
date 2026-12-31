@@ -44,7 +44,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Hamudifr/capri-runtime
-          ref: 83bb8455b943f3cd73ce8fb2ae6539a93a8a97ac
+          ref: ad70eea88a11ce15504ab0a2e6ff91362770c056
           path: .runtime
           persist-credentials: false
 
@@ -69,7 +69,7 @@ jobs:
           # Backticks below are literal markdown (inline code in the step
           # summary); nothing should expand inside the single quotes.
           # shellcheck disable=SC2016
-          printf '### Supabase keep-alive\n\n`%s`\n\n' "$resp" >> "$GITHUB_STEP_SUMMARY"
+          printf '### Supabase keep-alive\\n\\n`%s`\\n\\n' "$resp" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Supabase liveness probe (capri-ping)
         run: |
@@ -94,7 +94,7 @@ jobs:
           resp=""
           for attempt in 1 2 3 4 5; do
             resp="$(curl -sS --max-time 30 "$url" || true)"
-            if printf '%s' "$resp" | python3 .runtime/scripts/check_probe.py \
+            if printf '%s' "$resp" | python3 .runtime/scripts/check_probe.py \\
                 --true ok,under_limit,cron_active --false cron_stale; then
               break
             fi
@@ -105,8 +105,8 @@ jobs:
           # Job armed: fails if the pg_cron job was unscheduled or deleted.
           # Scheduler fresh: fails when a fire is more than 26h late
           # (grace: cron_stale stays false until a first fire exists).
-          printf '%s' "$resp" | python3 .runtime/scripts/check_probe.py \
+          printf '%s' "$resp" | python3 .runtime/scripts/check_probe.py \\
             --true ok,under_limit,cron_active --false cron_stale
           # Literal markdown backticks; see the note in step 1.
           # shellcheck disable=SC2016
-          printf '### pg_cron watchdog\n\n`%s`\n\n' "$resp" >> "$GITHUB_STEP_SUMMARY"
+          printf '### pg_cron watchdog\\n\\n`%s`\\n\\n' "$resp" >> "$GITHUB_STEP_SUMMARY"
