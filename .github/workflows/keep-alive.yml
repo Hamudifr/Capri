@@ -44,7 +44,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Hamudifr/capri-runtime
-          ref: 83bb8455b943f3cd73ce8fb2ae6539a93a8a97ac
+          ref: 4ce452488b9caf429158750be2eb47f1ec5d00b1
           path: .runtime
           persist-credentials: false
 
