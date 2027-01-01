@@ -25,7 +25,7 @@ jobs:
     steps:
       - name: Fetch helper from pinned capri-runtime revision
         env:
-          RUNTIME_SHA: 83bb8455b943f3cd73ce8fb2ae6539a93a8a97ac
+          RUNTIME_SHA: 4ce452488b9caf429158750be2eb47f1ec5d00b1
         run: |
           if [[ ! "$RUNTIME_SHA" =~ ^[0-9a-f]{40}$ ]]; then
             echo "::error::Invalid runtime revision."
